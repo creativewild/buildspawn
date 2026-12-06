@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications troubleshooting · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="administration/notifications-troubleshooting">
+<main class="doc">
+<h1>Notifications troubleshooting</h1>
+<p class="lead">What to do when a Microsoft Teams message does not arrive, a connection shows a red alert, or a person is not found.</p>
+
+<h2>Where to look first</h2>
+<ol class="steps">
+  <li>Open <strong>Settings › Notifications › Log</strong>. Click <strong>Failed</strong> to show only the failures. A failed row says why under its title.</li>
+  <li>If the log is empty, no rule matched. Check the rule: it is on, the events are ticked and the filter fits.</li>
+  <li>Look at the <strong>Connections</strong> tab. A card shows the last send and, when something is wrong, a red note.</li>
+  <li>For a bot, click <strong>Check setup</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/administration/notifications-log-failed.png" alt="The Log tab with failed sends and their reasons under the title."><figcaption>Failed sends show the reason under the title.</figcaption></figure>
+<p>Buildspawn tries again up to 3 times, after 10 seconds, 1 minute and 5 minutes, when the cause may pass (status 408, 412, 429 or 5xx, or no answer). For other causes it stops at once, so a dead link costs one try for each event.</p>
+
+<h2>The health alert</h2>
+<p>After 5 failed sends in a row, an alert appears on the Notifications page, with the name of the connection and what to do. <strong>Open connection</strong> goes to the connection. <strong>Dismiss</strong> hides the alert until the next failure.</p>
+<figure class="shot"><img src="../../assets/shots/administration/notifications-health.png" alt="The Notifications page with an alert: Dead link has failed 5 times in a row."><figcaption>The alert for a Workflows link that no longer exists.</figcaption></figure>
+
+<h2>Messages and what to do</h2>
+<table>
+  <thead><tr><th>What you see</th><th>Why</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>The Workflows link was not found. It may have been deleted.</em></strong> (404). Alert: <em>This Workflows link no longer exists. Create it again in Teams and update the connection.</em></td><td>The workflow was deleted, or its owner left and it was removed.</td><td>Make the workflow again in Teams. Update the credential with the new link. See <a href="teams-workflows-link.html">Teams Workflows link</a>.</td></tr>
+    <tr><td><strong><em>The bot's client secret has expired.</em></strong> The log shows <code>AADSTS7000222</code>.</td><td>The client secret in Microsoft Entra ran out.</td><td>In Entra, open the app › <strong>Certificates &amp; secrets</strong> and create a new secret. Update the Secret text credential. Click <strong>Check setup</strong>. See <a href="teams-bot.html">Teams bot</a>.</td></tr>
+    <tr><td><strong><em>This is an old Office 365 connector link, which Teams no longer accepts. Create a Workflows link instead.</em></strong></td><td>The link comes from an <em>Incoming Webhook</em> connector. Microsoft retired these in May 2026.</td><td>Make a Workflows link in Teams (<strong>...</strong> › <strong>Workflows</strong> › <strong>Send webhook alerts to a channel</strong>).</td></tr>
+    <tr><td><strong><em>This workflow needs sign-in. Set its trigger to 'Anyone' or use a Teams bot.</em></strong> (401 or 403)</td><td>The workflow accepts only signed-in callers. Buildspawn supports the trigger <strong>Anyone</strong>.</td><td>Open the workflow in Teams or Power Automate and set the trigger to <strong>Anyone</strong>. Or use a Teams bot.</td></tr>
+    <tr><td><strong><em>Not reachable in Teams (...) and no mail address is known.</em></strong></td><td>A personal message has no Teams match for the person, and the user has no email address.</td><td>Give the user a mail address, or check that it is the address used in Teams.</td></tr>
+    <tr><td><strong>Log result <em>Sent by email</em></strong>, with a reason</td><td>The person was not found in Teams (no match, or more than one match). Buildspawn sent an email instead.</td><td>Open the person's <a href="my-notifications.html">My notifications</a> page. The Teams account card shows the reason. Fix the email address or the user name.</td></tr>
+    <tr><td><strong><em>Install the Buildspawn app in team X</em></strong> (a line of Check setup), or a channel send that fails</td><td>The app is not in that team, and Buildspawn may not install it itself.</td><td>Grant <code>TeamsAppInstallation.ReadWriteForTeam.All</code> with admin consent. Or add the app in Teams: the team's <strong>...</strong> › <strong>Manage team</strong> › <strong>Apps</strong>.</td></tr>
+    <tr><td><strong>Check setup: Teams app in the catalog is Not found</strong></td><td>Nobody uploaded the app package, or the upload is not finished.</td><td>Download the package from the bot's card and upload it in the Teams admin center (<strong>Teams apps › Manage apps › Upload new app</strong>).</td></tr>
+    <tr><td><strong>Check setup: Teams and channels fails</strong></td><td>The Graph permissions are missing, or admin consent is not granted.</td><td>See step 3 of <a href="teams-bot.html">Teams bot</a>.</td></tr>
+    <tr><td><strong>Check setup: Public address did not answer</strong></td><td>Teams cannot reach the server, or the address is wrong.</td><td>Open <code>your-address/teams-bot/</code> from outside your network. Check the proxy, the certificate and the firewall.</td></tr>
+    <tr><td>The Approve button says <em>Nothing was changed</em></td><td>Buildspawn could not match you to exactly one Buildspawn user.</td><td>Make sure your email address in Buildspawn is the one you use in Teams, and that only one user has it.</td></tr>
+    <tr><td>The Approve button says <em>No permission</em></td><td>You may not decide this approval.</td><td>Ask a project administrator for the permission.</td></tr>
+    <tr><td>Cards have no buttons, or a link that does not open</td><td>The <strong>Buildspawn URL</strong> is not set. Teams refuses links without a full address.</td><td>Set it in <a href="system-settings.html#location">System settings</a>.</td></tr>
+    <tr><td>The test card arrives but real events do not</td><td>No rule sends there, or the rule's filter excludes the event.</td><td>Open the rule. Check <strong>Sends to</strong>, the events and the filter.</td></tr>
+    <tr><td>Too many messages</td><td>A rule has many events on.</td><td>Untick the noisy events, set quiet hours, or use a filter. Repeats of the same event are already dropped for 10 minutes.</td></tr>
+  </tbody>
+</table>
+
+<h2>Send again</h2>
+<p>On the <strong>Failed</strong> list click <strong>Send again</strong> after you fix the cause. The button is not there for sends from a build step, and not after a server restart.</p>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="notifications.html">Notifications</a></li>
+  <li><a href="teams-workflows-link.html">Teams Workflows link</a></li>
+  <li><a href="teams-bot.html">Teams bot</a></li>
+  <li><a href="my-notifications.html">My notifications</a></li>
+</ul>
+</main>
+</body>
+</html>

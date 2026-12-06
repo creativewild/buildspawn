@@ -40,7 +40,7 @@
     <tr><td>Override / Disable in this job / Reset</td><td>On an inherited step: change it here only, switch it off here only, or go back to what the project or template gives.</td><td>-</td><td>-</td></tr>
   </tbody>
 </table>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p><strong>Windows Build</strong> has three steps: <em>Sync and clean</em> (Perforce operations), <em>Cook content</em> (Unreal Engine) and <em>Package</em> (PowerShell). The project <strong>Game</strong> passes down a first step that prints the build number. It shows with a chip <em>Game</em>; the studio disables it on the Linux server build only.</p><h2>What you see when it runs</h2>
 <p>The build page lists each step with its result. The console log shows one block per step. A step that is switched off shows as skipped.</p><h2>Problems and fixes</h2>
 <table>

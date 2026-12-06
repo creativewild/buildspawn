@@ -34,7 +34,7 @@
   <thead><tr><th>Mode</th><th>What happens</th></tr></thead>
   <tbody>
     <tr><td><strong>This machine</strong></td><td>The sides run at the same time on the build's agent, in the same workspace. Each side has its own block in the build console. The editor warns you when the sides write to the same files.</td></tr>
-    <tr><td><strong>Separate machines</strong></td><td>Each side runs as a side build on its own agent, fetching the same revision as the main build. While the sides run, the main build frees its agent slot and keeps its workspace. When the sides finish, it comes back to the same agent, copies in the files the sides sent back, and goes on.</td></tr>
+    <tr><td><strong>Separate machines</strong></td><td>Each side runs as a side build on its own agent, fetching the same revision as the main build. A side build also gets the main build's artifact dependencies, from the same builds. While the sides run, the main build frees its agent slot and keeps its workspace. When the sides finish, it comes back to the same agent, copies in the files the sides sent back, and goes on.</td></tr>
   </tbody>
 </table>
 <p>For <strong>Separate machines</strong> you also set:</p>

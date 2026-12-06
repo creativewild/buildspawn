@@ -34,7 +34,7 @@
 </tbody>
 </table>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The Windows Build sometimes fails while it copies files from the share. Set delay 60, maximum retries 2 and <strong>The failed step</strong>. The cook step is not run again if it was done.</p>
 <h2>What you see when it runs</h2>
 <p>The row reads <em>Up to 2 times · 60 s apart · from the failed step</em>. The console of the failed build says <em>Retry 1 of 2 scheduled in 60 seconds: it resumes this build at the failed step</em>. The retry's cause says <em>Retry 1 of 2 after failure of #12</em>. When the limit is reached the log says <em>Not retrying: the build was already retried 2 times</em>.</p>

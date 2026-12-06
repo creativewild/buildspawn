@@ -33,7 +33,7 @@
     <tr><td>Also delete directories that match</td><td>Remove the directories that the patterns match, not only the files.</td><td>Off</td><td>On</td></tr>
   </tbody>
 </table>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The <strong>Unity Windows Build</strong> keeps its <code>Library</code> folder, because importing the project takes 25 minutes. It still needs a clean output folder. The studio sets <strong>Keep</strong> to <code>Library/**</code>. Everything else in the workspace, including old <code>Builds/</code> output, is deleted before each build.</p><h2>What you see when it runs</h2>
 <pre class="terminal" data-title="build log">Deleting the workspace before the build, keeping Library/**
 Cleaning E:\ws\Game_UnityWindows ...

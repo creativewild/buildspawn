@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructure workspaces · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="projects/infra-workspaces">
+<main class="doc">
+<h1>Infrastructure workspaces</h1>
+<p class="lead">A workspace is one OpenTofu or Terraform configuration with its own state. It makes three ready build configurations and shows the last plan, the last apply, drift, the lock and the outputs.</p>
+
+<h2>What a workspace is</h2>
+<p>A workspace holds the settings of one configuration in one place: which tool and version, where the files are, where the state is kept, which cloud connection and variables it uses, and who approves a plan. Build steps that pick the workspace use all of that, so you do not repeat it.</p>
+<p>Creating a workspace also makes three build configurations in the project. They name the workspace and read its settings each time they run:</p>
+<table>
+  <thead><tr><th>Build configuration</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>&lt;name&gt; · Plan and apply</strong></td><td>Plans, waits for approval, applies.</td></tr>
+    <tr><td><strong>&lt;name&gt; · Drift check</strong></td><td>Checks for changes made outside. Runs on a schedule, daily at 06:00 by default. Unstable when it finds drift.</td></tr>
+    <tr><td><strong>&lt;name&gt; · Destroy</strong></td><td>Destroys everything the workspace manages. Manual only, with the <a href="build-approval.html">Build approval</a> feature on, and the plan has its own approval too.</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/projects/infra-workspaces-list.png" alt="The Workspaces page with a workspace card."><figcaption>The Workspaces page: the card shows tool, backend, last plan, last apply, drift, lock and outputs.</figcaption></figure>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open the project, click <strong>Infrastructure</strong> and then <strong>New workspace</strong>. You need the <strong>Infrastructure › Configure</strong> permission.</li>
+  <li>Type a <strong>Name</strong>. The name also names the three build configurations.</li>
+  <li>Pick the <strong>Tool</strong> and <strong>Version</strong>.</li>
+  <li>Under <strong>Source</strong>, pick a build configuration to copy the source settings from, and type the <strong>Directory</strong>.</li>
+  <li>Under <strong>State</strong>, pick the <strong>Backend</strong> and fill in its settings.</li>
+  <li>Under <strong>Cloud and variables</strong>, pick the <strong>Cloud connection</strong> and tick the variable sets.</li>
+  <li>Set the <strong>Approval</strong> rule, then the <strong>Drift check</strong> schedule.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/projects/infra-workspaces-new.png" alt="The New workspace form with its sections."><figcaption>The New workspace form, with the section list on the left.</figcaption></figure>
+
+<h2>Every field</h2>
+<p>The same sections are on <strong>New workspace</strong> and on the <strong>Settings</strong> tab of a workspace.</p>
+<h3>Workspace</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>Letters, digits, spaces, dots, dashes and underscores, at most 80 characters. It also names the three build configurations.</td><td>None</td><td><code>network-eu</code></td></tr>
+    <tr><td><strong>Description</strong></td><td>Free text.</td><td>Empty</td><td><code>VPC and subnets for Ireland</code></td></tr>
+  </tbody>
+</table>
+<h3>Tool</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Tool</strong></td><td><strong>OpenTofu</strong> or <strong>Terraform</strong>.</td><td>OpenTofu</td><td>OpenTofu</td></tr>
+    <tr><td><strong>Version</strong></td><td>A version of the Tools page. <strong>Default version of the Tools page</strong> follows the Tools page, so an update there reaches this workspace.</td><td>Default version of the Tools page</td><td>OpenTofu 1.10.5</td></tr>
+  </tbody>
+</table>
+<h3>Source</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Source settings from</strong></td><td>The three build configurations copy the version control settings of this build configuration. <strong>None</strong>: set the source in them yourself.</td><td>None</td><td><code>Infra repository</code></td></tr>
+    <tr><td><strong>Directory</strong></td><td>The folder of the configuration, relative to the build's working folder.</td><td>Empty: the working folder</td><td><code>infra/network</code></td></tr>
+    <tr><td><strong>Variable files</strong></td><td>One variable file per line, relative to the directory.</td><td>Empty</td><td><code>eu.tfvars</code></td></tr>
+    <tr><td><strong>Agents</strong></td><td>The agents that run the workspace's builds, as a label expression.</td><td>Empty: any agent</td><td><code>linux &amp;&amp; docker</code></td></tr>
+  </tbody>
+</table>
+<h3>State</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Backend</strong></td><td>Where the state is kept and how it is locked: <code>local</code>, <strong>Buildspawn state</strong>, <code>s3</code>, <code>azurerm</code>, <code>gcs</code>, <code>pg</code>, <code>http</code>, <code>kubernetes</code>, <code>consul</code>, <code>oss</code>, <code>cos</code> or <code>other</code>. A remote backend is recommended.</td><td><code>local</code></td><td><code>s3</code></td></tr>
+    <tr><td><strong>Backend settings</strong></td><td>One <code>key = value</code> per line. They are written to a file the build deletes, never on a command line.</td><td>Empty</td><td><code>bucket = studio-state</code></td></tr>
+    <tr><td><strong>Backend credential</strong></td><td>A secret the backend needs, passed as an environment variable.</td><td>None</td><td>A secret text credential</td></tr>
+    <tr><td><strong>OpenTofu / Terraform workspace</strong></td><td>The tool's own workspace to select, made when it is missing.</td><td>Empty: the default workspace</td><td><code>eu</code></td></tr>
+    <tr><td><strong>Lock timeout</strong></td><td>How long to wait for a held state lock, such as <code>5m</code> or <code>30s</code>.</td><td>5m</td><td>30s</td></tr>
+  </tbody>
+</table>
+<h3>Cloud and variables</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Cloud connection</strong></td><td>The cloud account the configuration uses. Its credentials reach the tool as environment variables and files, never on a command line.</td><td>None</td><td><code>Amazon · aws-prod</code></td></tr>
+    <tr><td><strong>Variable sets</strong></td><td>Variable sets of this project and the projects above it, ticked one by one. See <a href="infra-variable-sets.html">Variable sets</a>.</td><td>None ticked</td><td><code>network-vars</code></td></tr>
+  </tbody>
+</table>
+<h3>Approval</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Plans need approval before they are applied</strong></td><td>Turns the approval on.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Who may approve</strong></td><td>User IDs and group names, separated by commas.</td><td>Empty: anyone with the <strong>Approve</strong> permission</td><td><code>infra-leads</code></td></tr>
+    <tr><td><strong>Approvals needed</strong></td><td>From 1 to 20.</td><td>1</td><td>2</td></tr>
+    <tr><td><strong>Time to decide, hours</strong></td><td>A plan that nobody decides on in this time is rejected. From 1 to 720.</td><td>24</td><td>8</td></tr>
+    <tr><td><strong>The person who started the build may approve it</strong></td><td>Lets the starter approve.</td><td>Off</td><td>Off</td></tr>
+    <tr><td><strong>Apply without approval when nothing is destroyed or replaced</strong></td><td>Plans that only add or change are applied at once.</td><td>Off</td><td>Off</td></tr>
+  </tbody>
+</table>
+<p>A note on the form says: <em>Destroying always needs at least one approval, whatever is set here.</em></p>
+<h3>Drift check</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Schedule</strong></td><td>When the drift check runs, in the schedule syntax of build triggers. Empty: never on its own.</td><td><code>0 6 * * *</code> (daily at 06:00)</td><td><code>0 2 * * 1</code></td></tr>
+    <tr><td><strong>Notify when drift is found</strong></td><td>Users to mail, comma separated. Needs the mail settings and an address on the user.</td><td>Empty: the person who last started a run of this workspace</td><td><code>alice, bob</code></td></tr>
+  </tbody>
+</table>
+<h3>State encryption</h3>
+<p>Shown for OpenTofu only.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Passphrase credential</strong></td><td>A secret text credential of at least 16 characters. OpenTofu encrypts the state and plan files with a key made from it. Losing it means losing the state.</td><td>None</td><td><code>tofu-passphrase</code></td></tr>
+  </tbody>
+</table>
+
+<h2>The workspace page</h2>
+<p>Click <strong>Open</strong> on a card to open the workspace. It has five tabs.</p>
+<table>
+  <thead><tr><th>Tab</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Overview</strong></td><td>A banner when drift is found, with <strong>Plan to fix</strong>. Then the last plan (counts and a link to review it), the last apply and who approved it, the drift status and schedule, the non-sensitive outputs (a sensitive one shows <em>(sensitive)</em>), the recent runs, and the settings in short: tool, backend, lock, resources, approval, source, variable sets, encryption and the three build configurations.</td></tr>
+    <tr><td><strong>Plan</strong></td><td>The latest plan with its review. You need <strong>View plans</strong>.</td></tr>
+    <tr><td><strong>State</strong></td><td>The lock, where the state is, the resources in it, and for the Buildspawn state its versions.</td></tr>
+    <tr><td><strong>Runs</strong></td><td>The runs of this workspace.</td></tr>
+    <tr><td><strong>Settings</strong></td><td>The form above, and <strong>Delete workspace</strong>.</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/projects/infra-workspaces-overview.png" alt="The Overview tab of a workspace with a drift banner, the last plan and the outputs."><figcaption>The Overview tab with a drift banner, Last plan, Last apply, Drift and the outputs.</figcaption></figure>
+
+<h3>Lock and Unlock state</h3>
+<p>When a run held the state and stopped, a red banner shows who holds the lock, since when, and the lock ID. <strong>Unlock state</strong> releases it by force. It needs the <strong>Manage state</strong> permission. It runs as a build of the workspace's <em>Plan and apply</em> configuration. Do it only when no run uses the state. The backends <code>pg</code> and <code>local</code> cannot be unlocked this way: <em>This backend releases its locks itself.</em></p>
+<figure class="shot"><img src="../../assets/shots/projects/infra-workspaces-lock.png" alt="The red lock banner with the Unlock state button."><figcaption>The lock banner, with the Unlock state button.</figcaption></figure>
+
+<h3 id="buildspawn-state">Buildspawn state</h3>
+<p>Studios on OpenStack or on their own servers often have no storage with locking for their state. Choose the backend <strong>Buildspawn state</strong> and Buildspawn keeps it for you.</p>
+<ul>
+  <li>The state is served from the server at <code>&lt;server&gt;/infra-state/&lt;project&gt;/&lt;workspace&gt;/&lt;tool workspace&gt;</code>. Each run gets its own short-lived user name and password, valid until the build ends.</li>
+  <li>Every save is a new version, encrypted, and the newest 50 are kept. The <strong>State</strong> tab lists them with the resources, the size and who saved it. <strong>Browse</strong> opens one with its values hidden. <strong>Restore this version</strong> makes an older version the current state; it is saved as a new version, so nothing is lost. The next plan reads it, and resources that exist now and not in that version are planned for removal.</li>
+  <li>Restore is refused while a run holds the lock.</li>
+  <li>The server address must be set under <strong>Settings › System</strong>, so agents can reach it.</li>
+  <li>The state lives in the project's <code>infra-state</code> folder, and the key for it in the home's <code>secrets</code> folder. Back both up together. See <a href="../administration/backups.html#infra-state">Backups</a>.</li>
+</ul>
+<figure class="shot"><img src="../../assets/shots/projects/infra-workspaces-state.png" alt="The State tab with Buildspawn state versions and the Restore button."><figcaption>The State tab: the versions of the Buildspawn state, each with a Restore button.</figcaption></figure>
+
+<h2>Example</h2>
+<p>The workspace <em>network-eu</em> makes the network for the build machines.</p>
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Name</td><td><code>network-eu</code></td></tr>
+    <tr><td>Tool / Version</td><td>OpenTofu / Default version of the Tools page</td></tr>
+    <tr><td>Source settings from</td><td><code>Infra repository</code></td></tr>
+    <tr><td>Directory</td><td><code>infra/network</code></td></tr>
+    <tr><td>Backend</td><td>Buildspawn state</td></tr>
+    <tr><td>Cloud connection</td><td><code>aws-prod</code></td></tr>
+    <tr><td>Approvals needed</td><td>1, by <code>infra-leads</code></td></tr>
+    <tr><td>Schedule</td><td><code>0 6 * * *</code></td></tr>
+  </tbody>
+</table>
+<p>See <a href="../how-to/infra-network-with-opentofu.html">Build a network with OpenTofu</a>.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>Run <strong>network-eu · Plan and apply</strong>. The build waits for approval, and a plan row appears on the <a href="infra-approvals.html">Approvals</a> page.</li>
+  <li>After the apply, the card shows the last apply and the outputs. A drift that was found is shown as <em>Put right by the apply of build #N</em>.</li>
+  <li>The card chips say <strong>Drift found</strong> or <strong>No drift</strong>, and <strong>State locked</strong> when a lock is held.</li>
+</ul>
+
+<h2>Delete a workspace</h2>
+<p>On the <strong>Settings</strong> tab, click <strong>Delete workspace</strong>. This removes the workspace from the page. Its build configurations, its state and the infrastructure stay as they are. To remove the infrastructure, run <strong>Destroy</strong> first.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>A workspace name has letters, digits, spaces, dots, dashes and underscores, and at most 80 characters.</em></td><td>Rename it.</td></tr>
+    <tr><td><em>The workspace has no such build configuration. Save its settings to make it again.</em></td><td>Someone deleted a generated build configuration. Open <strong>Settings</strong> and click <strong>Save</strong>: it is made again.</td></tr>
+    <tr><td>The card says <strong>State locked</strong>.</td><td>A run is using the state or stopped while holding it. Wait, or use <strong>Unlock state</strong>.</td></tr>
+    <tr><td><em>The state is locked by a run. Restore it when the run is over, or release the lock first.</em></td><td>Wait for the run, or unlock.</td></tr>
+    <tr><td><em>This version does not open: its file was changed, or the server's key is not the one it was written with.</em></td><td>The <code>secrets</code> folder of the home is not the one the state was saved with. Restore both from the same backup.</td></tr>
+    <tr><td>The local backend warning appears in the log.</td><td>Choose a remote backend or <strong>Buildspawn state</strong>.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="../build-steps/terraform-opentofu.html"><h3>OpenTofu / Terraform step</h3><p>The step the workspace uses.</p></a>
+  <a class="card" href="infra-approvals.html"><h3>Plan approvals</h3><p>Review and decide.</p></a>
+  <a class="card" href="infra-variable-sets.html"><h3>Variable sets</h3><p>Shared variables.</p></a>
+  <a class="card" href="../administration/backups.html#infra-state"><h3>Backing up the state</h3><p>Keep the state folders and secrets together.</p></a>
+</div>
+</main>
+</body>
+</html>

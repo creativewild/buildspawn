@@ -53,12 +53,12 @@
 
 <h2 id="monitor">The live monitor</h2>
 <p>The monitor reads the running server and refreshes on its own, every 2 seconds by default. The top line shows the server's state and address. The second line lists the seven views; press a number to switch.</p>
-<pre class="terminal no-copy" data-title="buildspawn · Overview"> <span class="t-bold">Buildspawn 1.9.3</span> · <span class="t-green">● Serving</span> http://127.0.0.1:8090 · 1 of 6 executors busy · 1 queued                   <span class="t-green">LIVE</span>
+<pre class="terminal no-copy" data-title="buildspawn · Overview"> <span class="t-bold">Buildspawn 1.13.2</span> · <span class="t-green">● Serving</span> http://127.0.0.1:8090 · 1 of 6 executors busy · 1 queued                     <span class="t-green">LIVE</span>
  <span class="t-inverse">[1 Overview]</span>   2 Builds 1   3 Queue 1   4 Agents 4/5   5 Logs   6 Service   7 Settings
 <span class="t-dim">──────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
 <span class="t-dim"> ┌─</span> Server <span class="t-dim">─────────────────────────┐┌─</span> Builds running <span class="t-dim">─────────────────┐┌─</span> Queue <span class="t-dim">──────────────────────────┐</span>
 <span class="t-dim"> │</span> <span class="t-green">● Running</span>                        <span class="t-dim">││</span> 1 of 6 executors                 <span class="t-dim">││</span> 1 waiting · oldest 6:21          <span class="t-dim">│</span>
-<span class="t-dim"> │</span> 2.589-buildspawn.21              <span class="t-dim">││</span> <span class="t-cyan">████</span><span class="t-dim">░░░░░░░░░░░░░░░░░░░░░░</span> 16%   <span class="t-dim">││</span> <span class="t-yellow">█</span> last 30 min                    <span class="t-dim">│</span>
+<span class="t-dim"> │</span> 2.589-buildspawn.37              <span class="t-dim">││</span> <span class="t-cyan">████</span><span class="t-dim">░░░░░░░░░░░░░░░░░░░░░░</span> 16%   <span class="t-dim">││</span> <span class="t-yellow">█</span> last 30 min                    <span class="t-dim">│</span>
 <span class="t-dim"> └──────────────────────────────────┘└──────────────────────────────────┘└──────────────────────────────────┘</span>
 <span class="t-dim"> ┌─</span> Builds / hour <span class="t-dim">──────────────────┐┌─</span> Success rate <span class="t-dim">───────────────────┐┌─</span> Agents <span class="t-dim">─────────────────────────┐</span>
 <span class="t-dim"> │</span> 12 now · peak 12                 <span class="t-dim">││</span> 72 %  8 of 11 · 24 h             <span class="t-dim">││</span> 4 online · 1 offline             <span class="t-dim">│</span>
@@ -100,7 +100,7 @@
 
 <h3>The Queue view</h3>
 <p>The Queue view tells you why each build waits. Here a build waits because the only agent in its pool is offline:</p>
-<pre class="terminal no-copy" data-title="buildspawn · Queue"> <span class="t-bold">Buildspawn 1.9.3</span> · <span class="t-green">● Serving</span> http://127.0.0.1:8090 · 1 of 6 executors busy · 1 queued                   <span class="t-green">LIVE</span>
+<pre class="terminal no-copy" data-title="buildspawn · Queue"> <span class="t-bold">Buildspawn 1.13.2</span> · <span class="t-green">● Serving</span> http://127.0.0.1:8090 · 1 of 6 executors busy · 1 queued                     <span class="t-green">LIVE</span>
   1 Overview   2 Builds 1  <span class="t-inverse">[3 Queue]</span> 1   4 Agents 4/5   5 Logs   6 Service   7 Settings
 <span class="t-dim">──────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
 <span class="t-dim"> / type to filter</span>   Why  all  blocked 0  waiting 0  <span class="t-yellow">offline 1</span>  quiet 0  lock 0
@@ -110,7 +110,7 @@
 <span class="t-dim"> └──────────────────────────────────────────────────────────────────────────────────────────────────────────┘</span></pre>
 
 <h3>The Agents view</h3>
-<pre class="terminal no-copy" data-title="buildspawn · Agents"> <span class="t-bold">Buildspawn 1.9.3</span> · <span class="t-green">● Serving</span> http://127.0.0.1:8090 · 1 of 6 executors busy · 1 queued                   <span class="t-green">LIVE</span>
+<pre class="terminal no-copy" data-title="buildspawn · Agents"> <span class="t-bold">Buildspawn 1.13.2</span> · <span class="t-green">● Serving</span> http://127.0.0.1:8090 · 1 of 6 executors busy · 1 queued                     <span class="t-green">LIVE</span>
   1 Overview   2 Builds 1   3 Queue 1  <span class="t-inverse">[4 Agents]</span> 4/5   5 Logs   6 Service   7 Settings
 <span class="t-dim">──────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
 <span class="t-dim"> ┌─</span> Agents <span class="t-dim">───────────────────────────────────────────────────────────────────────────</span>4 online · 1 offline<span class="t-dim">──┐</span>

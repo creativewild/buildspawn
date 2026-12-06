@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud permissions (IAM) · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="reference/cloud-iam-policies">
+<main class="doc">
+<h1>Cloud permissions (IAM)</h1>
+<p class="lead">The smallest permissions each cloud needs to run Buildspawn machines. Use them as a starting point and tighten them for your account.</p>
+
+<h2>When to use it</h2>
+<p>Use it when you make the account, role or key that a <a href="../agents/cloud-connections.html">cloud connection</a> signs in with. Click <strong>Test connection</strong> afterwards. It reports missing rights.</p>
+<div class="callout tip"><p>Every machine, disk, network card and address that Buildspawn makes carries ownership tags. The tag key is the cloud's <strong>Tag prefix</strong>, a hyphen and a part: <code>buildspawn-server</code>, <code>buildspawn-cloud</code>, <code>buildspawn-profile</code>, <code>buildspawn-pool</code> and <code>buildspawn-machine</code> with the default prefix. The policies below allow changes only to resources that carry the server tag. Use your own prefix in the keys if you changed it.</p></div>
+<h2>AWS</h2>
+<p>Prefer the server's own role (when the server runs on EC2) or a role to assume, over a long-term access key. The role needs a policy like this:</p>
+<pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Sid": "Read", "Effect": "Allow",
+      "Action": ["ec2:DescribeInstances", "ec2:DescribeInstanceTypes", "ec2:DescribeImages",
+                 "ec2:DescribeSubnets", "ec2:DescribeVpcs", "ec2:DescribeSecurityGroups",
+                 "ec2:DescribeKeyPairs", "ec2:DescribeLaunchTemplates",
+                 "ec2:DescribeAvailabilityZones", "ec2:DescribeRegions",
+                 "ec2:DescribeSpotPriceHistory", "ec2:DescribeVolumes",
+                 "iam:ListInstanceProfiles", "pricing:GetProducts",
+                 "sts:DecodeAuthorizationMessage"],
+      "Resource": "*" },
+    { "Sid": "UseSupportingResources", "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": ["arn:aws:ec2:*::image/*", "arn:aws:ec2:*:*:subnet/*",
+                   "arn:aws:ec2:*:*:security-group/*", "arn:aws:ec2:*:*:key-pair/*",
+                   "arn:aws:ec2:*:*:network-interface/*", "arn:aws:ec2:*:*:launch-template/*"] },
+    { "Sid": "StartTaggedMachines", "Effect": "Allow",
+      "Action": ["ec2:RunInstances", "ec2:CreateFleet", "ec2:CreateVolume"],
+      "Resource": ["arn:aws:ec2:*:*:instance/*", "arn:aws:ec2:*:*:volume/*", "arn:aws:ec2:*:*:fleet/*"],
+      "Condition": { "Null": { "aws:RequestTag/buildspawn-server": "false" } } },
+    { "Sid": "TagOnCreate", "Effect": "Allow", "Action": "ec2:CreateTags",
+      "Resource": "*",
+      "Condition": { "StringEquals": { "ec2:CreateAction": ["RunInstances", "CreateFleet", "CreateVolume"] } } },
+    { "Sid": "ManageTaggedMachines", "Effect": "Allow",
+      "Action": ["ec2:TerminateInstances", "ec2:AttachVolume", "ec2:DetachVolume",
+                 "ec2:DeleteVolume", "ec2:GetConsoleOutput"],
+      "Resource": "*",
+      "Condition": { "Null": { "aws:ResourceTag/buildspawn-server": "false" } } },
+    { "Sid": "LaunchTemplates", "Effect": "Allow",
+      "Action": ["ec2:CreateLaunchTemplate", "ec2:DeleteLaunchTemplate"], "Resource": "*" },
+    { "Sid": "PassTheAgentRole", "Effect": "Allow", "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::123456789012:role/buildspawn-agent-machines" }
+  ]
+}</code></pre><ul>
+  <li>Replace the account number and the role in <code>PassTheAgentRole</code> with the role of the <strong>IAM instance profile</strong> field of your profile. Leave this statement out if you do not use one.</li>
+  <li><code>pricing:GetProducts</code> is only for the price book. <code>sts:DecodeAuthorizationMessage</code> lets Test connection explain a refusal.</li>
+  <li>With a <strong>Role to assume</strong>, put the connection's <strong>External ID</strong> in the role's trust policy.</li>
+  <li>Machines are started so that they need IMDSv2.</li>
+</ul>
+<h2>Azure</h2>
+<ul>
+  <li>Give the service principal (or the server's managed identity) <strong>Virtual Machine Contributor</strong> on the resource group the machines go into.</li>
+  <li>Give it the right to join the subnet: the permission <code>Microsoft.Network/virtualNetworks/subnets/join/action</code> on the virtual network. The built-in <strong>Network Contributor</strong> role covers it.</li>
+  <li>Machines get a network card, and a public address only if you tick <strong>Public address</strong>. Those need network write rights on the resource group. A custom role with only the actions you need is better than Network Contributor.</li>
+  <li>To let Buildspawn make the resource group, the sign-in needs the right to write resource groups on the subscription. Otherwise make the group yourself.</li>
+  <li>The price list needs no sign-in.</li>
+</ul>
+<h2>Google Cloud</h2>
+<table>
+  <thead><tr><th>Role</th><th>Where</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><strong><code>roles/compute.instanceAdmin.v1</code></strong></td><td>The project</td><td>Make, read and delete machines and disks.</td></tr>
+    <tr><td><strong><code>roles/iam.serviceAccountUser</code></strong></td><td>The service account the machines run as</td><td>Let Buildspawn start machines as that account.</td></tr>
+  </tbody>
+</table><p>The machines run as the <em>Compute Engine default service account</em> (identity tokens only, no API rights), or as the account in the profile's <strong>Service account</strong> field, which gets full API scope so its roles decide. Give a machines' account only the roles builds need. To read the price list, an API key is optional.</p>
+
+<h2>OpenStack</h2>
+<ul>
+  <li>Use an application credential in the project. It carries its own project.</li>
+  <li>The role must allow Compute (servers, flavors, key pairs, server groups), Image (read), Network (read networks and security groups; make and delete floating IPs if you use them) and Block Storage (volumes) when you use cache disks or boot volumes.</li>
+  <li>An application credential can have access rules that limit it to the calls Buildspawn makes.</li>
+  <li>Quota: Test connection and the pool card read the project's limits, so allow reading them.</li>
+</ul>
+<h2>Example</h2>
+<ol class="steps">
+  <li>In AWS make the policy <code>BuildspawnMachines</code> from the example.</li>
+  <li>Attach it to the role <code>buildspawn-controller</code>.</li>
+  <li>Make an <strong>AWS account</strong> connection with <strong>Role to assume</strong> set to that role.</li>
+  <li>Click <strong>Test connection</strong>.</li>
+</ol>
+<h2>What you see when it runs</h2>
+<p>Test connection says <em>Signed in as ... (account ...)</em>. If a right is missing it says <em>The credentials can sign in but cannot start machines: ...</em> and decodes the cloud's message.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>AWS refused X: not allowed by the role's policy: ...</em></strong></td><td>Add the action named in the message.</td></tr>
+    <tr><td><strong><em>Missing rights: ...</em> (Google Cloud)</strong></td><td>Grant the roles in the table above.</td></tr>
+    <tr><td><strong>The resource group error (Azure)</strong></td><td>Make the group yourself, or grant the right to write groups.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

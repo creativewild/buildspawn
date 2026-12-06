@@ -87,6 +87,9 @@
 <h2>Borrowed agents</h2>
 <p>An agent that the Pool Scheduler has lent to another pool is shown as <em>borrowed</em> with the pool it came from and the rule that borrowed it. It is not saved as a member of the pool it is in now, so saving the pool does not undo the loan (see <a href="pool-scheduler.html">The Pool Scheduler</a>).</p>
 
+<h2>Cloud machines in a pool</h2>
+<p>Agents that a cloud starts for a pool show on the pool page in their own group, <em>Cloud machines</em>. The cloud places them in the pool and removes them again, so you cannot move them by hand and saving the pool does not keep them. When a pool has a cloud profile, the pool page also shows cards with its cloud agents, warm machines and schedules. See <a href="clouds.html">Clouds</a> and <a href="cloud-autoscaling.html">Cloud autoscaling</a>.</p>
+
 <h2>Why a build waits</h2>
 <p>The queue and the <strong>Compatible Agents</strong> tab of a build configuration name the pool of every agent that was left out, for example <em>Not in a pool assigned to this project (pool: Windows)</em>.</p>
 

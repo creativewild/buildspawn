@@ -39,7 +39,7 @@
     <tr><td>Metric change: Artifact size drops by more than</td><td>Compared with the last successful build. Percent. Empty is off.</td><td>Empty</td><td><code>20</code>%</td></tr>
   </tbody>
 </table>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The <strong>PS5 Build</strong> uses <strong>Compared with earlier builds</strong> with a 150% margin, a log rule that fails the build on <code>LogOutOfMemory</code>, and <strong>Artifact size drops by more than</strong> <code>20</code>% as <strong>Unstable</strong>, to notice a package that lost content.</p><h2>What you see when it runs</h2>
 <p>When a limit is reached the build is stopped and marked as you set. A line in the log says which condition fired. The limits are checked every 10 seconds, so a build can stop up to 10 seconds late.</p><pre class="terminal" data-title="build log">Build stopped: it ran longer than 90 minutes (failure condition Build time)</pre>
 <h2>Problems and fixes</h2>

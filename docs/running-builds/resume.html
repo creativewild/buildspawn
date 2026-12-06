@@ -39,8 +39,8 @@
 </ol>
 <p>In the dialog, the sources, the agent and the clean checkout are locked for a resume, because it uses the sources, agent and workspace of the original.</p>
 <figure class="shot">
-  <img src="../../assets/shots/build-results/build-page-failed.png" alt="The page of a failed build with the Resume from here card, which says resume is not available because the agent is offline, and the Re-run from the start button">
-  <figcaption>A failed build whose agent is offline. The card says why resume is not available, and Re-run from the start is the main button.</figcaption>
+  <img src="../../assets/shots/build-results/build-page-failed.png" alt="The page of failed build #3 of Windows Build. The Resume from here card says resume is not available because build #7 used the workspace after it. Re-run from the start is the main button">
+  <figcaption>A failed build whose workspace a later build used. The card says why resume is not available, and Re-run from the start is the main button.</figcaption>
 </figure>
 
 <figure class="shot"><img src="../../assets/shots/build-results/resume-card.png" alt="Build #1 of Content Cook, failed at step 2: the Resume from step 2 button at the top, the failed step with its own Resume button, and the Resume from here card on the right with its checks"><figcaption>A failed build that can be resumed. The card lists what Buildspawn checked.</figcaption></figure>
@@ -58,8 +58,8 @@
 
 <h2>What you see when it runs</h2>
 <figure class="shot">
-  <img src="../../assets/shots/build-results/console-resumed.png" alt="The console of a resumed build: steps 1 and 2 show Done in #1 with a link to the log of #1, and step 3 runs">
-  <figcaption>A resumed build. Steps 1 and 2 show <em>Done in #1</em>, with a link to their logs. Step 3 runs.</figcaption>
+  <img src="../../assets/shots/build-results/console-resumed.png" alt="The console of a resumed build: steps 1 and 2 show Done in #1 with a link to the log of #1, and step 3 ran in the new build">
+  <figcaption>A resumed build. Steps 1 and 2 show <em>Done in #1</em>, with a link to their logs. Step 3 ran in the new build.</figcaption>
 </figure>
 <ul>
   <li>The new build has a new number. Its Cause says <em>Resumed #1 from step 3</em>.</li>
@@ -99,7 +99,7 @@
 
 <h2>Related pages</h2>
 <ul>
-  <li><a href="../how-to/rerun-from-failed-step.html">Re-run a failed build from the failing step</a>: a worked example.</li>
+  <li><a href="../how-to/rerun-from-failed-step.html">Re-run a failed build from the failing step</a>: an example.</li>
   <li><a href="rerun.html">Re-run a build</a></li>
   <li><a href="../build-steps/resume-and-retry.html">Resume and retry</a>: retry a step.</li>
 </ul>

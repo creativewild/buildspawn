@@ -21,7 +21,7 @@
   <li>Add a <strong>Secret text</strong> credential that holds your publisher Steam Web API key.</li>
   <li>Open the build configuration and go to <strong>Settings › Build steps › Add build step › Steam: set branch live</strong>.</li>
   <li>Choose the <strong>Steam Web API key</strong>.</li>
-  <li>Type the <strong>App ID</strong> and the <strong>Branch</strong>. Leave <strong>Build ID</strong> on <code>%BUILD_ID%</code>.</li>
+  <li>Type the <strong>App ID</strong> and the <strong>Branch</strong>. Leave <strong>Build ID</strong> empty to set live the build the earlier upload step gave.</li>
   <li>Click <strong>Save</strong>.</li>
 </ol>
 <figure class="shot"><img src="../../assets/shots/game-builds/steam-set-live.png" alt="The Steam: set branch live step form with App ID, Build ID and Branch"><figcaption>The Steam: set branch live step.</figcaption></figure>
@@ -31,7 +31,7 @@
   <tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr>
   <tr><td><strong>Steam Web API key</strong></td><td>A Secret text credential. It is sent from Buildspawn, not from a shell, and shown as <code>********</code> in the log.</td><td>None</td><td><code>steam-web-key</code></td></tr>
   <tr><td><strong>App ID</strong></td><td>Your app number.</td><td>None</td><td><code>1000480</code></td></tr>
-  <tr><td><strong>Build ID</strong></td><td>The build to set live. Must be a number.</td><td><code>%BUILD_ID%</code></td><td><code>%BUILD_ID%</code></td></tr>
+  <tr><td><strong>Build ID</strong></td><td>The build to set live. Empty: the build ID the Steam upload step of this build gives. Must be a number.</td><td>Empty</td><td><code>15870342</code></td></tr>
   <tr><td><strong>Branch</strong></td><td>The beta branch. Required. <code>default</code> and <code>public</code> are refused, and the form tells you so.</td><td>None</td><td><code>nightly</code></td></tr>
   <tr><td><strong>Description</strong></td><td>Optional text for the build in Steamworks.</td><td>Empty</td><td><code>Passed smoke tests</code></td></tr>
   <tr><td><strong>Call Steam from the server</strong></td><td>Off: the call is made from the agent of the build. On: from the Buildspawn server.</td><td>Off</td><td>Off</td></tr>
@@ -42,7 +42,7 @@
 <h2>Who may use it</h2>
 <p>Both adding this step and running a build that sets a branch live need <strong>Steam / Set branch live</strong> on the build configuration. See the <a href="steam-overview.html">overview</a>.</p>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>A nightly job uploads build <code>15870342</code>, runs automated tests, then runs this step with branch <code>nightly</code> and the description <code>Passed smoke tests</code>. Testers who opted into <code>nightly</code> in Steam get the build.</p>
 
 <h2>What you see when it runs</h2>

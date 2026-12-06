@@ -25,8 +25,8 @@
   <li>Click <strong>Run Build</strong>.</li>
 </ol>
 <figure class="shot">
-  <img src="../../assets/shots/version-control/perforce-shelves-tab.png" alt="The Shelves tab of the Windows Build with the Shelved and Pending switch, a User filter and an empty table">
-  <figcaption>The Shelves tab. Here nobody has shelved files in the view.</figcaption>
+  <img src="../../assets/shots/version-control/perforce-shelves-tab.png" alt="The Shelves tab of the Windows Build with the Shelved and Pending switch, a User filter and one shelf in the table">
+  <figcaption>The Shelves tab with one shelf in the view.</figcaption>
 </figure>
 <p>The build unshelves each change in the order given after the sync (<code>p4 unshelve</code>) and merges what is older than the head (<code>p4 resolve -am</code>). A conflict fails the build and names the files. The build is marked <strong>Personal</strong>.</p>
 <h3>Build every new shelf</h3>
@@ -53,10 +53,10 @@
 <ul>
   <li>Changelist and shelf pages show the review a change belongs to.</li>
   <li>The job property <strong>Publish build status to Helix Swarm</strong> posts the result to the review as a test, and optionally also as a comment. <strong>Create Swarm test</strong> needs a Swarm administrator; otherwise you make the test in Swarm by hand, with the Base64 of a Buildspawn user and API token that may build the configuration. Add Swarm servers in the system settings.</li>
-  <li>The <strong>Build Review</strong> tab starts a build for a review by hand, with the review, change, status and the pass, fail and update addresses. Swarm usually does this for you. The build then has <code>P4_REVIEW</code> and <code>P4_REVIEW_TYPE</code>.</li>
+  <li>The <strong>Build Review</strong> page (in the second row of the <strong>Perforce</strong> tab) starts a build for a review by hand, with the review, change, status and the pass, fail and update addresses. Swarm usually does this for you. The build then has <code>P4_REVIEW</code> and <code>P4_REVIEW_TYPE</code>.</li>
 </ul>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>An artist changes a material, runs <code>p4 shelve -c 48790</code> and writes <code>#buildspawn</code> in the description. The shelve trigger on <strong>Windows Build</strong> sees it within two minutes and starts personal build <strong>#212</strong>. The artist reads the result and submits.</p>
 
 <h2>What you see when it runs</h2>

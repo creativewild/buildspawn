@@ -71,7 +71,7 @@
 </figure>
 <div class="callout tip"><p>Give roles to groups, not to single users. It is much easier to see who can do what, and to change it later.</p></div>
 
-<h2>Project roles</h2>
+<h2 id="project-roles">Project roles</h2>
 <p>A role is a named set of permissions. You give a role to a user or group on a project, and it applies to that project and everything inside it: its subprojects and build configurations. Give a role at the <strong>Root</strong> project and it applies to the whole server.</p>
 <p>Buildspawn has six built-in roles:</p>
 <table>
@@ -126,6 +126,19 @@
   <img src="../../assets/shots/administration/permissions.png" alt="The Authorization section of the Security page with a filter, Add user and Add group buttons and the permission cards for the users and groups, each with a summary of what it allows">
   <figcaption>The permission cards. Each card sums up what the user or group may do.</figcaption>
 </figure>
+<h3 id="infra-permissions">Infrastructure permissions</h3>
+<p>The card of a user or group has a group <strong>Infrastructure</strong>, after SCM. It has four permissions. They are granted on a project or a build configuration, as the Job permissions are.</p>
+<table>
+  <thead><tr><th>Permission</th><th>What it allows</th><th>Who has it by default</th></tr></thead>
+  <tbody>
+    <tr><td><strong>View plans</strong></td><td>See the plan of builds (the <strong>Plan</strong> tab) and the plan and state pages of workspaces.</td><td>Anyone who can configure the item</td></tr>
+    <tr><td><strong>Approve</strong></td><td>Approve or reject plans that wait for approval.</td><td>Administrators only, until you grant it</td></tr>
+    <tr><td><strong>Configure</strong></td><td>Create and change workspaces, inventories and variable sets.</td><td>Anyone who can configure the item</td></tr>
+    <tr><td><strong>Manage state</strong></td><td>Unlock the state of a workspace.</td><td>Administrators only, until you grant it</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/administration/permission-infra.png" alt="A role with the Infrastructure group of four permissions."><figcaption>The Infrastructure group: Approve, Configure, Manage state and View plans.</figcaption></figure>
+<p>Give <strong>Approve</strong> to the people who review plans, for example a group <code>infra-leads</code>. A workspace or step can also list its approvers by name; see <a href="../projects/infra-approvals.html">Plan approvals</a>. For approval of any build, see <a href="../projects/build-approval.html">Build approval</a>.</p>
 <p>The two special cards are <strong>Anonymous</strong> (people who are not signed in) and <strong>Authenticated Users</strong> (everybody who is signed in, the same as the group <em>All users</em>).</p>
 <p>The main choices for <strong>Authorization</strong> are:</p>
 <table>

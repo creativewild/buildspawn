@@ -58,7 +58,7 @@
   <li>It is the dependency's newest build: no newer build is running or queued.</li>
   <li>The builds of its own snapshot dependencies are reused too.</li>
 </ul>
-<p><strong>Run</strong> on the build configuration can rebuild failed and incomplete dependencies, or all of them, whatever these options say.</p><h2>A worked example</h2>
+<p><strong>Run</strong> on the build configuration can rebuild failed and incomplete dependencies, or all of them, whatever these options say.</p><h2>Example</h2>
 <p><strong>Windows Build</strong> has a snapshot dependency on <strong>Engine/Linux Server Build</strong> and an artifact dependency that copies <code>dist/**/*.zip =&gt; packages</code>. When you run the game build, the engine build runs first if there is no suitable one.</p><h2>What you see when it runs</h2>
 <p>A chain shows the builds as a graph on the <strong>Build Chains</strong> tab. The log says which builds were reused. A build started this way says <em>Started as a snapshot dependency of Windows Build</em>.</p><h2>Problems and fixes</h2>
 <table>

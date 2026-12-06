@@ -73,7 +73,7 @@
     <tr><td><code>install-service.bat</code> says <em>run this from an administrator prompt</em>.</td><td>Right-click <strong>Command Prompt</strong>, choose <strong>Run as administrator</strong>, go to <code>C:\buildspawn-agent</code> and run it again.</td></tr>
     <tr><td>The agent stays <strong>Never connected</strong>.</td><td>Read the files in <code>C:\buildspawn-agent\logs</code>. Check that the machine can open the server's address in a browser and that no firewall blocks it.</td></tr>
     <tr><td>Every build on the agent fails at once with a path error.</td><td>Check <strong>Remote root directory</strong> on the agent's <strong>Configure</strong> tab. It must be a full folder path, such as <code>C:\buildspawn-agent\work</code>.</td></tr>
-    <tr><td>The service does not start and <code>logs</code> is empty.</td><td>Check that <code>binuildspawn-agent-service.xml</code> is there, then run <code>install-service.bat</code> again. It also repairs a service whose folder was moved.</td></tr>
+    <tr><td>The service does not start and <code>logs</code> is empty.</td><td>Check that <code>bin\buildspawn-agent-service.xml</code> is there, then run <code>install-service.bat</code> again. It also repairs a service whose folder was moved.</td></tr>
     <tr><td>The tray app says <em>The agent isn't running</em>.</td><td>Read <code>logsun-agent.log</code> (what the agent printed when the app started it) and <code>logs	ray.log</code> (errors of the app).</td></tr>
     <tr><td>The agent is online but runs no builds.</td><td>An agent runs only builds of the projects in its pool, and new agents join the <strong>Default</strong> pool. Move it with <strong>Move to pool…</strong> (see <a href="../agents/pools.html">Pools</a>).</td></tr>
   </tbody>

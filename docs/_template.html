@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+==========================================================================================
+  HOW TO WRITE A GUIDE PAGE  (copy this file, then delete this comment and the examples)
+==========================================================================================
+
+1. WHERE
+   - One HTML file per page under docs\<group>\<page>.html, for example
+     docs\agents\pools.html. Use short lowercase names with hyphens.
+   - Screenshots go in assets\shots\<group>\<name>.png.
+
+2. THE SKELETON (keep it exactly like this)
+   - <html data-root="../../">  path from this page back to the docs-site folder.
+        docs\index.html uses "../", docs\<group>\<page>.html uses "../../".
+   - <body data-page="<group>/<page>">  the page's path under docs\ without ".html".
+        It must match the href in NAV (assets\site.js). It marks the page in the left
+        navigation and gives the Previous / Next links.
+   - <title>Page title · Buildspawn Guide</title>
+   - Only write <main class="doc">. site.js adds the top bar, left navigation,
+     "On this page" (from your h2 and h3), Previous / Next and the footer.
+   - Start with <h1> and one <p class="lead"> sentence. Then use <h2> for sections
+     and <h3> for sub-sections. Never skip from h2 to h4.
+
+3. ADD THE PAGE TO THE NAVIGATION AND SEARCH
+   - Add one line to NAV in assets\site.js, in the right group and order:
+        { title: 'Pools', href: 'agents/pools' },
+     The guide home cards are built from NAV too, so nothing else needs editing.
+   - Then rebuild the search index from the docs-site folder:
+        node build-index.mjs
+
+4. BUILDING BLOCKS (examples of each are in the page below)
+   - Screenshot:  <figure class="shot"><img src="../../assets/shots/agents/pools.png"
+                    alt="What the picture shows"><figcaption>Short caption.</figcaption></figure>
+                  Click opens it large; Esc closes. Add class "small" for narrow pictures.
+   - Callouts:    <div class="callout note"><p>...</p></div>   (also: tip, warning)
+                  The label and icon are added for you. Stubs use class "todo".
+   - Steps:       <ol class="steps"><li>...</li></ol>  numbered circles.
+   - Code:        <pre><code>...</code></pre>  gets a Copy button. Escape < > & as
+                  &lt; &gt; &amp;. Inline code: <code>%env.PATH%</code>.
+                  Add class "no-copy" on <pre> to hide the button.
+   - Keys:        <kbd>Ctrl</kbd> + <kbd>K</kbd>
+   - Terminal:    <pre class="terminal" data-title="buildspawn">...</pre>  dark frame for
+                  text from the terminal program. Colours: <span class="t-green">,
+                  t-red, t-yellow, t-cyan, t-blue, t-magenta, t-dim, t-bold, t-inverse.
+   - Cards:       <div class="cards"><a class="card" href="..."><h3>..</h3><p>..</p></a></div>
+                  (add class "three" to the cards div for three columns).
+   - Tables:      a plain <table> with <th> headers is styled for you.
+
+5. SCREENSHOTS
+   - Take them from the docs instance (Buildspawn 1.11 on port 8090), never mockups:
+        node tools/dev-scripts/docs-shot.mjs --url /path --out docs-site/assets/shots/<group>/<name>.png
+     Options: --user docs, --selector CSS (crop to one element), --click CSS (repeatable),
+     --wait ms, --theme light|dark, --width 1440 --height 900, --full.
+   - 1440 px wide, light theme, unless the page is about themes.
+   - Check each picture by eye: no other product's name in the text, URL or plugin names.
+
+6. WRITING RULES
+   - Plain, simple English. Short sentences. Talk to the reader as "you".
+   - Number the steps. Explain any technical word in one line the first time.
+   - Name only Buildspawn and the tools people run (Git, Perforce, Unity, Unreal Engine,
+     Docker, Maven, Gradle, .NET, Python, Node.js, PowerShell, HashiCorp Vault and so on).
+     Never name any other build server product, in text, alt text, file names or code.
+   - Everything must work from disk (file://): relative links only, no web fonts, no CDN.
+==========================================================================================
+-->
+<html lang="en" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page template · Buildspawn Guide</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/search-index.js" defer></script>
+<script src="../assets/site.js" defer></script>
+</head>
+<body data-page="_template">
+<main class="doc">
+<h1>Page title</h1>
+<p class="lead">One sentence that says what this page helps you do.</p>
+
+<h2>A section</h2>
+<p>Write short paragraphs. Use <strong>bold</strong> for the names of buttons and fields, such as <strong>Run</strong>, and <code>code</code> for values you type, such as <code>%build.number%</code>.</p>
+
+<figure class="shot">
+  <img src="../assets/logo-dark.svg" alt="The Buildspawn logo on a dark background">
+  <figcaption>A screenshot with a caption. Click it to zoom.</figcaption>
+</figure>
+
+<h3>Numbered steps</h3>
+<ol class="steps">
+  <li>Open the project and click <strong>Create build configuration</strong>.</li>
+  <li>Type a name, for example <code>Windows Build</code>.</li>
+  <li>Click <strong>Save</strong>. Press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save from the keyboard.</li>
+</ol>
+
+<h2>Callouts</h2>
+<div class="callout note"><p>A note adds useful background.</p></div>
+<div class="callout tip"><p>A tip shows a faster or better way.</p></div>
+<div class="callout warning"><p>A warning stops people losing work or data.</p></div>
+<div class="callout todo"><p>To be written.</p></div>
+
+<h2>Code and the terminal</h2>
+<p>A code block has a Copy button:</p>
+<pre><code>echo "::group::Compile shaders"
+build-shaders --platform win64
+echo "::endgroup::"</code></pre>
+
+<p>Text from the terminal program goes in a terminal frame:</p>
+<pre class="terminal" data-title="buildspawn"><span class="t-bold">Buildspawn 1.11</span>  <span class="t-dim">http://localhost:8080</span>
+<span class="t-green">●</span> Server running   <span class="t-dim">up 2h 14m</span>
+<span class="t-yellow">●</span> Queue: 2 builds waiting
+<span class="t-red">●</span> Game / PS5 Build #212 failed</pre>
+
+<h2>Cards and tables</h2>
+<div class="cards">
+  <a class="card" href="get-started/install.html"><h3>Install the server</h3><p>Pick the download for your system.</p></a>
+  <a class="card" href="agents/install-agent.html"><h3>Install an agent</h3><p>Add a machine to run builds.</p></a>
+</div>
+
+<table>
+  <tr><th>Parameter</th><th>What it holds</th></tr>
+  <tr><td><code>build.number</code></td><td>The number of this build.</td></tr>
+  <tr><td><code>env.PATH</code></td><td>The agent's search path for programs.</td></tr>
+</table>
+</main>
+</body>
+</html>

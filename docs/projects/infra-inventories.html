@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventories · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="projects/infra-inventories">
+<main class="doc">
+<h1>Inventories</h1>
+<p class="lead">An inventory lists the machines an Ansible playbook runs on. Write the hosts, point to a file in your repository, read a cloud, or use the Buildspawn machines.</p>
+
+<h2>What an inventory is</h2>
+<p>You pick an inventory in the <a href="../build-steps/ansible.html">Ansible step</a>. Inventories are on <strong>Infrastructure › Inventories</strong> of a project. There are four kinds:</p>
+<table>
+  <thead><tr><th>Kind</th><th>Where the hosts come from</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Text</strong></td><td>Written on the page, in INI or YAML as Ansible reads an inventory file.</td></tr>
+    <tr><td><strong>File in repository</strong></td><td>A file in the build's workspace, read when the step runs.</td></tr>
+    <tr><td><strong>Cloud</strong></td><td>A cloud connection. The inventory plugin file is written when the step runs, so the list is always what exists at that moment.</td></tr>
+    <tr><td><strong>Buildspawn machines</strong></td><td>The live machines of your cloud agent pools, written when the step runs.</td></tr>
+  </tbody>
+</table>
+<div class="callout note"><p><strong>Inventories are per project.</strong> A build configuration sees the inventories of its own project and the projects above it. A build configuration placed directly in the Root project cannot see the inventories of other projects. This is by design, so teams cannot read each other's host lists.</p></div>
+<figure class="shot"><img src="../../assets/shots/projects/infra-inventories.png" alt="The Inventories page with four inventories, one of each kind."><figcaption>The Inventories page: Text, File in repository, Cloud and Buildspawn machines.</figcaption></figure>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open the project, click <strong>Infrastructure</strong> and then <strong>Inventories</strong>.</li>
+  <li>Click <strong>New inventory</strong>. You need the <strong>Infrastructure › Configure</strong> permission.</li>
+  <li>Type a <strong>Name</strong> and pick the <strong>Kind</strong>.</li>
+  <li>Fill in the fields of that kind (below).</li>
+  <li>Click <strong>Save</strong>. For a saved inventory, click <strong>Preview hosts</strong> to see what a run would see now.</li>
+</ol>
+
+<h2>Every field</h2>
+<h3>Inventory</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>What the Ansible step lists.</td><td>None</td><td><code>Windows builders</code></td></tr>
+    <tr><td><strong>Kind</strong></td><td><strong>Text</strong>, <strong>File in repository</strong>, <strong>Cloud</strong> or <strong>Buildspawn machines</strong>.</td><td>Text</td><td>Buildspawn machines</td></tr>
+  </tbody>
+</table>
+<h3>Kind: Text</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Inventory text</strong></td><td>INI or YAML, as Ansible reads an inventory file.</td><td>Empty</td><td><code>[builders]</code> then <code>10.0.4.12</code></td></tr>
+  </tbody>
+</table>
+<h3>Kind: File in repository</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Path in the workspace</strong></td><td>The file is read from the build's workspace when the step runs.</td><td>Empty</td><td><code>inventories/release.yml</code></td></tr>
+  </tbody>
+</table>
+<h3>Kind: Cloud</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Cloud connection</strong></td><td>A cloud connection of the project. Its credentials are passed through the environment and a secrets folder of the container.</td><td>The first connection</td><td><code>Amazon · aws-prod</code></td></tr>
+    <tr><td><strong>Regions, zones or resource groups</strong></td><td>Comma separated.</td><td>Empty: the region of the connection</td><td><code>eu-west-1, eu-central-1</code></td></tr>
+    <tr><td><strong>Filters</strong></td><td>One <code>name=value</code> per line. AWS: <code>tag:Role=build-agent</code>. Azure: tags. Google: labels.</td><td>Empty</td><td><code>tag:Role=build-agent</code></td></tr>
+  </tbody>
+</table>
+<h3>Kind: Buildspawn machines</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Pool</strong></td><td>Only machines of this pool.</td><td>Empty: every pool</td><td><code>Windows builders</code></td></tr>
+    <tr><td><strong>Profile</strong></td><td>Only machines of this cloud profile.</td><td>Empty</td><td><code>win-ue5</code></td></tr>
+  </tbody>
+</table>
+<p>The hosts are put in groups: <code>pool_&lt;name&gt;</code>, <code>profile_&lt;name&gt;</code>, <code>os_linux</code> and <code>os_windows</code>. Use them in the <strong>Limit</strong> of the Ansible step, for example <code>pool_win-ue5</code>.</p>
+<h3>Connection (Cloud and Buildspawn machines)</h3>
+<p>How the hosts are reached.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Linux user</strong></td><td>The user name for Linux hosts.</td><td>Empty</td><td><code>ubuntu</code></td></tr>
+    <tr><td><strong>Windows hosts</strong></td><td><strong>SSH (Windows Server 2022 and newer)</strong> or <strong>WinRM over HTTPS (port 5986)</strong>.</td><td>SSH</td><td>WinRM over HTTPS</td></tr>
+    <tr><td><strong>Windows user</strong></td><td>The user name for Windows hosts. The password comes from the step's <strong>Windows user</strong> credential.</td><td>Empty</td><td><code>Administrator</code></td></tr>
+  </tbody>
+</table>
+<h3>Preview hosts</h3>
+<p>The button runs <code>ansible-inventory</code> in the Ansible image and lists the hosts and groups an Ansible run would see now. The table shows the last result as <em>Last preview: N hosts</em>.</p>
+
+<h2>Example</h2>
+<p>The inventory <em>Windows builders</em>, kind <strong>Buildspawn machines</strong>, with <strong>Pool</strong> <code>Windows builders</code> and <strong>Windows hosts</strong> <strong>WinRM over HTTPS</strong>, lists the cloud machines of that pool. An Ansible step with <strong>Limit</strong> <code>os_windows</code> runs only on Windows machines. See <a href="../how-to/infra-configure-machines-ansible.html">Configure machines with Ansible</a>.</p>
+
+<h2>What you see</h2>
+<ul>
+  <li>A table with the columns <strong>Name</strong>, <strong>Kind</strong>, <strong>Source</strong>, <strong>Hosts</strong>, <strong>Connection</strong> and <strong>Used by</strong>. Cloud and machine inventories show <em>now</em> or <em>previewed</em> next to the host count, because they are generated at run time.</li>
+  <li>On the Ansible tab of a build, the host list of the run, and the recap for each host.</li>
+</ul>
+<figure class="shot"><img src="../../assets/shots/projects/infra-inventory-editor.png" alt="The inventory editor for a Buildspawn machines inventory with Preview hosts."><figcaption>The editor of a Buildspawn machines inventory. The demo server has no machines, so the preview is empty.</figcaption></figure>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The step cannot find the inventory.</td><td>Inventories are per project. Check that the build configuration is in this project or one below it.</td></tr>
+    <tr><td><em>The inventory ... has no file.</em> / <em>has no text.</em></td><td>Fill in the path or the text.</td></tr>
+    <tr><td><em>The inventory ... names a cloud connection that does not exist.</em></td><td>Pick another connection. The old one was deleted.</td></tr>
+    <tr><td>Preview shows no hosts for a machines inventory.</td><td>No machine of that pool is running. Machines of a pool exist only while the pool has them. See the Cloud pages.</td></tr>
+    <tr><td>A Windows host cannot be reached.</td><td>Check the port: 22 for SSH, 5986 for WinRM. The security rule must allow the agent that runs the step.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="../build-steps/ansible.html"><h3>Ansible playbook step</h3><p>Where you pick an inventory.</p></a>
+  <a class="card" href="infra-variable-sets.html"><h3>Variable sets</h3><p>Extra variables for playbooks.</p></a>
+  <a class="card" href="../how-to/infra-configure-machines-ansible.html"><h3>Configure machines with Ansible</h3><p>A worked recipe.</p></a>
+</div>
+</main>
+</body>
+</html>

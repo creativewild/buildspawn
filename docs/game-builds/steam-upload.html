@@ -25,8 +25,8 @@
   <li>Under <strong>Branch and release</strong>, type the beta branch in <strong>Set live on branch</strong>, or leave it empty to upload only.</li>
   <li>Click <strong>Save</strong>.</li>
 </ol>
-<figure class="shot"><img src="../../assets/shots/game-builds/steam-upload.png" alt="The Steam upload step with the Connection, App and depots, and Branch and release cards"><figcaption>The Steam upload step.</figcaption></figure>
-<p>The <strong>Scripts</strong> card at the end of the form shows the generated app build and depot scripts, so you can check them before you run. They hold no secret.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/steam-upload.png" alt="The Steam upload step with the Connection, App and depots, Branch and release, and Options cards"><figcaption>The Steam upload step.</figcaption></figure>
+<p>With <strong>Generate</strong>, the step writes the app build and depot scripts when the build runs and deletes them at the end. The build log says how many it wrote. They hold no secret.</p>
 
 <h2>Every field</h2>
 <h3>Connection</h3>
@@ -81,7 +81,7 @@
   <tr><td><strong>Hands on to later steps</strong></td><td>The values the step sets: <code>BUILD_ID</code>, <code>APP_ID</code>, <code>LIVE_BRANCH</code> and <code>LOG_FOLDER</code>.</td><td>Not editable</td><td></td></tr>
 </table>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Skyforge is app <code>1000480</code> with one Windows depot <code>1000481</code>. The Unity step wrote the player to <code>Builds/Win64</code>.</p>
 <table>
   <tr><th>Field</th><th>Value</th></tr>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructure runs · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="projects/infra-runs">
+<main class="doc">
+<h1>Infrastructure runs</h1>
+<p class="lead">Every plan, apply, drift check, playbook and image build of a project in one list, newest first, with who approved it and what it changed.</p>
+
+<h2>What the page is</h2>
+<p><strong>Infrastructure › Runs</strong> lists every run of the <a href="../build-steps/terraform-opentofu.html">OpenTofu / Terraform</a>, <a href="../build-steps/ansible.html">Ansible</a> and <a href="../build-steps/packer.html">Packer</a> steps in this project. Each run is also on its own build. The list is the one place to see what changed in your infrastructure, when, and who agreed.</p>
+<figure class="shot"><img src="../../assets/shots/projects/infra-runs.png" alt="The Runs page with the filters, a table of runs and the Export CSV button."><figcaption>The Runs page of the project.</figcaption></figure>
+
+<h2>How to use it</h2>
+<ol class="steps">
+  <li>Open the project and click <strong>Infrastructure</strong>, then <strong>Runs</strong>.</li>
+  <li>Pick a <strong>Workspace</strong> to see one workspace, or leave <strong>All workspaces</strong>.</li>
+  <li>Pick a <strong>Result</strong>: <strong>All results</strong>, <strong>Succeeded</strong>, <strong>Drift found</strong>, <strong>Failed</strong> or <strong>Rejected</strong>.</li>
+  <li>Click a build in the first column to open it.</li>
+  <li>Click <strong>Export CSV</strong> to download the list as <code>infrastructure-runs.csv</code>.</li>
+</ol>
+
+<h2>Every column</h2>
+<table>
+  <thead><tr><th>Column</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Build</strong></td><td>The build configuration and build number. Click to open it.</td></tr>
+    <tr><td><strong>Workspace</strong></td><td>The workspace of the run, when it used one.</td></tr>
+    <tr><td><strong>Action</strong></td><td>What the step did, such as plan, apply or drift.</td></tr>
+    <tr><td><strong>Tool</strong></td><td>The tool and its version.</td></tr>
+    <tr><td><strong>Result</strong></td><td><strong>Succeeded</strong>, <strong>Rejected</strong> (a person or the time limit rejected the plan), <strong>Drift found</strong> or <strong>Unstable</strong>, or <strong>Failed</strong>. Point at a chip to read its message.</td></tr>
+    <tr><td><strong>Changes</strong></td><td>For a plan: <code>+</code> to add, <code>~</code> to change, <code>−</code> to destroy and <code>±</code> to replace. For a drift check: how many changed outside. For Ansible: how many hosts, how many ok and changed, and how many failed or unreachable, with <strong>Check only</strong> for a check-mode run.</td></tr>
+    <tr><td><strong>Approved by</strong></td><td>The people who approved the plan.</td></tr>
+    <tr><td><strong>Started by</strong></td><td>The person, or <em>Schedule or trigger</em>.</td></tr>
+    <tr><td><strong>Duration</strong></td><td>How long the run took.</td></tr>
+    <tr><td><strong>When</strong></td><td>The start time.</td></tr>
+  </tbody>
+</table>
+
+<h2>Example</h2>
+<p>The auditor asks: who approved the changes to <em>network-eu</em> last month? Pick the workspace <em>network-eu</em>, leave <strong>All results</strong>, and click <strong>Export CSV</strong>. The file has every row with the approvers and the start times.</p>
+
+<h2>What you see</h2>
+<ul>
+  <li>A drift check that found changes shows a yellow <strong>Drift found</strong> chip and <em>3 changed outside</em>.</li>
+  <li>A plan rejected by an approver, or by the time limit, shows <strong>Rejected</strong>, not <strong>Failed</strong>.</li>
+  <li>An Ansible run shows <em>2 hosts: 14 ok, 3 changed</em>.</li>
+  <li>With no run yet, the page says <em>No runs yet.</em></li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>A plan that waits is not here yet.</td><td>Pending plans are on the <a href="infra-approvals.html">Approvals</a> page. The run is listed when the build ends.</td></tr>
+    <tr><td>A run has <strong>Failed</strong> and you want to know why.</td><td>Point at the chip for the message, or open the build and read its log.</td></tr>
+    <tr><td>The list is empty.</td><td>No build of this project has run an OpenTofu, Terraform, Ansible or Packer step yet.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="infra-approvals.html"><h3>Plan approvals</h3><p>Plans that wait.</p></a>
+  <a class="card" href="infra-workspaces.html"><h3>Workspaces</h3><p>Runs of one workspace are on its Runs tab.</p></a>
+</div>
+</main>
+</body>
+</html>

@@ -30,7 +30,7 @@
 <h3>Build configuration</h3><table>
   <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
   <tbody>
-    <tr><td>Name</td><td>What the build configuration is called. It is part of its address. To rename, use <strong>Rename</strong> in the page header.</td><td>The name you gave</td><td><code>Windows Build</code></td></tr>
+    <tr><td>Name</td><td>What the build configuration is called. It is part of its address. To rename, click <strong>&hellip;</strong> in the page header and choose <strong>Rename&hellip;</strong>.</td><td>The name you gave</td><td><code>Windows Build</code></td></tr>
     <tr><td>Build configuration ID</td><td>Stable and unique on the server. Dependencies and links use it. Letters, digits and underscores, starting with a letter. Changing it keeps the old ID as an alias. <strong>Regenerate</strong> makes a new one from the name. See <a href="project-ids.html">IDs</a>.</td><td>Parent project ID, an underscore and the name</td><td><code>Game_WindowsBuild</code></td></tr>
     <tr><td>Description</td><td>Free text shown under the name.</td><td>Empty</td><td><code>Compiles, cooks and packages Skyforge for Windows.</code></td></tr>
     <tr><td>Icon and Icon colour</td><td>The platform the build makes. Shown in the tree, in tables and in the Run dialog. See <a href="project-icons.html">Project icons</a>.</td><td>Generic</td><td>Windows</td></tr>
@@ -61,7 +61,7 @@
     <tr><td>Throttle builds</td><td>Limits how often builds start, however they are triggered: <strong>Allow</strong> N builds per time period. A tick lets builds that a person starts ignore the limit.</td><td>Off</td><td><code>1</code> build per hour</td></tr>
   </tbody>
 </table>
-<p>The rest of the page, <strong>Clean-up rules</strong> and <strong>Checkout options</strong>, is described on <a href="bc-retention.html">Retention and discard old builds</a> and <a href="bc-workspace-options.html">Workspace options</a>.</p><h2>A worked example</h2>
+<p>The rest of the page, <strong>Clean-up rules</strong> and <strong>Checkout options</strong>, is described on <a href="bc-retention.html">Retention and discard old builds</a> and <a href="bc-workspace-options.html">Workspace options</a>.</p><h2>Example</h2>
 <p>The Skyforge <strong>Windows Build</strong> uses the ID <code>Game_WindowsBuild</code> and the Windows icon. The <strong>Build number format</strong> is <code>1.4.%build.counter%</code>, so the first build of the day shows as <em>1.4.142</em>. <strong>Build priority</strong> is <code>10</code> so it goes before the nightly Linux builds when agents are scarce.</p><h2>What you see when it runs</h2>
 <p>The build page and the History list show the display name and the build number format. The project tree shows the icon. The summary card on the right of General shows the next build number and the artifact rules.</p><h2>Problems and fixes</h2>
 <table>

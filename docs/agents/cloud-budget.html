@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud budget and prices · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="agents/cloud-budget">
+<main class="doc">
+<h1>Cloud budget and prices</h1>
+<p class="lead">Set a budget for a cloud and Buildspawn will not start machines that would pass it. Prices come from the cloud's price list, and you can overwrite any of them.</p>
+
+<h2>When to use it</h2>
+<p>Use a budget when a runaway queue could cost real money. Use the price book to see what each size costs and to enter your own rates.</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open the cloud (<strong>Agents › Clouds</strong>, <strong>Edit</strong>).</li>
+  <li>In the <strong>Budget</strong> section, type an <strong>Amount</strong> and the <strong>Currency</strong>.</li>
+  <li>Choose a <strong>Period</strong> and the <strong>Warn at</strong> percent.</li>
+  <li>Click <strong>Save</strong>.</li>
+  <li>Optional: give a pool its own <strong>Budget share</strong> (see <a href="cloud-autoscaling.html">Cloud autoscaling</a>).</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-budget-section.png" alt="The Budget section of a cloud."><figcaption>The Budget section of the cloud Studio AWS: amount, currency, warning percent. A new cloud has spent nothing yet.</figcaption></figure>
+<h2>Every budget field</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Amount</strong></td><td>Empty for no budget.</td><td>Empty</td><td><code>2400</code></td></tr>
+    <tr><td><strong>Currency</strong></td><td>The currency of the budget and of the prices.</td><td>EUR</td><td><code>USD</code></td></tr>
+    <tr><td><strong>Period</strong></td><td>Day, Week or Month.</td><td>Month</td><td>Week</td></tr>
+    <tr><td><strong>Warn at</strong></td><td>Percent. Administrators are notified once per period.</td><td>80</td><td><code>75</code></td></tr>
+    <tr><td><strong>Fixed monthly extra</strong></td><td>Cache disks and addresses are not priced per machine; add them here.</td><td>Empty</td><td><code>120</code></td></tr>
+    <tr><td><strong>Stop idle machines when the budget is reached</strong></td><td>At 100% no new machines start. With this on, idle machines are stopped too. Machines that run a build are never stopped.</td><td>Off</td><td>On</td></tr>
+  </tbody>
+</table>
+<h2>How the budget works</h2>
+<ul>
+  <li>Spend is the sum, over all machines, of the price an hour times the billed hours. The price is the one frozen when the machine started. Billing starts when the machine is created.</li>
+  <li>Before a machine starts, Buildspawn counts the spend so far, the running machines until their idle timeout, and one new machine for its expected life. If that would pass the budget, no machine starts.</li>
+  <li>At the warning percent, administrators get a notice and the status turns amber: <em>Budget N%, warns at N%</em>.</li>
+  <li>At 100%, the status is <em>Budget reached</em>. The detail says <em>The budget of CURRENCY AMOUNT for this period is used up.</em></li>
+  <li>Every cost on screen says <em>estimated</em>. The real bill comes from the cloud.</li>
+</ul>
+<h2>The Price book tab</h2>
+<ol class="steps">
+  <li>Open <strong>Agents › Clouds</strong> and the <strong>Price book</strong> tab.</li>
+  <li>Click <strong>Refresh now</strong> to read the cloud's price list. It is also refreshed every day. A size that has no price yet, for example because the price list could not be read, is asked again every hour.</li>
+  <li>To set your own rate, type the <strong>Override</strong> price in the row and click <strong>Save</strong>.</li>
+  <li>Click <strong>Export CSV</strong> to save the list.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-price-book.png" alt="The Price book tab with a price you typed yourself."><figcaption>The Price book of Studio AWS, with the typed price for c6i.4xlarge.</figcaption></figure><table>
+  <thead><tr><th>Column</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Cloud, Region, Size, System, Capacity</strong></td><td>The row's key. Capacity is on-demand or Spot.</td></tr>
+    <tr><td><strong>List</strong></td><td>The price per hour the cloud's price list gave.</td></tr>
+    <tr><td><strong>Override</strong></td><td>Your price. It wins over the list and is kept when prices refresh.</td></tr>
+    <tr><td><strong>Price per hour and Currency</strong></td><td>The price that is used.</td></tr>
+    <tr><td><strong>Source</strong></td><td>Where the price came from.</td></tr>
+    <tr><td><strong>Updated and Set by</strong></td><td>When it changed, and who typed an override.</td></tr>
+  </tbody>
+</table>
+<h3>Where prices come from</h3>
+<table>
+  <thead><tr><th>Cloud</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td><strong>AWS</strong></td><td>AWS Price List API for on-demand, and AWS Spot price history for Spot. The connection needs the <code>pricing:GetProducts</code> permission.</td></tr>
+    <tr><td><strong>Azure</strong></td><td>Azure retail prices (no sign-in needed).</td></tr>
+    <tr><td><strong>Google Cloud</strong></td><td>Google Cloud Billing Catalog, as an estimate from the vCPU and memory prices.</td></tr>
+    <tr><td><strong>OpenStack</strong></td><td>No price list. Type your own rates as overrides, or leave them empty. The cost shows as <em>no price yet</em>.</td></tr>
+  </tbody>
+</table><div class="callout note"><p>Machines freeze the price they started with. Cache disks and addresses are not priced per machine: put them in <strong>Fixed monthly extra</strong>.</p></div>
+<h2>Example</h2>
+<ol class="steps">
+  <li>Set <strong>Amount</strong> <code>2400</code>, <strong>Currency</strong> <code>EUR</code>, <strong>Period</strong> Month, <strong>Warn at</strong> <code>80</code>.</li>
+  <li>Tick <strong>Stop idle machines when the budget is reached</strong>.</li>
+  <li>Give the pool <code>Windows builders</code> a <strong>Budget share</strong> of <code>1500</code>.</li>
+  <li>On the Price book tab, type your negotiated rate for <code>c6i.4xlarge</code>.</li>
+</ol>
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The Overview tab shows <em>Spend this period</em> and a bar, for example <em>EUR 744 of EUR 2400 · 31% · estimated</em>.</li>
+  <li>A warning notice appears at 80%: <em>Cloud NAME has used 80% of its budget.</em></li>
+  <li>At 100% a notice says <em>The budget of cloud NAME is used up. No new machines start.</em></li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Enter an amount such as 2400 or 2400.50.</strong></td><td>Use digits and one dot.</td></tr>
+    <tr><td><strong><em>Budget reached</em> and builds wait</strong></td><td>Raise the amount, wait for the next period, or add a pool budget share.</td></tr>
+    <tr><td><strong><em>no price yet</em></strong></td><td>Click <strong>Refresh now</strong>, or type an override. On OpenStack always type rates.</td></tr>
+    <tr><td><strong><em>Not a price: X</em></strong></td><td>Type the price as a number.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

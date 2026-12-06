@@ -41,8 +41,8 @@
   <li>Click <strong>Re-run</strong>. Click <strong>Cancel</strong> to close without starting anything.</li>
 </ol>
 <figure class="shot">
-  <img src="../../assets/shots/running-builds/rerun-dialog.png" alt="The Re-run #7 dialog of the Windows Build with the Start from step choices, the Agent list, the queue and clean checkout options, a Comment box and the Re-run button">
-  <figcaption>The Re-run dialog has the same tabs as the <a href="run-dialog.html">Run dialog</a>, filled in from build #6.</figcaption>
+  <img src="../../assets/shots/running-builds/rerun-dialog.png" alt="The Re-run #7 dialog of the Windows Build with the General, Parameters, Changes and Shelved changes tabs, the Agent list, the personal build, queue top and clean checkout options, a Comment box and the Re-run button">
+  <figcaption>The Re-run dialog has the same tabs as the <a href="run-dialog.html">Run dialog</a>, filled in from the original build.</figcaption>
 </figure>
 <table>
   <thead><tr><th>Tab</th><th>What you can change</th></tr></thead>
@@ -58,8 +58,8 @@
 <h2>Resume a failed build</h2>
 <p>A failed or stopped build can also be <strong>resumed</strong>: the new build starts at the failed step and reuses the sources, agent and workspace of the original, instead of running every step again. That is much faster for a long build that failed near the end. When resume is not possible, the main button changes to <strong>Re-run from the start</strong>. In the Re-run dialog of such a build, <strong>Start from step</strong> lets you choose <em>The beginning</em> (a re-run) or a step (a resume). See <a href="resume.html">Resume a build</a> and <a href="../build-steps/resume-and-retry.html">Resume and retry</a>.</p>
 <figure class="shot">
-  <img src="../../assets/shots/running-builds/rerun-dialog-failed.png" alt="The Re-run #3 dialog of a failed build, with Start from step, The beginning, the blue summary box and the message that resume is not available because the agent is offline">
-  <figcaption>The Re-run dialog of a failed build. Here the agent is offline, so only <em>The beginning</em> can be chosen.</figcaption>
+  <img src="../../assets/shots/running-builds/rerun-dialog-failed.png" alt="The Re-run #3 dialog of a failed build, with Start from step, The beginning, the blue summary box and the message that resume is not available because another build used the workspace">
+  <figcaption>The Re-run dialog of a failed build. Here another build used the workspace, so only <em>The beginning</em> can be chosen.</figcaption>
 </figure>
 
 <h2>Re-run a Matrix combination</h2>

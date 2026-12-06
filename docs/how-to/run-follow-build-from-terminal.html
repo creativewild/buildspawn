@@ -44,9 +44,9 @@ On Windows, from the program folder, type <code>.\bin\buildspawn.exe</code>.</li
 <pre><code>buildspawn builds --running --url http://buildserver:8080 --token-file ~/.buildspawn-token
 buildspawn builds --failed --limit 5 --json</code></pre>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>You start the nightly <em>Game / Windows Build</em> before you leave, and want to know at home whether the cook has started. On your laptop:</p>
-<pre class="terminal" data-title="buildspawn"><span class="t-bold">Buildspawn 1.9.3</span>  <span class="t-dim">http://buildserver:8080</span>
+<pre class="terminal" data-title="buildspawn"><span class="t-bold">Buildspawn 1.12</span>  <span class="t-dim">http://buildserver:8080</span>
  <span class="t-dim">Start  Job                       #   Result            Time   Agent</span>
 <span class="t-green">&#9656;</span> 23:02  Game/Windows Build        #8  <span class="t-cyan">&#9654; &#9608;&#9608;&#9608;&#9608;&#9608;&#9608; 42%</span>   31:10  win-build-01
   22:41  Engine/Unit Tests         #4  <span class="t-green">&#10003; success</span>         5:12   win-build-02</pre>

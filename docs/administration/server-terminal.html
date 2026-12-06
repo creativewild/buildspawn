@@ -22,12 +22,12 @@
 <p>Type <code>buildspawn</code> with no command to open the full-screen interface. It opens the <strong>launch flow</strong> on a first run, and the <strong>live monitor</strong> after that. A first run means: no settings file, no service installed and no server running.</p>
 <p>The interface opens only in a real terminal. In a scheduled task, a pipe or with <code>--no-tui</code>, the program prints the status as text instead. A command such as <code>buildspawn status</code> does one job and exits.</p>
 
-<pre class="terminal" data-title="buildspawn"><span class="t-bold">Buildspawn 1.9.3</span> · <span class="t-green">●</span> Serving http://127.0.0.1:8080 · up 23s             <span class="t-green">LIVE</span>
+<pre class="terminal" data-title="buildspawn"><span class="t-bold">Buildspawn 1.13.3</span> · <span class="t-green">●</span> Serving http://127.0.0.1:8080 · up 23s               <span class="t-green">LIVE</span>
  <span class="t-inverse"> 1 Overview </span>  2 Builds   3 Queue   4 Agents   5 Logs   6 Service   7 Settings
 ────────────────────────────────────────────────────────────────────────────────
  ┌─ Server ───────────────┐┌─ Builds running ───────┐┌─ Queue ────────────────┐
  │ <span class="t-green">●</span> Running  up 23s     ││ 0 of 2 executors       ││ 0 waiting · old 0:00   │
- │ 2.589-buildspawn.21    ││ ░░░░░░░░░░░░░░░░ 0%    ││ ▁ 30 m                 │
+ │ 2.589-buildspawn.38    ││ ░░░░░░░░░░░░░░░░ 0%    ││ ▁ 30 m                 │
  └────────────────────────┘└────────────────────────┘└────────────────────────┘
  ┌─ JVM heap ─────────────┐┌─ CPU ──────────────────┐┌─ Disk free · home ─────┐
  │ 1.7 / 15.0 GB          ││ 0 %                    ││ 913 GB free of 1006 GB │
@@ -38,6 +38,10 @@
 
 <h3>The start screen: presets</h3>
 <p>If you have saved presets they are listed first, each with its home, port and how it runs, plus three more choices: <strong>Set up from the beginning</strong>, <strong>Use an existing home folder…</strong> (pick a folder that already holds Buildspawn data) and <strong>Open the monitor only</strong>. Press <kbd>e</kbd>, <kbd>d</kbd> or <kbd>n</kbd> to edit, delete or rename the selected preset. A preset keeps the home, port, who can connect, memory and the run options, so you can set up a second server the same way.</p>
+<figure class="shot">
+  <img src="../../assets/shots/administration/server-tui-launch-start.png" alt="The start screen of the launch flow on a first run: Start Buildspawn, Pick a saved preset, or set up a new one, with Set up from the beginning, Use an existing home folder and Open the monitor only">
+  <figcaption>The start screen on a first run, before any preset is saved.</figcaption>
+</figure>
 <p>Preset names may use letters, digits, space, dot, dash and underscore, up to 40 characters. The file is <code>presets.json</code> in your user configuration folder. See <a href="../reference/terminal-commands.html#presets">Where presets are saved</a>.</p>
 <pre><code>buildspawn launch --preset build-box --yes
 buildspawn preset list
@@ -56,7 +60,7 @@ buildspawn preset delete build-box</code></pre>
     <tr><td><strong>5. Start</strong></td><td>A summary of home, port, memory, how it runs, firewall and admin, and a <em>What happens</em> list, for example <em>Install the systemd unit (sudo asks for your password)</em> and <em>Start Buildspawn and wait for http://localhost:8080/ (about 40 s)</em>. Press <kbd>Enter</kbd> to start. When the page answers, <kbd>Enter</kbd> opens the monitor.</td></tr>
   </tbody>
 </table>
-<pre class="terminal" data-title="buildspawn"><span class="t-bold">Buildspawn 1.9.3</span> · Set up                                          step 3 of 5
+<pre class="terminal" data-title="buildspawn"><span class="t-bold">Buildspawn 1.13.3</span> · Set up                                            step 3 of 5
  <span class="t-green">✓</span> Home › <span class="t-green">✓</span> Port &amp; memory › <span class="t-inverse"> 3 Run as </span> › 4 Admin password › 5 Start
 
  <span class="t-bold">How should Buildspawn run?</span>
@@ -75,6 +79,26 @@ buildspawn preset delete build-box</code></pre>
 
 <h2>The live monitor</h2>
 <p>The monitor reads the server's REST API and refreshes every 2 seconds (change it with <code>--interval</code>). The top line shows the version, the state and address, how long it has run, and <strong>LIVE</strong> or <strong>FROZEN</strong>. Press <kbd>1</kbd> to <kbd>7</kbd> or <kbd>Tab</kbd> to change view. Two layouts exist: 110 columns or wider, and a narrow one from 80 to 109 columns.</p>
+<figure class="shot">
+  <img src="../../assets/shots/administration/server-tui-overview.png" alt="The live monitor on view 1 Overview: Serving http://127.0.0.1:8090, LIVE, tiles Server Running 2.589-buildspawn.30, Builds running 1 of 7 executors, Queue, Builds / hour, Success rate, Agents 5 online 3 offline, JVM heap, CPU, Disk free, and Recent builds with Game/Shader Warmup #3 running">
+  <figcaption>View 1, Overview, watching a server.</figcaption>
+</figure>
+<figure class="shot">
+  <img src="../../assets/shots/administration/server-tui-builds.png" alt="View 2 Builds of the live monitor: the builds of the last 24 hours with start time, job, number, result, time and agent">
+  <figcaption>View 2, Builds.</figcaption>
+</figure>
+<figure class="shot">
+  <img src="../../assets/shots/administration/server-tui-queue.png" alt="View 3 Queue of the live monitor: the waiting items and why they wait">
+  <figcaption>View 3, Queue.</figcaption>
+</figure>
+<figure class="shot">
+  <img src="../../assets/shots/administration/server-tui-agents.png" alt="View 4 Agents of the live monitor: each agent with its state, executors, labels, system and free disk">
+  <figcaption>View 4, Agents.</figcaption>
+</figure>
+<figure class="shot">
+  <img src="../../assets/shots/administration/server-tui-logs.png" alt="View 5 Logs of the live monitor: Source buildspawn.log, Level ALL INFO WARN SEVERE, Filter and follow on">
+  <figcaption>View 5, Logs. This copy has not written a log yet.</figcaption>
+</figure>
 <table>
   <thead><tr><th>View</th><th>What it shows</th></tr></thead>
   <tbody>
@@ -101,9 +125,17 @@ buildspawn --token-file ~/.buildspawn-token --view queue</code></pre>
 
 <h3>The Service view</h3>
 <p>It controls the service for this copy of Buildspawn: <kbd>s</kbd> start, <kbd>t</kbd> stop, <kbd>r</kbd> restart, <kbd>i</kbd> install or update the unit, <kbd>u</kbd> remove it (all data stays) and <kbd>a</kbd> start at boot on or off. A note warns that Stop and Restart end the running builds. Windows asks for permission (UAC) when needed.</p>
+<figure class="shot">
+  <img src="../../assets/shots/administration/server-tui-service.png" alt="View 6 Service: Service Windows, Name Buildspawn, State Not installed, Listens on 127.0.0.1:8090, Home Z:\home, Java bundled 21.0.13.1 heap 3g, the Actions s Start, t Stop, r Restart, i Update service, u Remove service, a Start at boot, and Recent service events">
+  <figcaption>View 6, Service.</figcaption>
+</figure>
 
 <h3>The Settings view</h3>
 <p>The view edits the settings file and keeps its comments. The fields are <strong>Port</strong>, <strong>Listen address</strong>, <strong>Home folder</strong>, <strong>Logs folder</strong>, <strong>Java memory (max)</strong>, <strong>Java options</strong> and <strong>Extra arguments</strong>. <kbd>↑</kbd> <kbd>↓</kbd> select a field, <kbd>Enter</kbd> edits it and <kbd>Esc</kbd> cancels the edit. Each row shows <em>saved</em> or what is pending, and a <strong>Checks</strong> box warns about a port in use or memory that is too big. A memory bar shows the heap against the computer's memory.</p>
+<figure class="shot">
+  <img src="../../assets/shots/administration/server-tui-settings.png" alt="View 7 Settings of the live monitor: the settings form of this copy">
+  <figcaption>View 7, Settings.</figcaption>
+</figure>
 <ul>
   <li><kbd>a</kbd> applies and restarts. A box <em>Restart with these settings?</em> asks first and names the builds that would end.</li>
   <li><kbd>w</kbd> saves and applies later (at the next restart).</li>

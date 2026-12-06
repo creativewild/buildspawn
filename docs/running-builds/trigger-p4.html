@@ -33,7 +33,7 @@
 <tr><td>Trigger line</td><td>A <code>change-commit</code> trigger that posts the change number and server address to <code>/p4/change</code> of Buildspawn.</td><td><code>buildspawn change-commit //depot/... "curl -s -u USER:API_TOKEN -X POST -d payload={\"change\":%change%,\"p4port\":\"%serverport%\"} http://buildspawn/p4/change"</code></td></tr><tr><td>Credential match</td><td>Buildspawn starts only the build configurations whose Perforce credential has the same server address.</td><td><code>perforce:1666</code></td></tr>
 </tbody>
 </table>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Skyforge has one Perforce server, <code>perforce:1666</code>. The Windows Build has a Perforce root with a credential for that server. After the trigger line is added, a submit to <code>//depot/game/main</code> starts a build within seconds.</p>
 <h2>What you see when it runs</h2>
 <p>The build configuration gets a <strong>P4 Trigger Log</strong> page. A line says <em>P4: Changes found</em> and the build starts, or <em>P4: No changes</em>. The build's cause is the version control trigger.</p>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teams bot · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="administration/teams-bot">
+<main class="doc">
+<h1>Teams bot</h1>
+<p class="lead">A Teams bot lets Buildspawn post to any channel of your teams, write to people, update a card in place, and show Approve and Reject buttons inside Microsoft Teams. Setting it up takes six steps in Microsoft Entra, Azure and Teams.</p>
+
+<h2>When to use it</h2>
+<p>Use a bot for personal messages (<em>your build broke</em>), for several channels with one connection, or for approving builds from Teams. For one channel, a <a href="teams-workflows-link.html">Teams Workflows link</a> is simpler. You can use both together.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li>A Microsoft 365 tenant with Teams, and an Azure subscription (the bot resource is free).</li>
+  <li>Someone who can register apps in Microsoft Entra and grant admin consent.</li>
+  <li>A Teams administrator who can upload apps in the Teams admin center. Custom app upload must be allowed.</li>
+  <li>The permission to manage notification connections in Buildspawn.</li>
+</ul>
+<p>Sending needs outbound HTTPS only. A public address is optional and only needed for the in-card buttons (see below).</p>
+<div class="callout note"><p>Buildspawn offers the <strong>Public</strong> cloud and <strong>GCC</strong>. GCC High and DoD are not offered.</p></div>
+
+<h2>Overview of the steps</h2>
+<ol class="steps">
+  <li>Register an app in Microsoft Entra and copy its two IDs.</li>
+  <li>Create a client secret and store it in Buildspawn as a credential.</li>
+  <li>Give the app six Microsoft Graph permissions and grant admin consent.</li>
+  <li>Create an Azure Bot resource and turn on the Teams channel.</li>
+  <li>Add the bot in Buildspawn, download the Teams app package and upload it in the Teams admin center.</li>
+  <li>Click <strong>Check setup</strong>.</li>
+</ol>
+
+<h2>Step 1: Register the app in Microsoft Entra</h2>
+<ol class="steps">
+  <li>Open the <a href="https://entra.microsoft.com">Microsoft Entra admin center</a>. Go to <strong>Identity › Applications › App registrations</strong> and click <strong>New registration</strong>.</li>
+  <li>Name: <code>Buildspawn</code>.</li>
+  <li>Supported account types: <strong>Accounts in this organizational directory only (Single tenant)</strong>. Microsoft no longer creates new multi-tenant bots.</li>
+  <li>Leave the redirect address empty. Click <strong>Register</strong>.</li>
+  <li>On the <strong>Overview</strong> page copy the <strong>Application (client) ID</strong> and the <strong>Directory (tenant) ID</strong>.</li>
+</ol>
+<!-- SHOT: Entra admin center, the app Overview page with the Application (client) ID and Directory (tenant) ID (real tenant, IDs blurred) -->
+
+<h2>Step 2: Create a client secret</h2>
+<ol class="steps">
+  <li>In the app, open <strong>Certificates &amp; secrets › Client secrets</strong> and click <strong>New client secret</strong>.</li>
+  <li>Pick a description and an expiry. Click <strong>Add</strong>.</li>
+  <li>Copy the <strong>Value</strong> now. Entra shows it only once.</li>
+  <li>In Buildspawn, add a credential of the kind <strong>Secret text</strong> and paste the value. You can do this from the bot form with <strong>Add credential</strong>.</li>
+</ol>
+<div class="callout warning"><p>A client secret expires. Write the date down. When it expires, the bot stops sending and Buildspawn says <em>The bot's client secret has expired. Create a new one in Entra and update the credential.</em></p></div>
+<!-- SHOT: Entra admin center, Certificates & secrets with the new client secret value (real tenant, value blurred) -->
+
+<h2>Step 3: Give the app its permissions</h2>
+<ol class="steps">
+  <li>In the app, open <strong>API permissions</strong> and click <strong>Add a permission</strong>.</li>
+  <li>Choose <strong>Microsoft Graph</strong>, then <strong>Application permissions</strong>.</li>
+  <li>Add the six permissions of the table below.</li>
+  <li>Click <strong>Grant admin consent for</strong> your tenant. Each row must show a green check.</li>
+</ol>
+<table>
+  <thead><tr><th>Permission</th><th>What Buildspawn uses it for</th></tr></thead>
+  <tbody>
+    <tr><td><code>Team.ReadBasic.All</code></td><td>Lists your teams for the channel picker.</td></tr>
+    <tr><td><code>Channel.ReadBasic.All</code></td><td>Lists the channels of a team.</td></tr>
+    <tr><td><code>User.Read.All</code></td><td>Finds a person in Teams by their email address or user name.</td></tr>
+    <tr><td><code>TeamsAppInstallation.ReadWriteForTeam.All</code></td><td>Installs the Buildspawn app into a team the first time it posts to a channel of that team.</td></tr>
+    <tr><td><code>TeamsAppInstallation.ReadWriteForUser.All</code></td><td>Installs the app for a person before the first personal message.</td></tr>
+    <tr><td><code>AppCatalog.Read.All</code></td><td>Finds the Buildspawn app in your organisation's Teams app catalog, so it can be installed.</td></tr>
+  </tbody>
+</table>
+<!-- SHOT: Entra admin center, API permissions with the six Graph application permissions and the green admin consent checks (real tenant) -->
+
+<h2>Step 4: Create the Azure Bot</h2>
+<ol class="steps">
+  <li>Open the <a href="https://portal.azure.com">Azure portal</a>. Click <strong>Create a resource</strong>, search for <strong>Azure Bot</strong> and click <strong>Create</strong>.</li>
+  <li>Type a <strong>Bot handle</strong>, for example <code>buildspawn</code>. Pick your subscription and a resource group.</li>
+  <li>Pricing tier: <strong>Free</strong>.</li>
+  <li>Microsoft App ID: <strong>Single Tenant</strong>, then <strong>Use existing app registration</strong>. Paste the application (client) ID and the directory (tenant) ID of step 1.</li>
+  <li>Click <strong>Review + create</strong>, then <strong>Create</strong>.</li>
+  <li>Open the new bot. Go to <strong>Channels</strong>, click <strong>Microsoft Teams</strong>, accept the terms and click <strong>Apply</strong>.</li>
+</ol>
+<!-- SHOT: Azure portal, the Azure Bot creation form with Single Tenant and the existing app registration -->
+<!-- SHOT: Azure portal, the bot's Channels page with Microsoft Teams enabled -->
+<p>Leave the messaging endpoint empty unless you want buttons inside Teams (see <a href="#public-address">Optional: buttons inside Teams</a>).</p>
+
+<h2>Step 5: Add the bot in Buildspawn and upload the app</h2>
+<ol class="steps">
+  <li>Open <strong>Settings › Notifications</strong> and click <strong>Add Teams bot</strong>.</li>
+  <li>Fill the form (see the table below). Click <strong>Save</strong>.</li>
+  <li>Click <strong>Download Teams app package</strong>. You get a zip with the manifest and icons, filled in with your application ID.</li>
+  <li>Open the <a href="https://admin.teams.microsoft.com">Teams admin center</a>. Go to <strong>Teams apps › Manage apps</strong> and click <strong>Upload new app</strong>.</li>
+  <li>Choose the zip. Teams adds <em>Buildspawn</em> to the apps of your organisation. You do this once.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/administration/teams-bot-form.png" alt="The Add Teams bot form with the Connection, Microsoft Entra app, Teams app, Buttons in Teams and Check setup sections."><figcaption>The Teams bot form.</figcaption></figure>
+<!-- SHOT: Teams admin center, Manage apps with the Buildspawn app uploaded -->
+
+<h3>Every field</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>Shown in rules and in the log.</td><td>Empty</td><td><code>Studio bot</code></td></tr>
+    <tr><td><strong>Cloud</strong></td><td><em>Public</em> is the normal Microsoft 365. <em>GCC</em> is the US government community cloud.</td><td>Public</td><td>Public</td></tr>
+    <tr><td><strong>Directory (tenant) ID</strong></td><td>From step 1.</td><td>Empty</td><td><code>b7e3d1f0-52a4-4c68-8e9d-0a1b2c3d4e5f</code></td></tr>
+    <tr><td><strong>Application (client) ID</strong></td><td>From step 1.</td><td>Empty</td><td><code>6f2a1c90-3b7e-4d51-9a08-c4e5d7b1a2f3</code></td></tr>
+    <tr><td><strong>Client secret</strong></td><td>The credential that holds the secret of step 2.</td><td>None</td><td><code>teams-bot-secret</code></td></tr>
+    <tr><td><strong>Application permissions</strong></td><td>The six permissions of step 3, listed for reference.</td><td>-</td><td>-</td></tr>
+    <tr><td><strong>Public address</strong></td><td>Optional. The HTTPS address of this server that Teams can reach. With it, Approve and Reject work inside Teams. Without it, the buttons open the approval page.</td><td>Empty</td><td><code>https://build.studio.example</code></td></tr>
+  </tbody>
+</table>
+
+<h2>Step 6: Check setup</h2>
+<p>Click <strong>Check setup</strong> in the form, or on the bot's card. It runs these checks and shows one line for each:</p>
+<table>
+  <thead><tr><th>Check</th><th>What it does</th><th>If it fails</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Sign-in</strong></td><td>Signs in as the Entra app.</td><td>Check the tenant ID, the client ID and the secret. A message with <code>AADSTS7000222</code> means the secret expired.</td></tr>
+    <tr><td><strong>Teams and channels</strong></td><td>Reads your teams.</td><td>Grant <code>Team.ReadBasic.All</code> and <code>Channel.ReadBasic.All</code>, with admin consent.</td></tr>
+    <tr><td><strong>Teams app in the catalog</strong></td><td>Looks for the uploaded app.</td><td>Upload the app package in the Teams admin center.</td></tr>
+    <tr><td><strong>App installed in team X</strong></td><td>One line for each team that a rule sends to.</td><td>It installs itself on the first message. Or add the app to the team in Teams. Needs <code>TeamsAppInstallation.ReadWriteForTeam.All</code>.</td></tr>
+    <tr><td><strong>Public address</strong></td><td>Only with a public address. Opens it from the server.</td><td>See below.</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/administration/teams-bot-check-setup.png" alt="The Check setup section with four passed checks."><figcaption>Check setup with all checks passed.</figcaption></figure>
+
+<h2>Add the app to a team</h2>
+<p>A bot can post to a channel only when the app is in that team. Buildspawn installs it by itself on the first message when the permission of step 3 is granted. To do it by hand: in Teams open the team, choose <strong>...</strong> › <strong>Manage team</strong> › <strong>Apps</strong>, and add <strong>Buildspawn</strong> from the apps of your organisation.</p>
+<!-- SHOT: Teams, a team's Apps tab with Buildspawn added -->
+
+<h2>Personal messages</h2>
+<p>Buildspawn finds a person in Teams by their Entra object ID (when you sign in with Entra ID), otherwise by their email address and user name. It installs the app for them if needed and opens a chat. If the person is not found, or the match is not unique, the message goes by email instead and the log says <em>sent by email</em> with the reason. See <a href="my-notifications.html">My notifications</a>.</p>
+
+<h2 id="public-address">Optional: buttons inside Teams</h2>
+<p>Without a public address, the card has link buttons. They open the Buildspawn approval page. This works behind a firewall.</p>
+<p>With a public address, Approve and Reject work inside the card. Teams then calls your server, so Teams must be able to reach it over HTTPS.</p>
+<ol class="steps">
+  <li>Make sure the server is reachable from the internet at an HTTPS address, for example <code>https://build.studio.example</code>.</li>
+  <li>In the bot form type that address in <strong>Public address</strong> and save.</li>
+  <li>In the Azure portal open the bot, go to <strong>Settings › Configuration</strong> and set <strong>Messaging endpoint</strong> to the address followed by <code>/teams-bot/api/messages</code>, for example <code>https://build.studio.example/teams-bot/api/messages</code>.</li>
+  <li>Click <strong>Check setup</strong>. The <strong>Public address</strong> line says <em>answers</em>.</li>
+</ol>
+<p>How a click is handled:</p>
+<ul>
+  <li>Buildspawn checks that the call really comes from Microsoft and from your tenant and your app. Other calls are refused.</li>
+  <li>It matches the Teams user to one Buildspawn user, by Entra object ID, then by email. The normal approval permissions of that user apply.</li>
+  <li>The card then shows <em>Approved by ...</em>. A slow approval shows <em>Working on it</em> first, and the card is updated afterwards.</li>
+  <li>If Buildspawn cannot match the person to exactly one user, nothing changes. The card says <em>Nothing was changed</em>. If the user may not approve, it says <em>No permission</em>.</li>
+</ul>
+<p>Build approvals and plan approvals of infrastructure runs both have the buttons. A plan click is decided with the plan's own rules (see <a href="../projects/infra-approvals.html">Plan approvals</a>). Workflows links and a bot without a public address show a <strong>Review</strong> link.</p>
+
+<h2>Example</h2>
+<p>Skyforge has Teams and no Azure experience. Sam registers the app <code>Buildspawn</code> in Entra, makes a secret that expires in 12 months, and grants the six permissions. In Azure Sam creates the free bot <code>buildspawn</code> with the Teams channel. In Buildspawn Sam adds the bot <code>Studio bot</code>, downloads the package, and the Teams administrator uploads it. <strong>Check setup</strong> shows four green lines. Dana then adds a personal rule and clicks <strong>Send me a test</strong>.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The bot's card shows <em>Last send</em>, <em>Used by</em> and <em>Last 7 days</em>.</li>
+  <li>Messages arrive under the name <em>Buildspawn</em>, with an APP label.</li>
+  <li>The <em>Build started</em> and <em>Approval waiting</em> cards are updated in place when the build ends or the approval is decided.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>Entra refused the sign-in</em></td><td>Check the IDs and the secret. See <a href="notifications-troubleshooting.html">Notifications troubleshooting</a>.</td></tr>
+    <tr><td>Teams and channels fails</td><td>Add the Graph permissions and grant admin consent.</td></tr>
+    <tr><td>Teams app in the catalog: Not found</td><td>Upload the package in the Teams admin center. Wait a few minutes and check again.</td></tr>
+    <tr><td>Install the Buildspawn app in team X</td><td>Add the app to the team in Teams, or grant the team install permission.</td></tr>
+    <tr><td>Public address did not answer</td><td>Open <code>your-address/teams-bot/</code> in a browser outside your network. Check the proxy, the certificate and the firewall.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="notifications.html">Notifications</a></li>
+  <li><a href="teams-workflows-link.html">Teams Workflows link</a></li>
+  <li><a href="my-notifications.html">My notifications</a></li>
+  <li><a href="../how-to/approve-builds-from-teams.html">Approve builds from Teams</a></li>
+  <li><a href="notifications-troubleshooting.html">Notifications troubleshooting</a></li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud profiles · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="agents/cloud-profiles">
+<main class="doc">
+<h1>Cloud profiles</h1>
+<p class="lead">A profile says what machine to start: system, sizes, image, network, disks, startup and limits.</p>
+
+<h2>When to use it</h2>
+<p>Make one profile for each kind of machine, for example one for Windows Unreal builds and one for small Linux jobs. A pool can use several profiles in order.</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open <strong>Agents › Clouds</strong> and the <strong>Profiles</strong> tab.</li>
+  <li>Type a name in <strong>New profile name</strong> and click <strong>Add profile</strong>. (The wizard also makes the first profile.)</li>
+  <li>Fill in the sections below and click <strong>Save</strong>.</li>
+  <li>Click <strong>Start one now</strong> at the top of the profile to test it. Watch the machine join on the Machines tab.</li>
+  <li>Link the profile to a pool (see <a href="cloud-autoscaling.html">Cloud autoscaling</a>).</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-profile-page.png" alt="A profile page: Identity and Machine sections with the sizes table."><figcaption>The top of a profile page: Identity, then Machine with the sizes in the order they are tried.</figcaption></figure><div class="callout note"><p>Fields you leave empty take the value from <em>Defaults for profiles</em> on the cloud. The inherited value is shown under the field as <em>Cloud default: ...</em>.</p></div>
+<h2>Every field</h2>
+
+<h3>Identity</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>The profile name. Machines are named after it, for example <code>win-ue5-</code>.</td><td>Empty (required)</td><td><code>win-ue5</code></td></tr>
+    <tr><td><strong>System</strong></td><td>Linux or Windows.</td><td>Linux</td><td>Windows</td></tr>
+    <tr><td><strong>Architecture</strong></td><td>The processor type of the machines.</td><td>x64</td><td>x64</td></tr>
+    <tr><td><strong>Description</strong></td><td>A note for people.</td><td>Empty</td><td>Unreal builds, 16 cores</td></tr>
+  </tbody>
+</table>
+<h3>Machine</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Sizes, in the order to try them</strong></td><td>A list of machine sizes. Drag to change the order. The table shows vCPU, RAM and the estimated price. If a size has no capacity in a zone, the next one is tried in the same cycle. A size that failed is skipped for 2, 4, 8 ... 30 minutes. Add at least one.</td><td>Empty</td><td><code>c6i.4xlarge</code>, then <code>c6a.4xlarge</code></td></tr>
+    <tr><td><strong>Capacity</strong></td><td><strong>On-demand</strong>, <strong>Spot</strong>, or <strong>Spot, fall back to on-demand</strong>. Hidden on OpenStack, which has no Spot. See <a href="cloud-spot.html">Spot machines</a>.</td><td>On-demand</td><td>Spot, fall back to on-demand</td></tr>
+    <tr><td><strong>Zones allowed</strong></td><td>Separate with spaces. Empty means any zone of the region.</td><td>Empty</td><td><code>eu-west-1a eu-west-1b</code></td></tr>
+  </tbody>
+</table>
+<h3>Image</h3>
+<p>Pick how the image is found:</p>
+<table>
+  <thead><tr><th>Choice</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Fixed image ID</strong></td><td>One image, used as it is.</td></tr>
+    <tr><td><strong>Latest image named</strong></td><td>Takes the newest image whose name matches, at every start. <code>*</code> matches any text.</td></tr>
+    <tr><td><strong>Latest image of a family</strong></td><td>Takes the newest image of the family, or with the tag <code>name=value</code>, at every start.</td></tr>
+    <tr><td><strong>Image from a build configuration</strong></td><td>Uses the last successful image of a build configuration that has a Packer step.</td></tr>
+  </tbody>
+</table><table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Image ID, name or family</strong></td><td>The image for the choice above.</td><td>Empty</td><td><code>ami-0abc123456789def0</code></td></tr>
+    <tr><td><strong>Image owner</strong></td><td>The account or project that owns the image, when it is found by name or family. Empty means your own images.</td><td>Empty</td><td><code>099720109477</code></td></tr>
+    <tr><td><strong>Build configuration</strong></td><td>Only for <em>Image from a build configuration</em>: the build configuration whose Packer step makes the image.</td><td>None</td><td>Bake Windows image</td></tr>
+    <tr><td><strong>Packer build</strong></td><td>Only when the template makes several images: the Packer build's name. Empty takes the first image for this cloud.</td><td>Empty</td><td><code>amazon-ebs.ue5</code></td></tr>
+    <tr><td><strong>Pinned build number</strong></td><td>Empty uses the last successful build.</td><td>Empty</td><td><code>42</code></td></tr>
+    <tr><td><strong>The agent is already in this image</strong></td><td>Off: the machine downloads the agent from this server at boot and joins with a one-time token. On: nothing is downloaded; the agent in <code>/opt/buildspawn-agent</code> or <code>C:\buildspawn-agent</code> is configured and started.</td><td>Off</td><td>On for baked images</td></tr>
+  </tbody>
+</table>
+<h3>Network</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Network</strong></td><td>The network (VPC, virtual network) for the machines.</td><td>Cloud default</td><td><code>vpc-0a1b2c3d</code></td></tr>
+    <tr><td><strong>Subnets</strong></td><td>Separate several with spaces.</td><td>Cloud default</td><td><code>subnet-1 subnet-2</code></td></tr>
+    <tr><td><strong>Security groups</strong></td><td>Separate several with spaces.</td><td>Cloud default</td><td><code>sg-0123</code></td></tr>
+    <tr><td><strong>Public address</strong></td><td>Give machines a public address. Machines reach this server over the network they are in.</td><td>Off</td><td>Off</td></tr>
+    <tr><td><strong>Other provider settings</strong></td><td>One <code>name=value</code> per line, for settings of this cloud that have no field above.</td><td>Empty</td><td><code>tier=build</code></td></tr>
+  </tbody>
+</table><p>Each cloud adds its own fields to this section:</p>
+<table>
+  <thead><tr><th>Cloud</th><th>Fields</th></tr></thead>
+  <tbody>
+    <tr><td><strong>AWS</strong></td><td>IAM instance profile, Launch template, Key pair, Spread over networks (<em>In the order given</em> or <em>Subnet with the most free addresses</em>)</td></tr>
+    <tr><td><strong>Azure</strong></td><td>Resource group</td></tr>
+    <tr><td><strong>Google Cloud</strong></td><td>Service account, Network tags, Instance template</td></tr>
+    <tr><td><strong>OpenStack</strong></td><td>Floating IP pool, Server group, Key pair, Config drive, Boot volume type, Spread over networks (<em>The first that works</em> or <em>The one with the most free addresses</em>)</td></tr>
+  </tbody>
+</table>
+<h3>Disks</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Boot disk size</strong></td><td>In GB.</td><td>Cloud default</td><td><code>200</code></td></tr>
+    <tr><td><strong>Boot disk type</strong></td><td>The disk type of the cloud.</td><td>Cloud default</td><td><code>gp3</code></td></tr>
+    <tr><td><strong>Cache disks</strong></td><td>Persistent disks that move from machine to machine. See <a href="cloud-cache-disks.html">Cache disks</a>.</td><td>None</td><td>ddc, 500 GB</td></tr>
+  </tbody>
+</table>
+<h3>Startup</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Extra startup script</strong></td><td>A shell script (Linux) or PowerShell script (Windows). Runs as root (Linux) or SYSTEM (Windows) after the agent bootstrap, before the machine joins. Use credentials for secrets, not the script. Empty runs the cloud's default startup script.</td><td>Empty</td><td><code>choco install git -y</code></td></tr>
+  </tbody>
+</table>
+<h3>Setup playbook</h3>
+<p>An Ansible playbook that prepares each new machine before its agent starts. The machine starts with SSH (or WinRM over HTTPS) open to the key below. An internal <em>Machine setup</em> build runs the playbook, then installs and starts the agent.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Playbook</strong></td><td>Ansible YAML. Its plays target the group <code>buildspawn_machine</code> (one host, the new machine). Empty: the startup script starts the agent itself.</td><td>Empty</td><td>A playbook that installs Visual Studio</td></tr>
+    <tr><td><strong>Runs on pool</strong></td><td>Agents of this pool run the setup build. They need Docker with Linux containers and must reach the machines' private addresses.</td><td>The Default pool</td><td>Linux builders</td></tr>
+    <tr><td><strong>Connection</strong></td><td>Windows machines only: SSH or WinRM over HTTPS (PSRP). SSH needs Windows Server 2022 or newer.</td><td>SSH</td><td>SSH</td></tr>
+    <tr><td><strong>SSH key</strong></td><td>The private key the setup build signs in with.</td><td>None</td><td>A credential</td></tr>
+    <tr><td><strong>Public key</strong></td><td>The public half of that key, in OpenSSH format. The startup script allows it for the user below.</td><td>Empty</td><td><code>ssh-ed25519 AAAA...</code></td></tr>
+    <tr><td><strong>Sign in as</strong></td><td>Empty: the agent user, or <code>buildspawn</code> (Linux) and <code>Administrator</code> (Windows).</td><td>Empty</td><td><code>Administrator</code></td></tr>
+  </tbody>
+</table>
+<h3>Agent</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Executors</strong></td><td>Builds a machine runs at once.</td><td>Cloud default</td><td><code>1</code></td></tr>
+    <tr><td><strong>Labels</strong></td><td>Labels of the agent.</td><td>Cloud default</td><td><code>windows unreal</code></td></tr>
+    <tr><td><strong>Work directory</strong></td><td>The folder for workspaces. The page shows <em>Used now: ...</em>. It can sit on a cache disk.</td><td>Cloud default</td><td><code>D:\work</code></td></tr>
+    <tr><td><strong>JVM options</strong></td><td>Java options of the agent.</td><td>Cloud default</td><td><code>-Xmx4g</code></td></tr>
+    <tr><td><strong>Agent user (Linux)</strong></td><td>The user the agent runs as.</td><td><code>buildspawn</code></td><td><code>builder</code></td></tr>
+    <tr><td><strong>Expected parameters</strong></td><td>One <code>name=value</code> per line. A build is only sent to a machine of this profile when its requirements fit these parameters, so a build that needs something else starts a different profile.</td><td>Empty</td><td><code>tool.unreal=5.4</code></td></tr>
+  </tbody>
+</table>
+<h3>Limits</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Machines of this profile</strong></td><td>0 for no limit of its own.</td><td>0</td><td><code>6</code></td></tr>
+    <tr><td><strong>Boot timeout</strong></td><td>Minutes. A machine that has not connected by then is stopped, or kept when the pool keeps failed machines.</td><td>20</td><td><code>30</code></td></tr>
+  </tbody>
+</table>
+<h2>Delete a profile</h2>
+<p>Click <strong>Delete profile</strong> at the bottom. Pools stop using it. Its running machines keep running until they stop.</p>
+
+<h2>Example</h2>
+<ol class="steps">
+  <li>Add a profile <code>win-ue5</code> on the cloud <code>studio-aws</code>.</li>
+  <li>System <strong>Windows</strong>, sizes <code>c6i.4xlarge</code> and <code>c6a.4xlarge</code>, capacity <strong>Spot, fall back to on-demand</strong>.</li>
+  <li>Image: <strong>Latest image named</strong> <code>ue5-win-*</code>, owner your account id; tick <strong>The agent is already in this image</strong>.</li>
+  <li>Add a cache disk <code>ddc</code>, 500 GB, drive <code>D</code>.</li>
+  <li>Work directory <code>D:\work</code>. Save, then click <strong>Start one now</strong>.</li>
+</ol>
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The profile shows <em>Ready</em> on the Profiles tab. A stopped profile shows <em>Stopped until edited</em> and the reason.</li>
+  <li>Each size shows its estimated price, for example <em>0.77 EUR on-demand</em> and <em>0.31 EUR Spot</em>, or <em>no price yet</em>.</li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Add at least one machine size.</strong></td><td>Add a size in the Machine section.</td></tr>
+    <tr><td><strong>There is already a profile called X in this cloud.</strong></td><td>Profile names are unique in a cloud. Choose another.</td></tr>
+    <tr><td><strong>Write each parameter as name=value: ...</strong></td><td>Fix the line in <strong>Expected parameters</strong> or <strong>Other provider settings</strong>.</td></tr>
+    <tr><td><strong>This profile is stopped until it is edited.</strong></td><td>Read the reason, fix the profile and save. See <a href="cloud-troubleshooting.html">Cloud troubleshooting</a>.</td></tr>
+    <tr><td><strong>Choose a build configuration that exists.</strong></td><td>Pick a build configuration with a Packer step.</td></tr>
+    <tr><td><strong>The machines need the public key to let the setup build sign in.</strong></td><td>Paste the public key in the Setup playbook section.</td></tr>
+    <tr><td><strong>Startup script too long for X</strong></td><td>Shorten the startup script or put the agent in the image. Limits: AWS 16 KB, Azure 64 KB, OpenStack 64 KB (base64), Google Cloud 256 KB per value.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

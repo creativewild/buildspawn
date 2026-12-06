@@ -21,7 +21,7 @@
   <li>Add a <strong>Secret text</strong> credential that holds your publisher Steam Web API key. See <a href="../how-to/use-a-secret.html">Credentials</a>.</li>
   <li>Open the build configuration and go to <strong>Settings › Build steps › Add build step › Steam: check build</strong>.</li>
   <li>Choose the <strong>Steam Web API key</strong>.</li>
-  <li>Type the <strong>App ID</strong> and the <strong>Branch</strong>. Leave <strong>Build ID</strong> on <code>%BUILD_ID%</code> to check the build of the earlier upload step.</li>
+  <li>Type the <strong>App ID</strong> and the <strong>Branch</strong>. Leave <strong>Build ID</strong> empty to check the build the earlier upload step gave.</li>
   <li>Click <strong>Save</strong>.</li>
 </ol>
 <figure class="shot"><img src="../../assets/shots/game-builds/steam-check-build.png" alt="The Steam: check build step form with App ID, Build ID and Branch"><figcaption>The Steam: check build step.</figcaption></figure>
@@ -31,7 +31,7 @@
   <tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr>
   <tr><td><strong>Steam Web API key</strong></td><td>A Secret text credential with the key. It is not the build account.</td><td>None</td><td><code>steam-web-key</code></td></tr>
   <tr><td><strong>App ID</strong></td><td>Your app number.</td><td>None</td><td><code>1000480</code></td></tr>
-  <tr><td><strong>Build ID</strong></td><td>The build to look for. Must be a number once parameters are filled in.</td><td><code>%BUILD_ID%</code></td><td><code>%BUILD_ID%</code></td></tr>
+  <tr><td><strong>Build ID</strong></td><td>The build to look for. Empty: the build ID the Steam upload step of this build gives; with no upload step, only the branch is checked. Must be a number once parameters are filled in.</td><td>Empty</td><td><code>15870342</code></td></tr>
   <tr><td><strong>Branch</strong></td><td>The branch that must exist.</td><td>Empty</td><td><code>nightly</code></td></tr>
   <tr><td><strong>Wait until the build is listed</strong></td><td>The step fails when the build does not show in time.</td><td>On</td><td>On</td></tr>
   <tr><td><strong>Fail when the branch does not exist</strong></td><td>A branch must be made in Steamworks first.</td><td>On</td><td>On</td></tr>
@@ -40,7 +40,7 @@
   <tr><td><strong>Hands on to later steps</strong></td><td>The values it sets: <code>BUILD_FOUND</code> and <code>BRANCH_BUILD_ID</code> (the build that is live on the branch).</td><td>Not editable</td><td></td></tr>
 </table>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>After uploading build <code>15870342</code> for app <code>1000480</code>, check branch <code>nightly</code> with the default wait of 10 minutes. When it passes, your tests run, and then <a href="steam-set-live.html">Set branch live</a> publishes the build.</p>
 
 <h2>What you see when it runs</h2>

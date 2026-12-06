@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud agent parameters · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="reference/cloud-agent-parameters">
+<main class="doc">
+<h1>Cloud agent parameters</h1>
+<p class="lead">Every cloud machine reports these agent parameters. Use them in build requirements, in pool rules and in build steps.</p>
+
+<h2>When to use it</h2>
+<p>Use them when a build needs to know where it runs, for example to pick a cache folder or to require Spot or on-demand machines.</p>
+
+<h2>The parameters</h2>
+<table>
+  <thead><tr><th>Parameter</th><th>Value</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>agent.cloud.name</strong></td><td>The name of the cloud.</td><td><code>studio-aws</code></td></tr>
+    <tr><td><strong>agent.cloud.profile</strong></td><td>The name of the profile.</td><td><code>win-ue5</code></td></tr>
+    <tr><td><strong>agent.cloud.instance.id</strong></td><td>The cloud's id for the machine. Added once the cloud has given one.</td><td><code>i-0abc123def4567890</code></td></tr>
+    <tr><td><strong>agent.cloud.size</strong></td><td>The machine size.</td><td><code>c6i.4xlarge</code></td></tr>
+    <tr><td><strong>agent.cloud.zone</strong></td><td>The zone.</td><td><code>eu-west-1a</code></td></tr>
+    <tr><td><strong>agent.cloud.capacity</strong></td><td><code>on-demand</code> or <code>spot</code>.</td><td><code>spot</code></td></tr>
+    <tr><td><strong>agent.cache.NAME.dir</strong></td><td>The folder of the cache disk NAME: the Linux folder, or the drive such as <code>D:\</code> on Windows.</td><td><code>agent.cache.ddc.dir</code> = <code>D:\</code></td></tr>
+  </tbody>
+</table><p>The agent also has <code>agent.type</code> = <code>cloud</code> (see <a href="../agents/agent-labels-requirements.html">Labels and agent requirements</a>). The source of these parameters is shown as <em>Cloud machines</em> on the agent's parameters list.</p>
+
+<h2>How to use them</h2>
+<ol class="steps">
+  <li>In a build configuration open <strong>Agent requirements</strong> and add a requirement, for example <code>agent.cloud.capacity</code> equals <code>on-demand</code> for a release upload.</li>
+  <li>In a step, use the value like any build value, for example <code>%agent.cache.ddc.dir%</code>.</li>
+</ol>
+<h2>Example</h2>
+<p>A release build must not run on Spot. Add the requirement <code>agent.cloud.capacity</code> equals <code>on-demand</code>. The build is only sent to on-demand machines. Pools that start machines from several profiles start a profile that fits, because a build only starts a profile whose parameters fit the requirements.</p>
+
+<h2>What you see when it runs</h2>
+<p>Open the agent and its parameters list. The cloud parameters are there while the machine runs.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A build waits and no machine starts</strong></td><td>The requirement does not fit any profile. Check <strong>Expected parameters</strong> and the profile's capacity.</td></tr>
+    <tr><td><strong><code>agent.cloud.instance.id</code> is missing</strong></td><td>The machine has not reported its id yet.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

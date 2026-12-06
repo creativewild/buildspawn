@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows machines in the cloud · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="agents/cloud-windows">
+<main class="doc">
+<h1>Windows machines in the cloud</h1>
+<p class="lead">A Windows cloud machine needs an image the cloud can start and a start script it can run. Each cloud runs that script in its own way, and Buildspawn handles the differences.</p>
+
+<h2>When to use it</h2>
+<p>Use this page when a profile has <strong>System</strong> set to <strong>Windows</strong>, for example for Unreal Engine or Visual Studio builds.</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Pick an image of Windows Server that has its cloud start tool (see the table below). Bake your tools into the image with Packer, or install them with a setup playbook.</li>
+  <li>Open the profile and set <strong>System</strong> to <strong>Windows</strong>.</li>
+  <li>Pick the image (see <a href="cloud-profiles.html">Cloud profiles</a>). Tick <strong>The agent is already in this image</strong> if you baked the agent in. Otherwise the machine downloads the agent at boot.</li>
+  <li>Set the <strong>Work directory</strong>. The agent lives in <code>C:\buildspawn-agent</code>.</li>
+  <li>Start one machine with <strong>Start one now</strong> and read its timeline.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-profile-startup-windows.png" alt="A Windows profile with the Startup section."><figcaption>A profile with System set to Windows, and the PowerShell startup script in the Startup section.</figcaption></figure>
+<h2>How each cloud starts the script</h2>
+<table>
+  <thead><tr><th>Cloud</th><th>The image needs</th><th>How the script runs</th><th>Size limit</th></tr></thead>
+  <tbody>
+    <tr><td><strong>AWS</strong></td><td>A Windows image with EC2Launch v2.</td><td>User data in YAML (<code>version: 1.1</code>) runs a PowerShell script once as the local system account. Exit code 3010 reboots and runs it again.</td><td>16 KB</td></tr>
+    <tr><td><strong>Azure</strong></td><td>A Windows image.</td><td>Azure does not run custom data on Windows. Buildspawn adds the Custom Script Extension, which copies the script and runs it. The one-time join token is kept in the extension's protected settings.</td><td>64 KB</td></tr>
+    <tr><td><strong>Google Cloud</strong></td><td>A Windows image from Google or your own.</td><td>The script runs from <code>sysprep-specialize-script-ps1</code> (first boot, install) and <code>windows-startup-script-ps1</code> (makes sure the agent service runs).</td><td>256 KB per value</td></tr>
+    <tr><td><strong>OpenStack</strong></td><td>An image with cloudbase-init.</td><td>User data starts with <code>#ps1_sysnative</code>.</td><td>64 KB (base64)</td></tr>
+  </tbody>
+</table>
+<h2>What the script does</h2>
+<ul>
+  <li>Downloads the agent from this server (unless it is in the image) and checks it.</li>
+  <li>Brings cache disks online. A disk is initialised only when it is empty (RAW).</li>
+  <li>Installs the agent as a Windows service with <code>install-service.bat</code> in <code>C:\buildspawn-agent</code>.</li>
+  <li>Runs your <strong>Extra startup script (PowerShell)</strong> after ours, as SYSTEM, before the machine joins.</li>
+</ul>
+<h2>The setup playbook on Windows</h2>
+<p>A setup playbook reaches Windows machines with <strong>SSH</strong> (needs Windows Server 2022 or newer) or <strong>WinRM over HTTPS (PSRP)</strong>. The agent itself needs neither. Choose in <strong>Connection</strong> in the profile's Setup playbook section.</p>
+
+<h2>Example</h2>
+<ol class="steps">
+  <li>Bake a Windows Server 2022 image with Visual Studio, Unreal Engine and the Buildspawn agent (see <a href="../how-to/infra-bake-windows-image-packer.html">Bake a Windows image with Packer</a>).</li>
+  <li>Profile <code>win-ue5</code>: System Windows, image <em>Latest image named</em> <code>ue5-win-*</code>, <strong>The agent is already in this image</strong> on.</li>
+  <li>Extra startup script: <code>Set-MpPreference -DisableRealtimeMonitoring $true</code>.</li>
+  <li>Start one machine.</li>
+</ol>
+<h2>What you see when it runs</h2>
+<p>The machine goes through <em>Creating</em>, <em>Starting</em> and <em>Connecting</em> to <em>Idle</em>. A Windows machine is slower to boot than a Linux one, so raise <strong>Boot timeout</strong> above its 20-minute default if needed.</p>
+<div class="callout note"><p>Buildspawn never holds the key pairs of your machines. To get an administrator password for Remote Desktop, use the cloud's own console.</p></div>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>Did not connect within N minutes</em></strong></td><td>Open the machine's Cloud tab and read the console excerpt. Check that the image has its start tool, that the machine can reach this server's address, and raise <strong>Boot timeout</strong>.</td></tr>
+    <tr><td><strong><em>Startup script too long for X</em></strong></td><td>Shorten the script or put the agent in the image.</td></tr>
+    <tr><td><strong><em>SSH needs Windows Server 2022 or newer</em> (the hint under Connection)</strong></td><td>Choose WinRM over HTTPS, or a newer image.</td></tr>
+    <tr><td><strong><em>The startup data is in the X format, which Google Cloud does not take.</em></strong></td><td>Report this as a bug; the format is chosen by Buildspawn.</td></tr>
+    <tr><td><strong>The script runs but the agent does not connect</strong></td><td>Check the <strong>Server address machines use</strong> on the cloud: Windows machines must reach it.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

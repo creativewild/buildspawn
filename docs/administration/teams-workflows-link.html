@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teams Workflows link · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="administration/teams-workflows-link">
+<main class="doc">
+<h1>Teams Workflows link</h1>
+<p class="lead">A Workflows link posts Buildspawn cards to one Microsoft Teams channel or chat. You make it in Teams in five minutes. It needs no Azure account and only outbound web access.</p>
+
+<h2>When to use it</h2>
+<p>Use a Workflows link when a team channel should hear about builds, agents or approvals. For personal messages, for any channel of a team, or for Approve and Reject buttons inside Teams, use a <a href="teams-bot.html">Teams bot</a>. You can use both.</p>
+<div class="callout warning"><p>Old Office 365 connector links (<em>Incoming Webhook</em> connectors) do not work any more. Microsoft retired them in May 2026. Buildspawn rejects them and says <em>This is an old Office 365 connector link, which Teams no longer accepts. Create a Workflows link instead.</em></p></div>
+
+<h2>What you need</h2>
+<ul>
+  <li>A Microsoft Teams account that can add workflows to the channel.</li>
+  <li>The <strong>Workflows</strong> app allowed in the Teams admin center. If the menu below is missing, ask your Teams administrator.</li>
+  <li>The permission to manage notification connections in Buildspawn.</li>
+</ul>
+
+<h2>How to make the link in Teams</h2>
+<ol class="steps">
+  <li>In Teams, open the channel. Choose the <strong>...</strong> menu next to its name, then <strong>Workflows</strong>.</li>
+  <li>Pick <strong>Send webhook alerts to a channel</strong>. Name the workflow and choose the team and the channel.</li>
+  <li>Teams shows a link that starts with <code>https://prod-</code>. Copy it.</li>
+  <li>Leave the trigger of the workflow on <strong>Anyone</strong>.</li>
+</ol>
+<!-- SHOT: Teams, the channel ... menu > Workflows > Send webhook alerts to a channel, with the copied link (taken in a real tenant) -->
+<div class="callout note"><p>The link carries a signature. Treat it like a password. Anyone who has it can post to the channel.</p></div>
+
+<h2>How to add it in Buildspawn</h2>
+<ol class="steps">
+  <li>Open <strong>Settings › Notifications</strong> and click <strong>Add Teams Workflows link</strong>.</li>
+  <li>Type a <strong>Name</strong>, for example <code>Build farm</code>. Rules and the log show this name.</li>
+  <li>Click <strong>Add credential</strong>. A new tab opens. Add a credential of the kind <strong>Secret text</strong> and paste the link as the secret. Close the tab.</li>
+  <li>Back on the form, reload the page if needed and pick the credential in <strong>Link</strong>. If you pick a text that is not a valid link, the form says so.</li>
+  <li>Click <strong>Test send</strong>. A card <em>Buildspawn test message</em> appears in the channel. The page says <em>Sent at 05:29. Check the channel in Teams.</em></li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/administration/teams-workflows-link-form.png" alt="The Add Teams Workflows link form with the Connection, How to get the link and Test send sections."><figcaption>The Add Teams Workflows link form. The steps in the middle repeat the ones on this page.</figcaption></figure>
+
+<h2>Every field</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>Shown in rules and in the log.</td><td>Empty</td><td><code>Build farm</code></td></tr>
+    <tr><td><strong>Link</strong></td><td>The credential (Secret text) that holds the workflow link.</td><td>None</td><td><code>teams-build-farm</code></td></tr>
+  </tbody>
+</table>
+
+<h2>What the link can and cannot do</h2>
+<table>
+  <thead><tr><th>Can</th><th>Cannot</th></tr></thead>
+  <tbody>
+    <tr><td>Post cards with facts and link buttons that open Buildspawn.</td><td>Write to a person.</td></tr>
+    <tr><td>Post to one channel or chat.</td><td>Show Approve and Reject buttons in the card. The card has a <strong>Review</strong> link instead.</td></tr>
+    <tr><td>Work behind a firewall, with outbound HTTPS only.</td><td>Update a message. A new message is posted each time.</td></tr>
+    <tr><td>&nbsp;</td><td>@mention people.</td></tr>
+  </tbody>
+</table>
+<p>Messages appear under the <em>Flow bot</em>. Microsoft ties a workflow to the person who made it. If that person leaves, an administrator must add a co-owner, or the workflow stops.</p>
+
+<h2>Example</h2>
+<p>Dana makes the workflow <code>Build farm alerts</code> in the channel <code>#build-farm</code> and copies the link. In Buildspawn she stores it as the credential <code>teams-build-farm</code>, adds the link <code>Build farm</code> and clicks <strong>Test send</strong>. The test card shows in <code>#build-farm</code>. She then makes a rule for agent events (see <a href="../how-to/notify-agent-offline-teams.html">Tell a channel when an agent goes offline</a>).</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The card of the connection shows <em>Last send</em> with <em>OK</em> and the time.</li>
+  <li>The Log tab lists each send with the result <em>Sent</em>.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>The Workflows link was not found. It may have been deleted.</em></td><td>The workflow is gone. Make a new one and update the credential.</td></tr>
+    <tr><td><em>This workflow needs sign-in. Set its trigger to 'Anyone' or use a Teams bot.</em></td><td>Open the workflow in Teams and set the trigger to <strong>Anyone</strong>.</td></tr>
+    <tr><td><em>This is an old Office 365 connector link ...</em></td><td>Make a Workflows link as above.</td></tr>
+  </tbody>
+</table>
+<p>More on <a href="notifications-troubleshooting.html">Notifications troubleshooting</a>.</p>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="notifications.html">Notifications</a></li>
+  <li><a href="teams-bot.html">Teams bot</a></li>
+  <li><a href="notifications-troubleshooting.html">Notifications troubleshooting</a></li>
+  <li><a href="global-connections.html">Global connections and Vault</a></li>
+</ul>
+</main>
+</body>
+</html>

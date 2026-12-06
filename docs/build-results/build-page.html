@@ -27,7 +27,7 @@
   <li>Press <kbd>Ctrl</kbd> + <kbd>K</kbd> and type the build configuration's name.</li>
 </ul>
 
-<h2>The header</h2>
+<h2 id="header">The header</h2>
 <p>The band at the top is the same on every tab of the build.</p>
 <table>
   <tr><th>Part</th><th>What it shows</th></tr>
@@ -42,14 +42,15 @@
   <tr><td><strong>Promote&hellip;</strong></td><td>On a finished build that other build configurations depend on: starts the builds that use it, with this build as their source.</td></tr>
   <tr><td>Pin</td><td>Keeps this build forever, so clean-up rules never delete it. Its tooltip says <em>Keep this build forever</em>. A pinned build shows a filled pin.</td></tr>
   <tr><td><strong>Visual</strong></td><td>Opens the build in the visual editor's run view, drawn over the graph of steps. See <a href="../visual-editor/run-view.html">Run view</a>.</td></tr>
-  <tr><td>&hellip; (More actions)</td><td>Edit the build's name and description, label the build in Perforce, or delete it.</td></tr>
+  <tr><td>&hellip; (More actions)</td><td>First the build's own entries, such as editing its name and description or labelling it in Perforce. Then a group headed with the name of the build configuration: <strong>Rename&hellip;</strong>, <strong>Move&hellip;</strong> and <strong>Pause</strong> (or <strong>Resume</strong>) of the build configuration. <strong>Delete build</strong> is the last entry.</td></tr>
+  <tr><td><strong>Settings</strong></td><td>The button after the <strong>&hellip;</strong> menu. It opens the settings of the build configuration. You see it if you may configure or view the settings.</td></tr>
 </table>
 <p>On a personal build, a note under the title says who can see it: <em>Only you can see this build</em>, <em>Only name and admins can see this build</em> or, on a shared one, that people with the link can view it. It also says that the build does not change the build configuration's status or <em>Last successful</em>, and does not start other build configurations.</p>
 
 <h2>A running build</h2>
 <p>While a build runs, the header shows <strong>Running</strong>, a <strong>Stop</strong> button instead of Re-run, and a progress bar. The bar compares the time so far with the usual duration of this build configuration. When the build takes longer than usual, the bar says so. The fastest way to see what a running build does is the <strong>Console Output</strong> tab. It follows the output live. See <a href="build-console.html">The build console</a>.</p>
 
-<figure class="shot"><img src="../../assets/shots/build-results/build-page-running.png" alt="The Overview of build #1 of Shader Warmup while it runs: a Running badge, a Stop button, the progress bar, the step Warm up the shader cache running, and the summary"><figcaption>A running build: the progress bar, the running step and a Stop button.</figcaption></figure>
+<figure class="shot"><img src="../../assets/shots/build-results/build-page-running.png" alt="The Overview of a Shader Warmup build while it runs: a Running badge, a Stop button, the progress bar, the step Warm up the shader cache running, and the summary"><figcaption>A running build: the progress bar, the running step and a Stop button.</figcaption></figure>
 <h2>The Overview tab</h2>
 <table>
   <tr><th>Card</th><th>What it holds</th></tr>
@@ -70,12 +71,14 @@
 <p>Which tabs you see depends on the build configuration. The usual ones are:</p>
 <table>
   <tr><th>Tab</th><th>What it holds</th></tr>
-  <tr><td><strong>Overview</strong></td><td>Steps, summary, changes and description.</td></tr>
+  <tr><td><strong>Overview</strong></td><td>Steps, summary, changes and description. On a build with a Unity step, a <strong>Unity</strong> card at the top gives the verdict, size and grouped errors.</td></tr>
   <tr><td><strong>Changes</strong></td><td>The commits or changelists that are new since the previous build. See <a href="changes-artifacts-tests.html">Changes, artifacts and tests</a>.</td></tr>
   <tr><td><strong>Console Output</strong></td><td>The full log, in blocks, with times, filters and search.</td></tr>
   <tr><td><strong>Parameters</strong></td><td>The parameter values this build used, with a description and where each value came from (for example <em>Default</em>). A password shows <em>password value not shown</em>.</td></tr>
   <tr><td><strong>Artifacts</strong></td><td>The files the build kept, when it kept any.</td></tr>
   <tr><td><strong>Test Result</strong></td><td>Passed, failed and skipped tests, when the build published a test report.</td></tr>
+  <tr><td><strong>Unity report</strong></td><td>On builds with a Unity step: size by type, slowest work and the largest assets. See <a href="../game-builds/unity-report.html">The Unity report</a>.</td></tr>
+  <tr><td><strong>Unreal report</strong></td><td>On builds with an Unreal Engine step: stages, compile, cook, shaders and cache, package size and tests. See <a href="../game-builds/unreal-report.html">The Unreal report</a>.</td></tr>
   <tr><td><strong>Git Build Data</strong></td><td>The Git revisions and branches the build saw (Git roots only).</td></tr>
 </table>
 <figure class="shot">

@@ -14,7 +14,7 @@
 <p class="lead">Choose the download for your system and get the server running.</p>
 
 <h2 id="before">Before you start</h2>
-<p>Get the files from the <a href="https://github.com/creativewild/buildspawn/releases/tag/v1.9.3">Buildspawn 1.9.3 release page</a>. Every download includes Java 21 (Eclipse Temurin 21.0.13.1). You don't need to install Java or anything else.</p>
+<p>Get the files from the <a href="https://github.com/creativewild/buildspawn/releases/tag/v1.13.3">Buildspawn 1.13.3 release page</a>. Every download includes Java 21 (Eclipse Temurin 21.0.13.1). You don't need to install Java or anything else.</p>
 <ul>
   <li><strong>Systems:</strong> Windows x64, Linux x64 and ARM (any glibc Linux, not Alpine), and macOS on Apple silicon or Intel.</li>
   <li><strong>Web port:</strong> 8080 by default. You can change it in the settings at any time.</li>
@@ -25,26 +25,26 @@
 <div class="callout tip"><p>Each download has a <code>.sha256</code> file next to it. Use it to check that the download is complete before you install.</p></div>
 
 <h2 id="downloads">Downloads</h2>
-<p>Pick one file for your system. All files are for version 1.9.3 (build 2.589-buildspawn.21).</p>
+<p>Pick one file for your system. All files are for version 1.13.3 (build 2.589-buildspawn.38).</p>
 <table>
   <thead><tr><th>System</th><th>File</th><th>Size</th><th>What it is</th></tr></thead>
   <tbody>
-    <tr><td>Windows</td><td><code>buildspawn-2.589-buildspawn.21-setup.exe</code></td><td>513 MB</td><td>Setup: installs to Program Files, adds Start menu shortcuts and can install the Windows service</td></tr>
-    <tr><td>Windows</td><td><code>buildspawn-2.589-buildspawn.21-windows-x64.zip</code></td><td>513 MB</td><td>Portable: unzip and run; everything stays in the folder</td></tr>
-    <tr><td>Linux x64</td><td><code>buildspawn-2.589-buildspawn.21-linux-x64.tar.gz</code></td><td>516 MB</td><td>Portable folder for any glibc Linux</td></tr>
-    <tr><td>Linux ARM</td><td><code>buildspawn-2.589-buildspawn.21-linux-aarch64.tar.gz</code></td><td>515 MB</td><td>The same for ARM servers</td></tr>
-    <tr><td>Debian, Ubuntu</td><td><code>buildspawn_2.589-buildspawn.21_amd64.deb</code></td><td>517 MB</td><td>Package: installs to <code>/opt/buildspawn</code> and starts the service</td></tr>
-    <tr><td>RHEL, Rocky, Fedora</td><td><code>buildspawn-2.589-buildspawn.21.x86_64.rpm</code></td><td>517 MB</td><td>The same as an rpm</td></tr>
-    <tr><td>macOS Apple silicon</td><td><code>buildspawn-2.589-buildspawn.21-macos-aarch64.tar.gz</code></td><td>512 MB</td><td>Portable folder (M1 and later)</td></tr>
-    <tr><td>macOS Intel</td><td><code>buildspawn-2.589-buildspawn.21-macos-x64.tar.gz</code></td><td>506 MB</td><td>Portable folder (Intel Macs)</td></tr>
-    <tr><td>Any system with Java</td><td><code>buildspawn-2.589-buildspawn.21.war</code></td><td>463 MB</td><td>The server alone, for people who run their own Java</td></tr>
+    <tr><td>Windows</td><td><code>buildspawn-2.589-buildspawn.38-setup.exe</code></td><td>512 MB</td><td>Setup: installs to Program Files, adds Start menu shortcuts and can install the Windows service</td></tr>
+    <tr><td>Windows</td><td><code>buildspawn-2.589-buildspawn.38-windows-x64.zip</code></td><td>512 MB</td><td>Portable: unzip and run; everything stays in the folder</td></tr>
+    <tr><td>Linux x64</td><td><code>buildspawn-2.589-buildspawn.38-linux-x64.tar.gz</code></td><td>515 MB</td><td>Portable folder for any glibc Linux</td></tr>
+    <tr><td>Linux ARM</td><td><code>buildspawn-2.589-buildspawn.38-linux-aarch64.tar.gz</code></td><td>514 MB</td><td>The same for ARM servers</td></tr>
+    <tr><td>Debian, Ubuntu</td><td><code>buildspawn_2.589-buildspawn.38_amd64.deb</code></td><td>515 MB</td><td>Package: installs to <code>/opt/buildspawn</code> and starts the service</td></tr>
+    <tr><td>RHEL, Rocky, Fedora</td><td><code>buildspawn-2.589-buildspawn.38.x86_64.rpm</code></td><td>515 MB</td><td>The same as an rpm</td></tr>
+    <tr><td>macOS Apple silicon</td><td><code>buildspawn-2.589-buildspawn.38-macos-aarch64.tar.gz</code></td><td>511 MB</td><td>Portable folder (M1 and later)</td></tr>
+    <tr><td>macOS Intel</td><td><code>buildspawn-2.589-buildspawn.38-macos-x64.tar.gz</code></td><td>505 MB</td><td>Portable folder (Intel Macs)</td></tr>
+    <tr><td>Any system with Java</td><td><code>buildspawn-2.589-buildspawn.38.war</code></td><td>462 MB</td><td>The server alone, for people who run their own Java</td></tr>
   </tbody>
 </table>
 
 <h2 id="windows">Windows app and setup</h2>
 <p>Setup is the easiest way to install Buildspawn on a Windows server or build machine.</p>
 <ol class="steps">
-  <li>Run <code>buildspawn-2.589-buildspawn.21-setup.exe</code>.</li>
+  <li>Run <code>buildspawn-2.589-buildspawn.38-setup.exe</code>.</li>
   <li>Follow the steps. Setup installs the program to <code>C:\Program Files\Buildspawn</code>, adds Start menu shortcuts and an entry in Apps &amp; features.</li>
   <li>Choose whether to install the <strong>Windows service</strong>. The service starts with Windows and restarts Buildspawn if it stops. You can also install it later.</li>
   <li>Open <strong>Buildspawn</strong> from the Start menu. This is the Windows app: it starts and stops the server and shows its log. See <a href="windows-app.html">The Windows app</a>.</li>
@@ -61,13 +61,13 @@
 
 <h3>Silent install</h3>
 <p>To install without questions, for example from a script:</p>
-<pre><code>buildspawn-2.589-buildspawn.21-setup.exe /S /D=D:\Buildspawn /DATA=D:\BuildspawnData /PORT=8080 /SERVICE=1</code></pre>
+<pre><code>buildspawn-2.589-buildspawn.38-setup.exe /S /D=D:\Buildspawn /DATA=D:\BuildspawnData /PORT=8080 /SERVICE=1</code></pre>
 <p><code>/D</code> is the program folder, <code>/DATA</code> the data folder, <code>/PORT</code> the web port and <code>/SERVICE</code> 1 or 0 to install the service or not. Run <code>setup.exe /?</code> to list every switch.</p>
 
 <h2 id="portable">Portable zip</h2>
 <p>The zip needs no installation and no administrator rights. It is good for a try-out, or for a server you want to keep in one folder.</p>
 <ol class="steps">
-  <li>Unzip <code>buildspawn-2.589-buildspawn.21-windows-x64.zip</code>, for example to <code>D:\Buildspawn</code>.</li>
+  <li>Unzip <code>buildspawn-2.589-buildspawn.38-windows-x64.zip</code>, for example to <code>D:\Buildspawn</code>.</li>
   <li>Open <code>Buildspawn.exe</code> in that folder and click <strong>Start</strong>.</li>
   <li>Open <code>http://localhost:8080/</code> in your browser.</li>
 </ol>
@@ -76,8 +76,8 @@
 
 <h2 id="linux">Linux</h2>
 <p>The tar.gz is a portable folder. Unpack it and start the terminal program:</p>
-<pre><code>tar -xzf buildspawn-2.589-buildspawn.21-linux-x64.tar.gz
-cd buildspawn-2.589-buildspawn.21-linux-x64
+<pre><code>tar -xzf buildspawn-2.589-buildspawn.38-linux-x64.tar.gz
+cd buildspawn-2.589-buildspawn.38-linux-x64
 bin/buildspawn</code></pre>
 <p>On a first run this opens the launch flow. It asks for the home folder, the port and memory, and how to run:</p>
 <ul>
@@ -102,9 +102,9 @@ bin/buildspawn</code></pre>
 <h2 id="packages">Debian, Ubuntu and RHEL packages</h2>
 <p>The packages are for Linux x86-64. They install to <code>/opt/buildspawn</code>, put <code>buildspawn</code> on the PATH, and enable and start the service right away.</p>
 <p>Debian and Ubuntu:</p>
-<pre><code>sudo apt install ./buildspawn_2.589-buildspawn.21_amd64.deb</code></pre>
+<pre><code>sudo apt install ./buildspawn_2.589-buildspawn.38_amd64.deb</code></pre>
 <p>RHEL, Rocky and Fedora:</p>
-<pre><code>sudo dnf install ./buildspawn-2.589-buildspawn.21.x86_64.rpm</code></pre>
+<pre><code>sudo dnf install ./buildspawn-2.589-buildspawn.38.x86_64.rpm</code></pre>
 <p>There is nothing to start. Open the monitor, or get the first-login password:</p>
 <pre><code>buildspawn
 sudo buildspawn admin-password</code></pre>
@@ -121,9 +121,9 @@ sudo buildspawn admin-password</code></pre>
 
 <h2 id="macos">macOS</h2>
 <p>The macOS package isn't signed by Apple, so macOS blocks it after a browser download. Clear the block once, in Terminal, before the first start (the second line below). On an Intel Mac, use the <code>macos-x64</code> file.</p>
-<pre><code>tar -xzf buildspawn-2.589-buildspawn.21-macos-aarch64.tar.gz
-xattr -dr com.apple.quarantine buildspawn-2.589-buildspawn.21-macos-aarch64
-cd buildspawn-2.589-buildspawn.21-macos-aarch64
+<pre><code>tar -xzf buildspawn-2.589-buildspawn.38-macos-aarch64.tar.gz
+xattr -dr com.apple.quarantine buildspawn-2.589-buildspawn.38-macos-aarch64
+cd buildspawn-2.589-buildspawn.38-macos-aarch64
 bin/buildspawn</code></pre>
 <ol class="steps">
   <li>The launch flow opens.</li>
@@ -138,25 +138,28 @@ bin/buildspawn</code></pre>
 </ul>
 
 <h2 id="war">The server alone (.war)</h2>
-<p>If you already run Java 21 and want to manage it yourself, use <code>buildspawn-2.589-buildspawn.21.war</code>. It holds the whole server, with every bundled plugin, but no launcher, service or Java.</p>
-<pre><code>java -jar buildspawn-2.589-buildspawn.21.war --httpPort=8080</code></pre>
+<p>If you already run Java 21 and want to manage it yourself, use <code>buildspawn-2.589-buildspawn.38.war</code>. It holds the whole server, with every bundled plugin, but no launcher, service or Java.</p>
+<pre><code>java -jar buildspawn-2.589-buildspawn.38.war --httpPort=8080</code></pre>
 <p>Started like this, the server keeps its home in a folder in your user profile, and you choose the Java memory and options yourself. The other downloads set the home, the port, the memory and the recommended Java options for you, so use them unless you have a reason not to.</p>
 
 <h2>Check the download</h2>
 <p>Each file has a <code>.sha256</code> file next to it. It holds the file's fingerprint. Compare it with the fingerprint of your copy.</p>
 <pre><code># Windows, PowerShell
-Get-FileHash .uildspawn-2.589-buildspawn.21-setup.exe -Algorithm SHA256
+Get-FileHash .\buildspawn-2.589-buildspawn.38-setup.exe -Algorithm SHA256
 
 # Linux
-sha256sum -c buildspawn-2.589-buildspawn.21-linux-x64.tar.gz.sha256
+sha256sum -c buildspawn-2.589-buildspawn.38-linux-x64.tar.gz.sha256
 
 # macOS
-shasum -a 256 -c buildspawn-2.589-buildspawn.21-macos-aarch64.tar.gz.sha256</code></pre>
+shasum -a 256 -c buildspawn-2.589-buildspawn.38-macos-aarch64.tar.gz.sha256</code></pre>
 <p>If the two fingerprints differ, download the file again.</p>
 
 <h2>Upgrade from an older version</h2>
-<p>Install 1.9.3 over 1.8, 1.9, 1.9.1 or 1.9.2. Your settings, build configurations, history and permissions stay as they are. Use the same kind of download as before: run the newer setup, or unpack the newer folder and point it at the same data folder, or install the newer package over the old one. Back up the data folder first. See <a href="../administration/backups.html">Backups and upgrades</a>.</p>
+<p>Install 1.13.3 over 1.8, 1.9, 1.9.1, 1.9.2, 1.9.3, 1.9.4, 1.9.5, 1.9.6, 1.9.7, 1.9.8, 1.10, 1.10.1, 1.10.2, 1.10.3, 1.11, 1.12, 1.13, 1.13.1 or 1.13.2. From 1.10 on, only <code>env.</code> parameters are environment variables of a step, and a <code>%name%</code> nothing defines makes the build wait: read <a href="../reference/release-notes.html#v1-10">the 1.10 notes</a> first. Your settings, build configurations, history and permissions stay as they are. Use the same kind of download as before: run the newer setup, or unpack the newer folder and point it at the same data folder, or install the newer package over the old one. Back up the data folder first. See <a href="../administration/backups.html">Backups and upgrades</a>.</p>
 <p>Agents from 1.9 on receive the server's trusted certificates. Download the agent again from <strong>Agents &rsaquo; Install agents</strong> to update an older one. See <a href="../agents/install-agent.html">Install an agent</a>.</p>
+
+<h2 id="docker">Docker</h2>
+<p>To run the server in a container, load the image from the release download and start it with <code>docker run</code> or Docker Compose. See <a href="install-docker.html">Install with Docker</a>. The <code>buildspawn-server-&lt;version&gt;.tar</code> file is in the <code>docker</code> folder of the release.</p>
 
 <h2 id="next">Next</h2>
 <p>When the server runs, go to <a href="first-start.html">First start and sign-in</a> to create the first administrator.</p>

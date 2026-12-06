@@ -49,6 +49,9 @@
   <li><strong>Agent telemetry</strong>, including GPU use, so you can see which build machines are busy or short of disk.</li>
   <li><strong>Pools</strong> with platform icons for Windows, Linux, macOS and consoles, and a Pool Scheduler that moves agents between pools at set times or when urgent builds wait.</li>
   <li><strong>Parallel blocks and Matrix builds</strong> that cook several platforms at once, and <strong>resume</strong> from the failed step so a two-hour cook does not run again.</li>
+  <li><strong>Cloud agents:</strong> build machines start on AWS, Azure, Google Cloud or OpenStack when builds wait, and stop when they are idle. A budget and Spot capacity keep the cost down. See <a href="../agents/clouds.html">Clouds</a>.</li>
+  <li><strong>Infrastructure:</strong> OpenTofu or Terraform plans that are reviewed and approved before they apply, Ansible to set up machines and Packer to bake machine images, all as build steps. See <a href="../projects/infrastructure-tab.html">The Infrastructure tab</a>.</li>
+  <li><strong>Notifications:</strong> Buildspawn tells people in Microsoft Teams when a build fails or is fixed, when an agent goes offline or when an approval waits. Channels need no Azure account. A Teams bot can write to people and show Approve and Reject buttons in the message. See <a href="../administration/notifications.html">Notifications</a>.</li>
   <li><strong>Personal builds and personal machines:</strong> test a shelf, or run a build on your own computer, before anything reaches the depot.</li>
 </ul>
 

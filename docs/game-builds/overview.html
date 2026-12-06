@@ -11,7 +11,7 @@
 <body data-page="game-builds/overview">
 <main class="doc">
 <h1>Game builds and stores</h1>
-<p class="lead">Build your game with Unity or Unreal Engine, then send it to Steam or the Epic Games Store, all from one build configuration.</p>
+<p class="lead">Build your game with Unity, Unreal Engine or Godot, then send it to Steam or the Epic Games Store, all from one build configuration.</p>
 
 <h2>When to use it</h2>
 <p>Use these steps for a game pipeline: get the code from <a href="../version-control/perforce.html">Perforce</a> or <a href="../version-control/git.html">Git</a>, build with the engine, then upload the result to a store and put it on a branch.</p>
@@ -19,7 +19,7 @@
 <h2>How to set it up</h2>
 <ol class="steps">
   <li>Set the <a href="../version-control/overview.html">version control</a> of the build configuration.</li>
-  <li>Add a build step for your engine: <a href="unity.html">Unity</a> or <a href="unreal.html">Unreal Engine</a>.</li>
+  <li>Add a build step for your engine: <a href="unity.html">Unity</a>, <a href="unreal.html">Unreal Engine</a> or <a href="godot.html">Godot</a>.</li>
   <li>Add the store steps you need. Each store has an install step, an upload step and some extra steps. Add the store credential first.</li>
   <li>Click <strong>Save</strong> and <strong>Run</strong>.</li>
 </ol>
@@ -30,6 +30,7 @@
   <a class="card" href="unity.html"><h3>Unity step</h3><p>Batch-mode builds, targets and the Editor tool.</p></a>
   <a class="card" href="unity-license.html"><h3>Unity build settings</h3><p>Unity account and serial.</p></a>
   <a class="card" href="unreal.html"><h3>Unreal Engine step</h3><p>BuildCookRun, BuildGraph, tests.</p></a>
+  <a class="card" href="godot.html"><h3>Godot step</h3><p>Exports per preset, signing, C#, Android, packs and patches, tests.</p></a>
   <a class="card" href="ugs-badge.html"><h3>UGS metadata badge</h3><p>Post a result badge to the metadata server.</p></a>
 </div>
 <h3>Steam</h3>
@@ -57,7 +58,7 @@
   <a class="card" href="epic-delete.html"><h3>Epic: delete binary</h3><p>Remove an old build.</p></a>
 </div>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Skyforge builds a Unity game from Perforce on a Windows agent, then uploads it to Steam. See <a href="../how-to/game-unity-perforce-steam.html">Build Unity from Perforce and upload to a Steam branch</a>. For the Epic Games Store, see <a href="../how-to/game-publish-epic.html">Publish a build to the Epic Games Store</a>.</p>
 
 <h2>What you see when it runs</h2>

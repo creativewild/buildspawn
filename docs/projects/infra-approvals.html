@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan approvals · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="projects/infra-approvals">
+<main class="doc">
+<h1>Plan approvals</h1>
+<p class="lead">Review what a plan will change, then approve or reject it, before anything is applied.</p>
+
+<h2>How a plan waits</h2>
+<p>When a <strong>Plan and apply</strong>, <strong>Apply a saved plan</strong> or <strong>Destroy</strong> step has changes to apply, the build stops in the state <strong>Waiting for approval</strong>. It holds its agent while it waits, but not the state lock. Someone with the right to approve opens the plan, reads it, and decides. If nobody decides in time, the plan is rejected.</p>
+<p>The rule comes from the <a href="infra-workspaces.html">workspace</a> or from the <a href="../build-steps/terraform-opentofu.html">step</a>: who may approve, how many approvals, whether the starter may approve, and the time to decide. A destroy always needs at least one approval.</p>
+<div class="callout note"><p>Plan approval is for infrastructure plans. To make any other build wait for approval before it starts, use <a href="build-approval.html">Build approval</a>.</p></div>
+
+<h2>Where to find plans that wait</h2>
+<ul>
+  <li>The project's <strong>Infrastructure › Approvals</strong> page.</li>
+  <li>The <strong>Waiting for approval</strong> card on the <a href="../running-builds/queue.html">Build Queue</a>, which lists the plans of all projects you can see, with <strong>Approve</strong> and <strong>Reject</strong> buttons.</li>
+  <li>The <strong>Plan</strong> tab of the waiting build.</li>
+  <li>The mail to the approvers, when mail is set up.</li>
+</ul>
+<figure class="shot"><img src="../../assets/shots/projects/infra-approvals-page.png" alt="The Approvals page with one plan waiting and decided plans below."><figcaption>The Approvals page: a Destroy plan waits, two decided plans are listed below.</figcaption></figure>
+
+<h2>How to review and decide</h2>
+<ol class="steps">
+  <li>Open the <strong>Approvals</strong> page and click <strong>Review</strong> on the plan, or open the <strong>Plan</strong> tab of the build.</li>
+  <li>Read the summary: how many resources are <strong>to add</strong>, <strong>to change</strong>, <strong>to destroy</strong> and <strong>to replace</strong>.</li>
+  <li>Read the resource list. Deleted and replaced resources are marked in red and orange. Replacing a resource deletes it first. Open a row to see its before and after values. Sensitive values show <em>(sensitive)</em>, and values only known after the apply show <em>(known after apply)</em>.</li>
+  <li>In the <strong>Review</strong> card, type a <strong>Comment</strong>.</li>
+  <li>Click <strong>Approve and apply</strong>, or <strong>Reject</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/projects/infra-approvals-plan.png" alt="The Plan tab with the summary counts, the resource list and the Review card."><figcaption>The Plan tab of a plan that was approved.</figcaption></figure>
+
+<h3>A destroy plan</h3>
+<p>A destroy plan shows a red banner: <em>This plan destroys everything: N resources. Applying it deletes them and their data.</em> The comment box is called <strong>Why destroy (required)</strong>, and the green button becomes a red <strong>Approve and destroy</strong>.</p>
+<figure class="shot"><img src="../../assets/shots/projects/infra-approvals-destroy.png" alt="A destroy plan with the red banner and the Approve and destroy button."><figcaption>A destroy plan: the red banner, the required reason and the Approve and destroy button.</figcaption></figure>
+
+<h2>Every part of the page</h2>
+<h3>Approvals page, waiting table</h3>
+<table>
+  <thead><tr><th>Column</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Plan</strong></td><td>The build. A <strong>Destroy</strong> badge marks a destroy plan.</td></tr>
+    <tr><td><strong>Workspace</strong></td><td>The workspace of the plan.</td></tr>
+    <tr><td><strong>Changes</strong></td><td><code>+</code> add, <code>~</code> change, <code>−</code> destroy, <code>±</code> replace.</td></tr>
+    <tr><td><strong>Approvals</strong></td><td>Approvals given and needed, such as <code>0 / 1</code>.</td></tr>
+    <tr><td><strong>Who may approve</strong></td><td>The people or groups, or <em>anyone with the Approve permission</em>.</td></tr>
+    <tr><td><strong>Time left</strong></td><td>How long until the plan is rejected.</td></tr>
+  </tbody>
+</table>
+<h3>Decided in the last 7 days</h3>
+<table>
+  <thead><tr><th>Column</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Plan</strong>, <strong>Workspace</strong></td><td>As above.</td></tr>
+    <tr><td><strong>Decision</strong></td><td><strong>Approved</strong>, <strong>Rejected</strong>, or <strong>Timed out</strong>.</td></tr>
+    <tr><td><strong>By</strong>, <strong>Comment</strong>, <strong>When</strong></td><td>Who decided, what they wrote and how long ago.</td></tr>
+  </tbody>
+</table>
+<h3>The Review card and the approval rules</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Comment</strong></td><td>Why you decided. Required for a destroy.</td></tr>
+    <tr><td><strong>Approve and apply</strong> / <strong>Approve and destroy</strong></td><td>Counts your approval. When the number needed is reached, the build applies the plan.</td></tr>
+    <tr><td><strong>Reject</strong></td><td>Stops the plan. Nothing is applied. One rejection is enough.</td></tr>
+    <tr><td><strong>Needed</strong>, <strong>Who may approve</strong>, <strong>Starter may approve</strong>, <strong>Time to decide</strong></td><td>The rule, read only.</td></tr>
+    <tr><td><strong>Plan file</strong></td><td>The plan file is stored encrypted on the server for 7 days (or the days set in the step), then deleted. It is deleted at once after it is applied.</td></tr>
+  </tbody>
+</table>
+<p>You need the <strong>Infrastructure › Approve</strong> permission, or to be listed as an approver. You cannot approve a plan twice. When the rule says so, you cannot approve a build you started.</p>
+
+<h2>Example</h2>
+<p>The workspace <em>network-eu</em> needs one approval from <code>infra-leads</code>, within 24 hours. A developer runs <strong>network-eu · Plan and apply</strong>. The plan says <em>+3 ~1 −0</em>. Alice, an approver, opens it from the Build Queue card, reads the list, types <em>New subnet for the Cork office</em> and clicks <strong>Approve and apply</strong>. The build applies the same plan. The Approvals page then lists the decision for 7 days.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The build log says <em>Waiting for approval: 1 needed from infra-leads, within 24 hours. Review it on ...</em></li>
+  <li>After the decision: <em>Approved by alice. Applying the plan.</em> or <em>The plan was rejected.</em></li>
+  <li>When the time ran out: <em>Nobody approved the plan within 24 hours, so it was rejected.</em></li>
+  <li>When another apply changed the state meanwhile: <em>The state changed since this plan. Plan again.</em></li>
+  <li>An approver gets a mail <em>Plan waits for approval</em>, when mail is set up. Groups in the approvers list get no mail. A drift check that finds changes mails the people in <strong>Notify when drift is found</strong>.</li>
+  <li>With Notifications and a Teams bot that has a public address, the card of a waiting plan has <strong>Approve</strong> and <strong>Reject</strong> buttons. The click is checked like the buttons on this page. When the rule needs more than one approval, every approval, from the page, the Build Queue or Teams, updates the count on the card. See <a href="../how-to/approve-builds-from-teams.html">Approve builds from Teams</a>.</li>
+  <li>An administrator sees a notice <em>Plans waiting for approval too long</em> on the Settings page for plans that wait more than 8 hours.</li>
+</ul>
+<figure class="shot"><img src="../../assets/shots/projects/infra-approvals-teams-card.png" alt="The Teams card of a plan that waits for approval: the title, the plan summary, Workspace, Changes, Approvals 0 of 1 and Started by, with the buttons Approve and Reject."><figcaption>The Teams card of a waiting plan, drawn from sample data by the card preview on the Notifications rule page.</figcaption></figure>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>You do not have the Infrastructure Approve permission here.</em></td><td>Ask an administrator to grant it, or to list you as an approver.</td></tr>
+    <tr><td><em>You started this build, and the rule says someone else approves it.</em></td><td>Ask another approver, or tick <strong>The person who started the build may approve it</strong>.</td></tr>
+    <tr><td><em>You are not one of the approvers of this plan.</em></td><td>Your name or group is not in <strong>Who may approve</strong>.</td></tr>
+    <tr><td><em>You approved this plan already.</em></td><td>Each person counts once. Ask someone else.</td></tr>
+    <tr><td><em>The plan is not waiting for approval.</em></td><td>It was decided, rejected by time, or the build was stopped.</td></tr>
+    <tr><td><em>Say why, to approve a destroy.</em> / <em>Say why the plan is rejected.</em></td><td>Type a comment.</td></tr>
+    <tr><td><em>The build was stopped while it waited for approval. Nothing was applied.</em></td><td>Someone stopped the build. Run it again.</td></tr>
+    <tr><td>The Plan tab is empty and says you need the View plans permission.</td><td>Ask for <strong>Infrastructure › View plans</strong>.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="build-approval.html"><h3>Build approval</h3><p>Approval before any build starts.</p></a>
+  <a class="card" href="infra-workspaces.html"><h3>Workspaces</h3><p>Set the approval rule.</p></a>
+  <a class="card" href="../administration/users-and-permissions.html#infra-permissions"><h3>Users and permissions</h3><p>The Approve permission.</p></a>
+</div>
+</main>
+</body>
+</html>

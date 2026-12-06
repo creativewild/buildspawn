@@ -72,9 +72,14 @@ jobs/Tools/jobs/Asset Pipeline/config.xml</code></pre>
 <ul>
   <li>Anyone who can read the project can see the page.</li>
   <li>Saving, committing and loading need the right to configure the project. Loading also needs the right to configure every item it changes; otherwise nothing is loaded.</li>
+  <li><strong>Automatic loads and commits run as the person who last saved this page</strong>, shown in the row <em>Automatic loads and commits run as</em>. The <strong>Commit</strong> and <strong>Load</strong> buttons run as whoever presses them. Nothing runs with more rights than that person has.</li>
+  <li>A load skips items the user cannot see. It never takes permission grants, the authorization property or generated-job markers from the repository: those keep their current values.</li>
+  <li>A commit writes only items the user can read in full (configure, for automatic commits). Values in fields named like API keys, access keys or webhook addresses are left out, the same as passwords and tokens.</li>
+  <li>A <code>file://</code> or local-path location can only be saved by an administrator. Everyone else uses <code>https://</code>, <code>ssh://</code> or <code>user@host:path</code>.</li>
+  <li>Links (symbolic links, junctions) in the repository are refused, and every file must stay inside the settings folder.</li>
 </ul>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The Skyforge <strong>Game</strong> project stores its settings in the Git repository <code>git.studio.example/skyforge/ci-settings.git</code>, branch <code>main</code>, folder <code>buildspawn</code>. <strong>Allow editing via UI</strong> is on. A programmer adds a step in the browser. A minute later the repository has the commit <em>Change settings of Windows Build (by dana.k)</em>.</p>
 <h2>What you see when it runs</h2>
 <p>The status card of the page reads <em>In sync with VCS</em> and shows the last commit and the last load, with the revision, user and time.</p>
@@ -85,6 +90,8 @@ jobs/Tools/jobs/Asset Pipeline/config.xml</code></pre>
     <tr><td><em>Synchronization stopped</em> with an error</td><td>Read the error. A broken <code>config.xml</code> stops the load and the status names the file. Fix it and push again.</td></tr>
     <tr><td>The status asks you to choose after a conflict</td><td>Pick <strong>Commit current project settings</strong> (Buildspawn wins) or <strong>Load project settings from VCS</strong> (the repository wins).</td></tr>
     <tr><td>A secret is empty after loading</td><td>Secrets are never stored in the repository. Set them in the browser.</td></tr>
+    <tr><td>After upgrading to 1.9.5, automatic loads and commits stopped</td><td>Settings saved before 1.9.5 do not say who they run as. Open the page and click <strong>Save</strong> once.</td></tr>
+    <tr><td><em>A link in the working copy was refused</em></td><td>Remove the symbolic link or junction from the repository and push again. Settings files must be ordinary files.</td></tr>
     <tr><td>A new build configuration in the repository did not appear</td><td>Items that exist only in the repository are not created on load. Create it in the browser first.</td></tr>
   </tbody>
 </table>

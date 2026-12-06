@@ -38,14 +38,14 @@
   </tbody>
 </table>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The <code>Windows Editor</code> build configuration syncs <code>//UE5/Main</code> from Perforce and builds the editor. The post-build action uses Server URL <code>http://ugs.studio.example:3000</code>, Badge <code>Editor</code> and Project <code>//UE5/Main/Games/Skyforge</code>. In UnrealGameSync, each changelist the build covers gets an <em>Editor</em> badge.</p>
 
 <h2>What you see when it runs</h2>
 <ul>
   <li>When the build starts, the badge is set to <em>Starting</em>. The log says <em>Badge Editor set to Starting for change 15204.</em></li>
   <li>When it ends, the badge becomes <em>Success</em> (the build is successful or unstable), <em>Failure</em>, or <em>Skipped</em> (the build was stopped).</li>
-  <li>The badge links back to the build page.</li>
+  <li>The badge links back to the build page. When an Unreal Engine step of the build failed, a <em>Failure</em> badge links to the <strong>Unreal report</strong> tab instead, which starts with the verdict, and the log says <em>Badge Editor: Failed in Cook: 1 package with errors. The badge links to the Unreal report of this build.</em> A badge has no text of its own in UGS, so the link carries the reason. See <a href="unreal-report.html">The Unreal report</a>.</li>
   <li>One badge is posted for each Perforce changelist the build used.</li>
 </ul>
 <p>For badges that come from a BuildGraph script, use <strong>Post badges</strong> on the <a href="unreal.html">Unreal Engine step</a> instead.</p>

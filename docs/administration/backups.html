@@ -53,6 +53,29 @@ buildspawn-service start</code></pre>
   <li>The logs folder.</li>
 </ul>
 <div class="callout warning"><p>Always keep the <code>secrets/</code> folder and the <code>secret.key</code> files in the home folder together with the rest. Without them, Buildspawn cannot read the saved passwords and credentials.</p></div>
+<div class="callout warning"><p>Always keep <code>item-ids.xml</code> from the home folder, and restore it together with the <code>jobs/</code> folder. It holds the ID of every project, build configuration and template. Build configurations name their templates by these IDs, and dependencies and parameter references such as <code>dep.&lt;ID&gt;.&lt;name&gt;</code> use them too. Without the file, every item gets a new ID: build configurations find their templates again by the path stored next to each ID, but references written with an old ID must be changed by hand.</p>
+<p>If Buildspawn cannot read <code>item-ids.xml</code> when it starts, it leaves the file as it is, does not save over it, and shows a notice on the <strong>Settings</strong> page. Put the file back from a backup and click <strong>Retry loading</strong>, or click <strong>Overwrite</strong> to keep the IDs Buildspawn has made for now. Until then IDs cannot be changed and templates cannot be attached. A build configuration whose template cannot be found by its ID or its path fails at the start with <em>Template not found</em>: attach the template again or detach it on the build configuration's <strong>Templates</strong> settings page.</p></div>
+
+<h2 id="infra-state">Buildspawn state (infrastructure)</h2>
+<p>When a workspace uses the backend <strong>Buildspawn state</strong>, its OpenTofu or Terraform state is kept by Buildspawn, not by a cloud storage service. See <a href="../projects/infra-workspaces.html#buildspawn-state">Workspaces</a>. That state is part of your backup, in two places of the home folder:</p>
+<table>
+  <thead><tr><th>Folder</th><th>What it holds</th></tr></thead>
+  <tbody>
+    <tr><td><code>infra-state/</code> in the project's folder under <code>jobs/</code></td><td>The state versions of the project's workspaces, encrypted. The newest 50 versions of each are kept.</td></tr>
+    <tr><td><code>secrets/</code></td><td>The key that encrypts the state versions.</td></tr>
+  </tbody>
+</table>
+<div class="callout warning"><p>Back up the <code>infra-state</code> folders <strong>and</strong> the <code>secrets/</code> folder together, and restore them together. A state version cannot be opened without the key. A restored <code>infra-state</code> with a different <code>secrets/</code> folder shows <em>This version does not open: its file was changed, or the server's key is not the one it was written with.</em> Losing the state means OpenTofu or Terraform no longer knows what it created.</p></div>
+<p>Other things the infrastructure features keep in the home folder: each project's <code>infrastructure.xml</code> (workspaces, inventories and variable sets, with sensitive values encrypted) and the folder <code>infra-plans/</code> of the home, with the stored plan files, which are deleted after 7 days by default. You can leave <code>infra-plans/</code> out of a backup: a plan file is only needed while its build waits or for an apply of a saved plan.</p>
+
+<h2 id="unreadable-settings">A settings file that cannot be read</h2>
+<p>When Buildspawn starts, it reads its own settings files from the home folder: the Root project settings, connections, groups, the tool store, project states, the registered agents, the build queue order and the build chains. If one of them cannot be read (it was cut short, edited by hand, or comes from a plugin that is switched off), Buildspawn:</p>
+<ul>
+  <li>leaves the file exactly as it is, and keeps a copy next to it named <code>&lt;name&gt;.bad-&lt;date&gt;-&lt;time&gt;</code>;</li>
+  <li>refuses to save over it, so a later change cannot replace your settings with empty ones;</li>
+  <li>shows a red notice on the <strong>Settings</strong> page that names the file and the error.</li>
+</ul>
+<p>Fix the file or put it back from a backup, then click <strong>Retry loading</strong>. If you want to start that file again from what Buildspawn holds now, open <strong>Overwrite with the current settings</strong> and confirm: the file is replaced, usually with empty settings, and the <code>.bad</code> copy stays.</p>
 
 <h2>Prepare for shutdown, and reload</h2>
 <p>Two buttons on the <strong>Settings</strong> page help around a backup or an upgrade.</p>

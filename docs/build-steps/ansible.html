@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ansible playbook step · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="build-steps/ansible">
+<main class="doc">
+<h1>Ansible playbook step</h1>
+<p class="lead">Run an Ansible playbook on a list of machines, with vault passwords and keys kept off the command line, a check mode, and a recap for every host.</p>
+
+<h2>When to use it</h2>
+<p>Use this step to configure machines: install tools, change settings, or keep a fleet the same. It runs <code>ansible-playbook</code> for you. The step is in the <strong>Infrastructure</strong> group of the <strong>Add build step</strong> picker, under the name <strong>Ansible playbook</strong>.</p>
+
+<h3>It always runs in a Linux container</h3>
+<p>Ansible does not run natively on Windows. So the step always runs inside a Linux container with <strong>Docker</strong>. That works on a Linux agent with Docker, or on a Windows agent with Docker set to Linux containers. The build configuration then asks for <em>Docker with Linux containers</em>, and it waits for an agent that has it.</p>
+<p>Buildspawn does not publish an Ansible image. The first agent that needs it builds the image from a recipe that ships with Buildspawn, and keeps it in its own Docker. You can also point the step at your own image. See <a href="../administration/tools.html#ansible-image">Tools: Ansible image</a>.</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Make sure one agent has Docker with Linux containers. See <a href="docker.html">Docker</a>.</li>
+  <li>Add an <a href="../projects/infra-inventories.html">inventory</a> on the project's <strong>Infrastructure › Inventories</strong> page, or keep one in your repository.</li>
+  <li>Open the build configuration, go to <strong>Settings › Build steps</strong> and click <strong>Add build step</strong>.</li>
+  <li>Type <code>Ansible</code> in <strong>Filter step types</strong> and click the <strong>Ansible playbook</strong> tile.</li>
+  <li>Type the <strong>Playbook</strong> path, pick an <strong>Inventory</strong>, and add the keys and variables the playbook needs.</li>
+  <li>Tick <strong>Check mode (change nothing)</strong> for the first run. Click <strong>Save</strong> and <strong>Run</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/build-steps/ansible-step-form.png" alt="The Ansible playbook step form."><figcaption>The Ansible playbook step: Playbook, Inventory and limit, then Variables further down.</figcaption></figure>
+
+<h2>Every field</h2>
+<h3>Playbook</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Playbook</strong></td><td>The playbook, a path in the workspace.</td><td>Empty (it must be set)</td><td><code>ansible/site.yml</code></td></tr>
+    <tr><td><strong>Roles and collections</strong></td><td>A <code>requirements.yml</code> with roles and collections. Empty uses the <code>requirements.yml</code> next to the playbook, when there is one.</td><td>Empty</td><td><code>ansible/requirements.yml</code></td></tr>
+    <tr><td><strong>Install roles and collections first</strong></td><td>Runs <code>ansible-galaxy install</code> before the playbook. The result is kept on the agent. It runs again only when the file changed.</td><td>Off</td><td>On</td></tr>
+  </tbody>
+</table>
+
+<h3>Inventory and limit</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Inventory</strong></td><td>One of the inventories of this project or the projects above it. Inventories are per project: a build configuration directly in the Root project cannot see them.</td><td>Empty</td><td><code>Windows builders</code></td></tr>
+    <tr><td><strong>Inventory path</strong></td><td>A path in the workspace. Used when no inventory is chosen.</td><td>Empty</td><td><code>inventories/release.yml</code></td></tr>
+    <tr><td><strong>Limit</strong></td><td>A host pattern that narrows the run.</td><td>Empty: all hosts</td><td><code>pool_win-ue5:&amp;!build-win-03</code></td></tr>
+    <tr><td><strong>Tags</strong></td><td>Run only tasks with these tags.</td><td>Empty</td><td><code>sdk</code></td></tr>
+    <tr><td><strong>Skip tags</strong></td><td>Skip tasks with these tags.</td><td>Empty</td><td><code>slow</code></td></tr>
+  </tbody>
+</table>
+<p>With neither an inventory nor a path, the step stops and says to choose one.</p>
+
+<h3>Variables</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Variable sets</strong></td><td>IDs of variable sets of the project, one per line. Their variables are passed as extra variables. See <a href="../projects/infra-variable-sets.html">Variable sets</a>.</td><td>Empty</td><td><code>console-sdk</code></td></tr>
+    <tr><td><strong>More variables</strong></td><td>YAML or JSON extra variables. The build's parameters are also given as <code>bs_param_&lt;name&gt;</code>.</td><td>Empty</td><td><code>sdk_version: 12.1</code></td></tr>
+    <tr><td><strong>Vault passwords</strong></td><td>One vault ID per line as <code>label=credential</code>, with a secret text credential. Passed to the container by name, never on the command line. A line with no label is the <code>default</code> vault ID. A label may hold letters, digits, dot, dash and underscore.</td><td>Empty</td><td><code>prod=ansible-vault-prod</code></td></tr>
+  </tbody>
+</table>
+<p>Secrets in extra variables are written to a file, not passed as <code>-e key=value</code>.</p>
+
+<h3>Options</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Check mode (change nothing)</strong></td><td>Runs with <code>--check</code>. Nothing on the hosts changes. The run is marked <em>Check only</em>.</td><td>Off</td><td>On</td></tr>
+    <tr><td><strong>Show differences</strong></td><td>Runs with <code>--diff</code>.</td><td>Off</td><td>On</td></tr>
+    <tr><td><strong>Forks</strong></td><td>How many hosts run at once.</td><td>5</td><td>10</td></tr>
+    <tr><td><strong>Verbosity</strong></td><td>0 to 5, as <code>-v</code> to <code>-vvvvv</code>.</td><td>0</td><td>1</td></tr>
+    <tr><td><strong>More arguments</strong></td><td>More <code>ansible-playbook</code> arguments, one per line.</td><td>Empty</td><td><code>--timeout=60</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Connection credentials</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>SSH key</strong></td><td>An SSH private key credential <em>without a passphrase</em>. It is copied into the container with a mode SSH accepts. A key with a passphrase is refused.</td><td>- none -</td><td><code>build-agents-key</code></td></tr>
+    <tr><td><strong>Become (sudo)</strong></td><td>A user name and password credential for privilege escalation.</td><td>- none -</td><td><code>sudo-login</code></td></tr>
+    <tr><td><strong>Windows user</strong></td><td>A user name and password for Windows hosts. It applies to every host of the run, so use a limit when Linux hosts are in the inventory.</td><td>- none -</td><td><code>win-admin</code></td></tr>
+    <tr><td><strong>Check SSH host keys</strong></td><td>Hosts that are not in <strong>Known hosts</strong> are refused.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Known hosts</strong></td><td><code>known_hosts</code> lines.</td><td>Empty</td><td><code>10.0.4.12 ssh-ed25519 AAAA...</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Ansible image</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Image</strong></td><td>Which Ansible image runs the playbook: <strong>Buildspawn image, built from the recipe</strong>, or an image of the Tools page.</td><td>Buildspawn image, built from the recipe</td><td><code>company-ee</code></td></tr>
+  </tbody>
+</table>
+
+<h2>How the step runs</h2>
+<ul>
+  <li><strong>Settings file.</strong> The step sets <code>ANSIBLE_CONFIG</code> to the <code>ansible.cfg</code> next to the playbook, because Ansible ignores a config file in a folder everybody can write to, which a Windows-mounted workspace is.</li>
+  <li><strong>Secrets.</strong> Keys and cloud key files are in a secrets folder of the container that is deleted when the step ends. Vault passwords are given as environment values by name.</li>
+  <li><strong>Results.</strong> The log shows each play as a block with its tasks, and the numbers of ok, changed, failed, unreachable and skipped tasks. The failure text comes from the recap, not from the exit code.</li>
+</ul>
+
+<h2>Example</h2>
+<p>A studio installs the console SDK on its Windows builders every week.</p>
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Playbook</td><td><code>ansible/console-sdk.yml</code></td></tr>
+    <tr><td>Inventory</td><td><code>Windows builders</code> (kind <strong>Buildspawn machines</strong>)</td></tr>
+    <tr><td>Limit</td><td><code>pool_win-ue5</code></td></tr>
+    <tr><td>Variable sets</td><td><code>console-sdk</code></td></tr>
+    <tr><td>Windows user</td><td><code>win-admin</code></td></tr>
+    <tr><td>Check mode</td><td>On for the first run, then off</td></tr>
+  </tbody>
+</table>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The log starts with the image used. The first run on an agent builds it, which takes minutes.</li>
+  <li>Each play is a block you can fold, with one line for each task and host.</li>
+  <li>In check mode the log says <em>Check only: the hosts were not changed. N changes would be made.</em></li>
+  <li>The build gets an <strong>Ansible</strong> tab: the recap for every host, then the plays and tasks. A failed host shows a hint such as <em>Fix the failed task and run again with the limit build-win-03.</em></li>
+  <li>The run is added to the project's <a href="../projects/infra-runs.html">Runs</a> page with the host counts.</li>
+</ul>
+<!-- SHOT: the Ansible tab of a build with the recap per host and one failed host -->
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The build waits for an agent.</td><td>It needs <em>Docker with Linux containers</em>. Install Docker on an agent, or switch Docker to Linux containers.</td></tr>
+    <tr><td><em>docker build of the Ansible image failed ... The agent needs Docker with Linux containers and access to the package sources.</em></td><td>Let the agent reach the internet once, or point <strong>Image</strong> at your own image on the Tools page.</td></tr>
+    <tr><td><em>Name the playbook, a path in the workspace such as ansible/site.yml.</em></td><td>Fill in <strong>Playbook</strong>. Check the file is in the checked-out sources.</td></tr>
+    <tr><td><em>Choose an inventory or give the path of one in the workspace.</em></td><td>Pick an <strong>Inventory</strong>, or type an <strong>Inventory path</strong>.</td></tr>
+    <tr><td><em>The inventory ... does not exist in this project or the ones above.</em></td><td>Inventories are per project. Make it on this project's Infrastructure tab.</td></tr>
+    <tr><td><em>The SSH key of credential ... has a passphrase; use a key without one for Ansible.</em></td><td>Make a key without a passphrase for this job.</td></tr>
+    <tr><td><em>The vault ID ... may hold letters, digits, dot, dash and underscore only.</em></td><td>Rename the label in <strong>Vault passwords</strong>.</td></tr>
+    <tr><td>Hosts are refused with a host key message.</td><td>Add their keys to <strong>Known hosts</strong>, or switch off <strong>Check SSH host keys</strong> for a test.</td></tr>
+    <tr><td>The Ansible tab says <em>This run left no results.</em></td><td>The playbook did not start (read the console), or the image is not a Buildspawn Ansible image, which writes the results.</td></tr>
+  </tbody>
+</table>
+
+<h2>In a Pipeline</h2>
+<p>The step is <code>ansible</code> in a Pipeline. Generate it on <strong>Pipeline Syntax</strong>, for example:</p>
+<pre><code>ansible playbook: 'ansible/site.yml', inventoryId: 'windows-builders', checkMode: true</code></pre>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="../projects/infra-inventories.html"><h3>Inventories</h3><p>Text, file, cloud and Buildspawn machines.</p></a>
+  <a class="card" href="../projects/infra-variable-sets.html"><h3>Variable sets</h3><p>Shared variables for steps.</p></a>
+  <a class="card" href="../how-to/infra-configure-machines-ansible.html"><h3>Configure machines with Ansible</h3><p>A worked recipe.</p></a>
+  <a class="card" href="../administration/tools.html#ansible-image"><h3>Ansible image</h3><p>Build or choose the image.</p></a>
+</div>
+</main>
+</body>
+</html>

@@ -67,6 +67,11 @@ bin\buildspawn-agent-tui.exe</code></pre></li>
 <h2>The eight views</h2>
 
 <h3>1 Overview</h3>
+<figure class="shot">
+  <img src="../../assets/shots/agents/agent-tui-overview.png" alt="The agent terminal program on view 1 Overview for win-build-01: Connected, the current build Game / Shader Warmup #3 with its step and elapsed time, the last log lines, CPU, RAM and Disk free bars, agent and Java versions and Builds at a time: 2">
+  <figcaption>View 1, Overview.</figcaption>
+</figure>
+
 <ul>
   <li><strong>Current build</strong>: job and number, step, elapsed time, a progress bar and the last log lines. <em>No build is running.</em> when idle.</li>
   <li><strong>This machine</strong>: CPU, RAM and free disk of the work folder, with bars that turn yellow and red.</li>
@@ -75,6 +80,11 @@ bin\buildspawn-agent-tui.exe</code></pre></li>
 </ul>
 
 <h3>2 Builds</h3>
+<figure class="shot">
+  <img src="../../assets/shots/agents/agent-tui-builds.png" alt="View 2 Builds of the agent terminal program: the current build, the waiting list and the recent builds of win-build-01">
+  <figcaption>View 2, Builds.</figcaption>
+</figure>
+
 <p>The current build, <strong>Waiting for this agent (n)</strong> with the reason (not on a personal machine) and the recent builds with result, duration and time.</p>
 <table>
   <tr><th>Key</th><th>What it does</th></tr>
@@ -86,15 +96,35 @@ bin\buildspawn-agent-tui.exe</code></pre></li>
 <p>On a personal machine the view says <em>Only your builds are shown. Other people can't see them unless you share a link.</em></p>
 
 <h3>3 Connection log</h3>
+<figure class="shot">
+  <img src="../../assets/shots/agents/agent-tui-connection-log.png" alt="View 3 Connection log: connect, disconnect and reconnect events with times and reasons">
+  <figcaption>View 3, Connection log.</figcaption>
+</figure>
+
 <p>Every connect, disconnect and reconnect with the reason in plain words and a summary such as <em>3 drops today, longest offline 4 min</em>. <em>No events yet.</em> when empty.</p>
 
 <h3>4 Work folders</h3>
+<figure class="shot">
+  <img src="../../assets/shots/agents/agent-tui-work-folders.png" alt="View 4 Work folders: the size of each job folder and the total, with the clean keys">
+  <figcaption>View 4, Work folders.</figcaption>
+</figure>
+
 <p>The size of each build configuration's folder, and the total. <kbd>c</kbd> cleans the selected folder and <kbd>a</kbd> cleans all of them, each after a confirmation. A folder that a build uses cannot be cleaned.</p>
 
 <h3>5 Service</h3>
+<figure class="shot">
+  <img src="../../assets/shots/agents/agent-tui-service.png" alt="View 5 Service: Windows service, Installed No, service name buildspawn-agent, and the keys s Start, x Stop, t Restart, i Install and u Remove">
+  <figcaption>View 5, Service.</figcaption>
+</figure>
+
 <p>Shows the service that keeps the agent running: a Windows service, <code>buildspawn-agent</code> with systemd on Linux, or <code>com.buildspawn.agent</code> with launchd on macOS. It shows whether it is installed, running, its start type and account. Keys: <kbd>s</kbd> start, <kbd>x</kbd> stop, <kbd>t</kbd> restart, <kbd>i</kbd> install, <kbd>u</kbd> remove. Each asks to confirm. Stop, restart and remove warn that <em>A running build will be stopped.</em> Install and remove run the scripts described in <a href="windows-service.html">Windows service</a>. If you lack rights, the screen says <em>Windows says access is denied.</em> or <em>Start this screen from a terminal opened as administrator.</em></p>
 
 <h3>6 Settings</h3>
+<figure class="shot">
+  <img src="../../assets/shots/agents/agent-tui-settings.png" alt="View 6 Settings: Server address, Agent name, Work folder, Java memory, Proxy, Use WebSocket and Secret, with Up/Down picks a field, Enter edits, space switches, s saves and v reverts">
+  <figcaption>View 6, Settings.</figcaption>
+</figure>
+
 <table>
   <thead><tr><th>Field</th><th>Key in <code>conf/buildspawn-agent.properties</code></th></tr></thead>
   <tbody>
@@ -109,9 +139,19 @@ bin\buildspawn-agent-tui.exe</code></pre></li>
 <p><kbd>↑</kbd> <kbd>↓</kbd> pick a field, <kbd>Enter</kbd> edits a text field, <kbd>Space</kbd> switches a yes/no field, <kbd>s</kbd> saves and <kbd>v</kbd> reverts. Save asks <strong>Restart now</strong>, <strong>Later</strong> or <strong>Cancel</strong>. The agent uses the new settings after a restart. When you change <code>javaOptions</code> and the agent runs as a service, the screen reminds you to run <code>install-service</code> again. The secret is kept as it is and never shown.</p>
 
 <h3>7 Agent log</h3>
+<figure class="shot">
+  <img src="../../assets/shots/agents/agent-tui-agent-log.png" alt="View 7 Agent log: the agent's own log lines">
+  <figcaption>View 7, Agent log.</figcaption>
+</figure>
+
 <p>The agent's own log. <kbd>l</kbd> cycles the level; <kbd>a</kbd> shows all lines, <kbd>w</kbd> warnings only and <kbd>e</kbd> errors only. <kbd>f</kbd> follows new lines. <kbd>↑</kbd> <kbd>↓</kbd> <kbd>PgUp</kbd> <kbd>PgDn</kbd> scroll.</p>
 
 <h3>8 Certificates</h3>
+<figure class="shot">
+  <img src="../../assets/shots/agents/agent-tui-certificates.png" alt="View 8 Certificates: Also trust Windows' certificate store off, From the server (1) Skyforge Studio Root CA, Added on this machine (0), and the keys a add, d remove, Enter details, t restart and w Windows store">
+  <figcaption>View 8, Certificates.</figcaption>
+</figure>
+
 <p>The certificates the agent trusts: <strong>from the server</strong> (read only) and <strong>added on this machine</strong>. Keys: <kbd>a</kbd> add a certificate file, <kbd>d</kbd> remove, <kbd>Enter</kbd> details with the SHA-256 fingerprint, <kbd>w</kbd> switch <em>also trust the Windows certificate store</em> (Windows only) and <kbd>t</kbd> restart the agent so that it uses the changes. See <a href="../administration/trusted-certificates.html">Trusted certificates</a>.</p>
 
 <h2>The certs command</h2>
@@ -139,7 +179,7 @@ buildspawn-agent-tui certs windows-store on</code></pre>
 </table>
 <p>Changes take effect when the agent starts again.</p>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>A Linux build machine, <code>ubuntu-build-03</code>, sits in a rack and is reached over SSH. Builds on it fail with an out-of-disk error.</p>
 <ol class="steps">
   <li>Log in over SSH and run <code>/opt/buildspawn-agent/bin/buildspawn-agent-tui</code>.</li>

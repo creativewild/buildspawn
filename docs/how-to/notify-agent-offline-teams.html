@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tell a channel when an agent goes offline · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/notify-agent-offline-teams">
+<main class="doc">
+<h1>Tell a channel when an agent goes offline</h1>
+<p class="lead">Post a card to a Microsoft Teams channel when a build agent has been offline for 5 minutes, and another when it is back.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>A Teams channel, for example <code>#build-farm</code>, and permission to add a workflow to it.</li>
+  <li>The permission to manage notification connections in Buildspawn.</li>
+  <li>At least one agent (see <a href="add-windows-agent.html">Add a Windows build agent</a>).</li>
+</ul>
+
+<h2>Steps</h2>
+<ol class="steps">
+  <li>In Teams open <code>#build-farm</code>. Choose <strong>...</strong> › <strong>Workflows</strong> › <strong>Send webhook alerts to a channel</strong>. Name it, pick the team and the channel, and copy the link.</li>
+  <li>In Buildspawn open <strong>Settings › Credentials</strong> and add a <strong>Secret text</strong> credential with the link.</li>
+  <li>Open <strong>Settings › Notifications</strong> and click <strong>Add Teams Workflows link</strong>. Name it <code>Build farm</code>, pick the credential and click <strong>Test send</strong>. Check that the card arrives, then click <strong>Save</strong>.</li>
+  <li>Open the <strong>Rules</strong> tab and click <strong>New rule</strong>. Name it <code>Agents offline</code>.</li>
+  <li>Under <strong>Events</strong> tick <em>Agent offline</em> and <em>Agent back online</em>. Untick the others.</li>
+  <li>Under <strong>Filter</strong> leave <strong>Agents or pools</strong> empty for all agents, or type a pool such as <code>linux</code>.</li>
+  <li>Under <strong>Sends to</strong> click <strong>Add connection</strong>, pick <code>Build farm</code> and click <strong>Add</strong>.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/how-to/notify-agent-offline-teams-1.png" alt="The Agents offline rule with the two agent events ticked and the Workflows link under Sends to."><figcaption>The Agents offline rule: the two agent events and the link under Sends to.</figcaption></figure>
+
+<h2>Fields you used</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Events</strong></td><td>What the rule sends.</td><td>The default events</td><td><em>Agent offline</em>, <em>Agent back online</em></td></tr>
+    <tr><td><strong>Agents or pools</strong></td><td>Which agents count.</td><td>Empty (all)</td><td><code>linux</code></td></tr>
+    <tr><td><strong>Sends to</strong></td><td>The Workflows link or channel.</td><td>None</td><td><code>Build farm</code></td></tr>
+  </tbody>
+</table>
+<p>All fields are explained on <a href="../administration/notifications.html">Notifications</a>.</p>
+
+<h2>Example</h2>
+<p>The Linux agent <code>linux-03</code> loses its network at 14:00. At 14:05 the channel shows <em>Agent linux-03 is offline</em> with its labels and the reason. At 14:20 the agent returns and the channel shows <em>Agent linux-03 is back online</em>. An agent that blinks for 2 minutes sends nothing.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>A red card for offline and a green card for back online.</li>
+  <li>Each send in the <strong>Log</strong> tab.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The test card does not arrive</td><td>See <a href="../administration/notifications-troubleshooting.html">Notifications troubleshooting</a>.</td></tr>
+    <tr><td>No card after 5 minutes</td><td>Check that the rule is on and the agent matches the filter.</td></tr>
+    <tr><td>You want to hear sooner</td><td>The grace period is 5 minutes. Ask an administrator to change it.</td></tr>
+  </tbody>
+</table>
+<p>See also <a href="watch-agent-health.html">Spot unhealthy agents</a>.</p>
+</main>
+</body>
+</html>

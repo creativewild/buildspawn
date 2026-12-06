@@ -105,7 +105,7 @@
 <h2>Profile photos</h2>
 <p>When someone signs in, Buildspawn asks Entra ID for their profile photo (48 by 48 pixels) and keeps it in the user’s folder. It is then used as the person’s picture in lists and on builds. People without a photo get the usual initial. Photos need the Graph permissions from Part 1 and are not fetched when <strong>Disable graph integration</strong> is on.</p>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The studio <em>Nightlight Games</em> registers an app called <code>Buildspawn</code> with the redirect address <code>https://build.nightlight.example/securityRealm/finishLogin</code>. It uses the tenant ID from the Overview page and a client secret that lasts 24 months. In Entra ID the group <em>Game Dev</em> contains the developers. In Buildspawn, the matrix has three cards: <em>Dana K.</em> with <strong>Administer</strong>, <em>Game Dev</em> with <strong>Read</strong>, <strong>Build</strong> and <strong>Workspace</strong>, and <em>Authenticated Users</em> with only <strong>Read</strong>.</p>
 
 <h2>What you see when it runs</h2>

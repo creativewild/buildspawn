@@ -44,7 +44,7 @@
 <h3>Add a Vault connection</h3>
 <ol class="steps">
   <li>Open <strong>Root project › Build settings › Connections</strong> and click <strong>Add connection</strong>.</li>
-  <li>For <strong>Connection type</strong>, choose <strong>HashiCorp Vault</strong>.</li>
+  <li>For <strong>Connection type</strong>, choose <strong>Vault (secrets server)</strong>.</li>
   <li>Type a <strong>Display name</strong>, for example <code>Studio Vault</code>. Buildspawn makes the <strong>Connection ID</strong> from it. Jobs refer to the connection by this ID, so don't change it later.</li>
   <li>Type the <strong>Vault URL</strong>, for example <code>https://vault.example.com:8200</code>.</li>
   <li>If you use Vault Enterprise namespaces, type the <strong>Vault namespace</strong>. Otherwise leave it empty.</li>
@@ -65,6 +65,10 @@
   </tbody>
 </table>
 <p>The secret ID and passwords are stored encrypted and never shown again.</p>
+
+<h4>GCP IAM with the agent's own identity is for Root only</h4>
+<p>When <strong>Credentials</strong> is the agent's own identity, Buildspawn asks Google for a token that says who the server or agent is, and sends it to the Vault address of the connection. To stop a project owner pointing such a connection at a server of their own, this sign-in works <strong>only for a connection defined at Root, by an administrator</strong>. A connection defined on a project that chooses it is refused when you fill in the form, when you save, when you press <strong>Test</strong> and when a build runs, with a message saying it must be defined at Root. A connection that uses a pasted service account key, and the AppRole and LDAP methods, are not affected and keep working on projects.</p>
+<p>An administrator also pins the values the sign-in may use, in <strong>System settings</strong> under <strong>Vault (secrets server): GCP sign-in with the Google identity</strong>: the <strong>Allowed Vault addresses</strong> (one per line), the <strong>Role</strong> and the <strong>Service account</strong>. A connection whose address, role or service account does not match is refused before any token is requested from Google, and the token is made for exactly the pinned role and account. Until these values are set, a Root connection of this kind shows a message saying so and does not sign in.</p>
 
 <h3>Use a Vault secret in a build</h3>
 <p>Once the connection exists, a build configuration reads secrets through a parameter that points into Vault. How to add one is in <a href="../parameters/secrets.html">Secrets and Vault references</a>.</p>

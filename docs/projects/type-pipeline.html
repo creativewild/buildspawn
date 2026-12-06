@@ -42,11 +42,11 @@
   <li><strong>General</strong>, <strong>Build Triggers</strong> and <strong>Parameters</strong> work as on a build configuration. Concurrent builds can also abort the running build when a newer one starts.</li>
   <li><strong>Build Steps</strong> shows the stages read from the text of the script. It does not edit them and it does not run the script. A Pipeline from SCM shows only where the file is, because it is read when a build starts.</li>
   <li><strong>Run behaviour</strong> in <a href="bc-workspace-options.html">Workspace options</a>: resume after a restart, durability and stashes.</li>
-  <li>The <strong>Visual editor</strong> can edit declarative Pipelines. See <a href="../visual-editor/canvas.html">Canvas and palette</a>.</li>
+  <li>The <strong>Visual editor</strong> can edit declarative and scripted Pipelines. See <a href="../visual-editor/canvas.html">Canvas and palette</a> and <a href="../visual-editor/scripted-pipelines.html">Scripted pipelines in the visual editor</a>.</li>
   <li>A template gives a Pipeline only its parameters.</li>
 </ul>
 <h3>The sandbox and script approval</h3><p>The Groovy sandbox lets a script call only methods that an administrator has approved. If the script calls something else, the build fails with <em>Scripts not permitted to use method ...</em>. An administrator opens <strong>Script approval</strong> in the global settings, reads the pending signature and approves it, or removes it. If you turn the sandbox off, the whole script needs approval by an administrator, unless you are one. Keep the sandbox on, and keep the script small.</p><div class="callout warning"><p>Never approve a signature you do not understand. An approved signature is allowed for every sandboxed script on the server, not only this Pipeline.</p></div>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The studio keeps <code>ci/build.pipeline</code> in the Git repository of the launcher. <strong>Definition</strong> is <em>Pipeline script from SCM</em>, <strong>SCM</strong> is Git with the repository address and the credential, <strong>Script Path</strong> is <code>ci/build.pipeline</code>. The file has three stages: <em>Build</em>, <em>Test</em> and <em>Package</em>. See the how-to <a href="../how-to/projects-pipeline-script.html">Make a Pipeline from a script</a>.</p><pre><code>pipeline {
   agent any
   stages {

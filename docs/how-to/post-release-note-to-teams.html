@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post a release note to Teams · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/post-release-note-to-teams">
+<main class="doc">
+<h1>Post a release note to Teams</h1>
+<p class="lead">Add a build step that posts a message to a Microsoft Teams channel when a release build has passed, with the version and a link to the build.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>A connection to the channel: a <a href="../administration/teams-workflows-link.html">Workflows link</a> or a <a href="../administration/teams-bot.html">Teams bot</a>. An administrator adds it under <strong>Settings › Notifications</strong>.</li>
+  <li>A release build configuration with a parameter <code>VERSION</code> (see <a href="../parameters/parameters.html">Parameters</a>).</li>
+</ul>
+
+<h2>Steps</h2>
+<ol class="steps">
+  <li>Open the build configuration, then <strong>Settings › Build steps</strong>. Click <strong>Add build step</strong>.</li>
+  <li>Type <code>Teams</code> in <strong>Filter step types</strong> and click <strong>MS Teams notification</strong>.</li>
+  <li>Move the step after the upload step. Steps run from top to bottom.</li>
+  <li>Under <strong>Send to</strong> pick the connection, for example <code>Release notes</code>.</li>
+  <li><strong>Title:</strong> <code>Skyforge ${VERSION} is on the beta branch</code>.</li>
+  <li><strong>Text:</strong> <code>Build ${BUILD_NUMBER} passed. Please test it.</code></li>
+  <li>Click <strong>Add fact</strong>: <strong>Name</strong> <code>Branch</code>, <strong>Value</strong> <code>beta</code>.</li>
+  <li>Click <strong>Add button</strong>: <strong>Label</strong> <code>Open build</code>, <strong>Address</strong> <code>${BUILD_URL}</code>.</li>
+  <li><strong>Colour:</strong> Good. Under <strong>When</strong> choose <em>Only if the build is passing</em>.</li>
+  <li>Click <strong>Save</strong> and <strong>Run</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/build-steps/teams-notification-form.png" alt="The MS Teams notification step form."><figcaption>The MS Teams notification step.</figcaption></figure>
+<!-- SHOT: Teams, the release note card in the channel (real tenant) -->
+
+<h2>Fields you used</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Send to</strong></td><td>The connection.</td><td>None</td><td><code>Release notes</code></td></tr>
+    <tr><td><strong>Title</strong>, <strong>Text</strong></td><td>The message. <code>${NAME}</code> is replaced by a build value.</td><td>Empty</td><td><code>Skyforge ${VERSION}</code></td></tr>
+    <tr><td><strong>Facts</strong>, <strong>Buttons</strong></td><td>A small table and link buttons.</td><td>None</td><td><code>Branch</code> = <code>beta</code></td></tr>
+    <tr><td><strong>Colour</strong></td><td>The header strip.</td><td>Default</td><td>Good</td></tr>
+    <tr><td><strong>Send</strong></td><td>When the step sends.</td><td>Always</td><td>Only if the build is passing</td></tr>
+  </tbody>
+</table>
+<p>See <a href="../build-steps/teams-notification.html">MS Teams notification step</a> for every field and the pipeline step.</p>
+
+<h2>Example</h2>
+<p>You run <strong>Release Build</strong> with <code>VERSION=1.4.2</code>. The Steam upload passes. The channel <code>#release-notes</code> shows a green card <em>Skyforge 1.4.2 is on the beta branch</em>, with the fact <em>Branch: beta</em> and a button <strong>Open build</strong>. If the upload had failed, the step would not run, and a rule for <em>Build failed</em> would tell the team instead.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The build log says <em>Sent to #Release notes in Teams</em>.</li>
+  <li>The Log tab of <strong>Settings › Notifications</strong> lists the send as <em>Build step</em>.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>Teams message not sent: ...</em> and the build is unstable</td><td>Read the reason. See <a href="../administration/notifications-troubleshooting.html">Notifications troubleshooting</a>. Choose <em>Fail the build</em> under <strong>If sending fails</strong> if a missing message must stop the release.</td></tr>
+    <tr><td>The title shows <code>${VERSION}</code> as typed</td><td>The build has no parameter <code>VERSION</code>. Add it, or fix the name.</td></tr>
+    <tr><td>The button is missing</td><td>The address was empty, or not a full web address. Set the Buildspawn URL in System settings.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="../build-steps/teams-notification.html">MS Teams notification step</a></li>
+  <li><a href="../administration/notifications.html">Notifications</a></li>
+  <li><a href="pass-values-between-steps.html">Pass a version number between steps</a></li>
+</ul>
+</main>
+</body>
+</html>

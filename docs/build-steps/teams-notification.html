@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MS Teams notification step · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="build-steps/teams-notification">
+<main class="doc">
+<h1>MS Teams notification step</h1>
+<p class="lead">Send your own message to a Microsoft Teams channel or a person at a chosen point of a build: a release note, a hand-over, a warning. The pipeline step <code>teamsNotify</code> does the same.</p>
+
+<h2>When to use it</h2>
+<p>Use the step when a message belongs to one build configuration and one moment, for example <em>Build 1.4.2 is on the beta branch</em> after the upload. For events of every build, such as <em>Build failed</em>, use <a href="../administration/notifications.html">rules</a> instead. The step needs a connection that an administrator has set up (a <a href="../administration/teams-workflows-link.html">Workflows link</a> or a <a href="../administration/teams-bot.html">Teams bot</a>).</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open the build configuration, go to <strong>Settings › Build steps</strong> and click <strong>Add build step</strong>.</li>
+  <li>Type <code>Teams</code> in <strong>Filter step types</strong> and click the <strong>MS Teams notification</strong> tile.</li>
+  <li>Under <strong>Send to</strong> pick where the message goes.</li>
+  <li>Type the <strong>Title</strong> and the <strong>Text</strong>. Add facts and buttons if you need them.</li>
+  <li>Under <strong>When</strong> choose when to send. Click <strong>Save</strong> and <strong>Run</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/build-steps/teams-notification-form.png" alt="The MS Teams notification step form with the Send to list."><figcaption>The MS Teams notification step. Send to lists the connections.</figcaption></figure>
+
+<h2>Every field</h2>
+<h3>Send to</h3>
+<p>One choice sets the target.</p>
+<table>
+  <thead><tr><th>Choice</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>A <strong>Teams Workflows link</strong> (listed by name under <strong>Connections</strong>)</td><td>Posts to the channel or chat of that link.</td></tr>
+    <tr><td><strong>A channel</strong> (under <em>Teams bot: name</em>)</td><td>Pick a team and a channel. The lists are read from Teams.</td></tr>
+    <tr><td><strong>A person</strong> (under <em>Teams bot: name</em>)</td><td>Type a Buildspawn user ID or an email address. The person gets a chat message with the bot.</td></tr>
+  </tbody>
+</table>
+<p>With no connection set up, the form says <em>No Teams connection is set up yet. An administrator adds one under Settings, Notifications.</em></p>
+
+<h3>Message</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Title</strong></td><td>The headline of the card. Empty uses <em>Message from</em> and the build configuration's name.</td><td>Empty</td><td><code>Built ${JOB_NAME} #${BUILD_NUMBER}</code></td></tr>
+    <tr><td><strong>Text</strong></td><td>The body. Teams shows Markdown.</td><td>Empty</td><td><code>Version ${VERSION} is on the beta branch.</code></td></tr>
+    <tr><td><strong>Facts</strong></td><td>Rows of a small table under the text. Each row has a <strong>Name</strong> and a <strong>Value</strong>. A row with an empty name is dropped.</td><td>None</td><td><code>Stage</code> = <code>${STAGE_NAME}</code></td></tr>
+    <tr><td><strong>Buttons</strong></td><td>Link buttons under the message. Each has a <strong>Label</strong> and an <strong>Address</strong>. A button with an empty label or address is dropped. Addresses must be full <code>http</code> or <code>https</code> addresses.</td><td>None</td><td><code>Open build</code> = <code>${BUILD_URL}</code></td></tr>
+    <tr><td><strong>Colour</strong></td><td><em>Default</em>, <em>Good</em> (green), <em>Attention</em> (red) or <em>Warning</em> (amber). It colours the header strip.</td><td>Default</td><td>Good</td></tr>
+  </tbody>
+</table>
+
+<h3>When</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Send</strong></td><td><em>Always</em>, <em>Only if the build is passing</em> or <em>Only if the build failed</em>. The step judges the build result at the moment it runs. A skipped send says so in the build log.</td><td>Always</td><td>Only if the build is passing</td></tr>
+    <tr><td><strong>If sending fails</strong></td><td><em>Mark the build unstable</em> or <em>Fail the build</em>.</td><td>Mark the build unstable</td><td>Mark the build unstable</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/build-steps/teams-notification-form-lower.png" alt="The lower part of the step form with the If sending fails choice, Outputs, Run on and Execution sections."><figcaption>The lower part of the form. If sending fails, then the sections every step has.</figcaption></figure>
+<p>The other sections (<strong>Outputs</strong>, <strong>Run on</strong>, <strong>Execution</strong>) are the same for every step. See <a href="common-step-fields.html">Common step fields</a>.</p>
+
+<h2>Values in the message</h2>
+<p>The title, text, facts and buttons can contain values of the build.</p>
+<table>
+  <thead><tr><th>Write</th><th>You get</th></tr></thead>
+  <tbody>
+    <tr><td><code>${NAME}</code></td><td>The value of the parameter or build variable <code>NAME</code>, for example <code>${BUILD_NUMBER}</code> or <code>${VERSION}</code>.</td></tr>
+    <tr><td><code>${dep.ID.NAME}</code></td><td>The value <code>NAME</code> of a build this one depends on. <code>ID</code> is the ID of that build configuration.</td></tr>
+  </tbody>
+</table>
+<p>A name that Buildspawn does not know stays as you typed it, so a typo is easy to see. <code>${env.NAME}</code> gives the same value as <code>${NAME}</code>.</p>
+
+<h3>Secrets stay secret</h3>
+<p>Values of secret parameters and credentials are never sent. They show as <code>****</code>, the same as in the build log. A <code>sig=</code> signature in an address is removed too.</p>
+
+<h2>The pipeline step</h2>
+<p>Use <code>teamsNotify</code> in a Pipeline script. Only <code>connection</code> is required. It is the name or ID of a connection.</p>
+<table>
+  <thead><tr><th>Parameter</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>connection</code></td><td>The connection's name or ID.</td></tr>
+    <tr><td><code>teamId</code>, <code>channelId</code>, <code>channelName</code></td><td>For a bot: the team and the channel to post to. <code>channelName</code> is shown in the build log.</td></tr>
+    <tr><td><code>person</code></td><td>For a bot: a Buildspawn user ID or an email address.</td></tr>
+    <tr><td><code>title</code>, <code>text</code></td><td>As in the form.</td></tr>
+    <tr><td><code>facts</code></td><td>A list of <code>teamsFact(name: '...', value: '...')</code>.</td></tr>
+    <tr><td><code>buttons</code></td><td>A list of <code>teamsButton(label: '...', url: '...')</code>.</td></tr>
+    <tr><td><code>color</code></td><td><code>DEFAULT</code>, <code>GOOD</code>, <code>ATTENTION</code> or <code>WARNING</code>.</td></tr>
+    <tr><td><code>when</code></td><td><code>ALWAYS</code>, <code>IF_PASSING</code> or <code>IF_FAILED</code>.</td></tr>
+    <tr><td><code>failBuildOnError</code></td><td><code>true</code> fails the build when sending fails. The default marks the build unstable.</td></tr>
+  </tbody>
+</table>
+<pre><code>teamsNotify connection: 'Build farm',
+            title: 'Built ${JOB_NAME} #${BUILD_NUMBER}',
+            text: 'Version ${VERSION} is on the beta branch.',
+            facts: [teamsFact(name: 'Stage', value: 'Upload')],
+            buttons: [teamsButton(label: 'Open build', url: '${BUILD_URL}')],
+            color: 'GOOD',
+            when: 'IF_PASSING'</code></pre>
+<p>The pipeline step works inside a <code>node</code> block or in a stage.</p>
+
+<h2>Example</h2>
+<p>After the Steam upload, the build configuration <strong>Release Build</strong> has this step: <strong>Send to</strong> the Workflows link <code>Release notes</code>; <strong>Title</strong> <code>Skyforge ${VERSION} is on the beta branch</code>; <strong>Text</strong> <code>Build ${BUILD_NUMBER} passed. Please test it.</code>; one fact <code>Branch</code> = <code>beta</code>; one button <code>Open build</code> = <code>${BUILD_URL}</code>; <strong>Colour</strong> Good; <strong>Send</strong> <em>Only if the build is passing</em>. See <a href="../how-to/post-release-note-to-teams.html">Post a release note to Teams</a>.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The build log says <em>Sent to #Release notes in Teams</em>. The step waits for Teams for 30 seconds at most.</li>
+  <li>The send is in the Log tab of <strong>Settings › Notifications</strong> as the event <em>Build step</em>.</li>
+  <li>If the send fails, the log says <em>Teams message not sent:</em> and the reason, and the build is marked unstable (or fails, as you chose).</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>the connection 'X' was not found</em></td><td>Pick the connection again. It may have been deleted or renamed.</td></tr>
+    <tr><td><em>pick a channel or a person for the bot X</em></td><td>A bot needs a channel or a person in the step.</td></tr>
+    <tr><td><em>no user or mail address 'X'</em></td><td>Type a Buildspawn user ID or a full email address.</td></tr>
+    <tr><td><em>Teams did not answer within 30 seconds</em></td><td>Check the connection on <a href="../administration/notifications.html">Settings › Notifications</a>.</td></tr>
+    <tr><td>The message shows <code>${NAME}</code> as typed</td><td>The name is not a parameter of this build. Check the spelling.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="../administration/notifications.html">Notifications</a></li>
+  <li><a href="../reference/notification-events.html">Notification events</a></li>
+  <li><a href="../how-to/post-release-note-to-teams.html">Post a release note to Teams</a></li>
+  <li><a href="common-step-fields.html">Common step fields</a></li>
+</ul>
+</main>
+</body>
+</html>

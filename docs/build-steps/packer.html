@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packer step · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="build-steps/packer">
+<main class="doc">
+<h1>Packer step</h1>
+<p class="lead">Build machine images from a Packer template: init, validate and build, with variables and cloud passwords kept off the command line. The images become parameters and an Image tab.</p>
+
+<h2>When to use it</h2>
+<p>Use this step to bake a ready machine image once, for example a Windows image with Unreal Engine and the Buildspawn agent already installed. Cloud machines then start from that image in seconds instead of installing everything on every boot. The step is in the <strong>Infrastructure</strong> group of the <strong>Add build step</strong> picker, under the name <strong>Packer</strong>.</p>
+<div class="callout note"><p><strong>Packer is under the Business Source License 1.1 (BUSL-1.1).</strong> Buildspawn does not ship it. An administrator downloads it on the Tools page and accepts the licence there. This guide gives no legal advice: read the licence and ask your own adviser if you are unsure. See <a href="../administration/tools.html#packer">Tools: Packer</a>.</p></div>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Ask an administrator to add a Packer version on <strong>Settings › Tools</strong>.</li>
+  <li>Put a template (<code>*.pkr.hcl</code>) in your repository. Examples for four clouds are in <a href="../how-to/infra-bake-windows-image-packer.html">Bake a Windows image with Packer</a>.</li>
+  <li>Open the build configuration, go to <strong>Settings › Build steps</strong> and click <strong>Add build step</strong>.</li>
+  <li>Type <code>Packer</code> in <strong>Filter step types</strong> and click the <strong>Packer</strong> tile.</li>
+  <li>Type the <strong>Template</strong>, add the <strong>Cloud connections</strong> and the variables the template needs.</li>
+  <li>Click <strong>Save</strong> and <strong>Run</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/build-steps/packer-step-form.png" alt="The Packer step form."><figcaption>The Packer build step with its Template, Variables, On error and Cloud connections cards.</figcaption></figure>
+
+<h2>Every field</h2>
+<h3>Template</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Template</strong></td><td>A template file (<code>.pkr.hcl</code>, or a legacy <code>.json</code>) or a folder of <code>.pkr.hcl</code> files, relative to the working directory.</td><td>Empty: the working directory</td><td><code>packer/ue5-linux.pkr.hcl</code></td></tr>
+    <tr><td><strong>Only these builds</strong></td><td>Runs only these builds, by the names Packer prints (source type and name), separated by commas.</td><td>Empty: all builds</td><td><code>amazon-ebs.ue5, azure-arm.ue5</code></td></tr>
+    <tr><td><strong>Except</strong></td><td>Skips these builds. A post-processor after a skipped build does not run.</td><td>Empty</td><td><code>*.docker.*</code></td></tr>
+    <tr><td><strong>Run builds in parallel</strong></td><td>Each build, such as one per cloud, runs at the same time. Off: one after the other.</td><td>On</td><td>On</td></tr>
+  </tbody>
+</table>
+
+<h3>Variables</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Variable sets</strong></td><td>Variable sets of this project and the projects above it, added from an <strong>Add</strong> list. Template variables reach Packer as <code>PKR_VAR_</code> variables, environment variables as they are. See <a href="../projects/infra-variable-sets.html">Variable sets</a>.</td><td>None</td><td><code>image-build</code></td></tr>
+    <tr><td><strong>Variables</strong></td><td>One <code>name = value</code> per line. They reach Packer as <code>PKR_VAR_</code> variables, never on the command line.</td><td>Empty</td><td><code>region = eu-west-1</code></td></tr>
+    <tr><td><strong>Variables from credentials</strong></td><td>One <code>name = credential ID</code> per line, for secret variables. The secret is read when the build runs and masked in the log.</td><td>Empty</td><td><code>winrm_password = image-pass</code></td></tr>
+    <tr><td><strong>Variable files</strong></td><td>One <code>.pkrvars.hcl</code> file per line, relative to the working directory.</td><td>Empty</td><td><code>prod.pkrvars.hcl</code></td></tr>
+  </tbody>
+</table>
+<p>A variable name may hold letters, digits and <code>_</code>, and starts with a letter or <code>_</code>.</p>
+
+<h3>On error</h3>
+<p>What Packer does with the build machine when a build fails. Three cards:</p>
+<table>
+  <thead><tr><th>Card</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Clean up</strong></td><td>Removes the build machine and its temporary files. The default.</td></tr>
+    <tr><td><strong>Abort and keep the machine</strong></td><td>Stops and leaves the machine as it is, for debugging. Delete it in the cloud afterwards, or it keeps costing money.</td></tr>
+    <tr><td><strong>Run the cleanup provisioner</strong></td><td>Runs the template's <code>error-cleanup-provisioner</code>, then stops without cleaning up.</td></tr>
+  </tbody>
+</table>
+<p>Packer's <em>ask</em> choice is not offered: a build has nobody to answer.</p>
+
+<h3>Credentials and tool</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Cloud connections</strong></td><td>One connection per cloud, added from an <strong>Add</strong> list. Their credentials reach Packer as environment variables and files, never on a command line. Two connections of the same cloud are refused.</td><td>None</td><td><code>aws-prod</code></td></tr>
+    <tr><td><strong>Packer version</strong></td><td>A version added on the Tools page.</td><td>Default (the Tools page default)</td><td>1.14.1</td></tr>
+  </tbody>
+</table>
+
+<h3>Advanced</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Validate the template first</strong></td><td>Runs <code>packer validate</code> before the build, with the same builds and variable files.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Give the template the agent zips</strong></td><td>A template that declares <code>buildspawn_agent_zip_linux</code>, <code>buildspawn_agent_zip_linux_arm64</code> or <code>buildspawn_agent_zip_windows</code> gets the path of this server's agent zip, to install the agent into the image.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Builds at once</strong></td><td>The most builds that run at the same time. 0 means no limit.</td><td>0</td><td>2</td></tr>
+    <tr><td><strong>Plugin folder</strong></td><td>Where <code>packer init</code> keeps plugins.</td><td>Empty: <code>tools/packer-plugins</code> in the agent's folder, kept between runs</td><td><code>D:\packer-plugins</code></td></tr>
+    <tr><td><strong>Plugin download token</strong></td><td>A GitHub token (secret text) for plugins released on GitHub, so <code>packer init</code> is not slowed by GitHub's limits.</td><td>None</td><td>A secret text credential</td></tr>
+    <tr><td><strong>Update plugins to the newest allowed version</strong></td><td>Runs <code>packer init -upgrade</code>.</td><td>Off</td><td>Off</td></tr>
+    <tr><td><strong>Replace images and files left by an earlier build (-force)</strong></td><td>Overwrites an image of the same name.</td><td>Off</td><td>Off</td></tr>
+    <tr><td><strong>Program path on the agent</strong></td><td>Uses this program instead of a version from the Tools page.</td><td>Empty</td><td><code>/usr/local/bin/packer</code></td></tr>
+    <tr><td><strong>Extra build arguments</strong></td><td>More arguments for <code>packer build</code>. Variables do not go here: <code>-var</code> is refused, because a value there would be on the command line.</td><td>Empty</td><td><code>-timestamp-ui</code></td></tr>
+  </tbody>
+</table>
+
+<h2>The image parameters</h2>
+<p>When the build ends, the step sets parameters that later steps, and builds that depend on this one, can read:</p>
+<table>
+  <thead><tr><th>Parameter</th><th>What it holds</th></tr></thead>
+  <tbody>
+    <tr><td><code>packer.image.id</code></td><td>The main image of the build.</td></tr>
+    <tr><td><code>packer.image.&lt;build name&gt;.id</code></td><td>The image of one Packer build.</td></tr>
+    <tr><td><code>packer.image.region</code></td><td>The region, when the image id names one.</td></tr>
+  </tbody>
+</table>
+<p>See <a href="../reference/infra-parameters.html">Infrastructure parameters</a> for the id format of each cloud.</p>
+
+<h2>Example</h2>
+<p>A studio bakes its Linux build image for AWS every week.</p>
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Template</td><td><code>packer/aws-linux.pkr.hcl</code></td></tr>
+    <tr><td>Variables</td><td><code>region = eu-west-1</code> and <code>subnet_id = subnet-0abc</code></td></tr>
+    <tr><td>On error</td><td>Clean up</td></tr>
+    <tr><td>Cloud connections</td><td><code>aws-prod</code></td></tr>
+    <tr><td>Packer version</td><td>Default</td></tr>
+  </tbody>
+</table>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The log shows the connections used, for example <em>Cloud connection aws-prod: ...</em>, then <code>packer init</code>, <code>validate</code> and <code>build</code>. The text of Packer's own output is shown as it comes.</li>
+  <li>The end says how many images were built, for example <em>1 image built. Parameters set: packer.image.id, packer.image.linux.amazon-ebs.linux.id</em>.</li>
+  <li>The build gets an <strong>Image</strong> tab: a table with the image ID, the cloud, the region and the time each build took, the parameters this build set, and a <strong>Use this image</strong> link for images a cloud profile can start.</li>
+  <li>The run is added to the project's <a href="../projects/infra-runs.html">Runs</a> page.</li>
+</ul>
+<!-- SHOT: the Image tab of a Packer build with the image table, the parameters and the Use this image link -->
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>No Packer version is set up. Add one on the Tools page.</em></td><td>Ask an administrator to add one. See <a href="../administration/tools.html#packer">Tools</a>.</td></tr>
+    <tr><td><em>There is no template at ...</em></td><td>Give the template file or its folder, relative to the working directory.</td></tr>
+    <tr><td><em>The connections ... and ... are both AWS connections.</em></td><td>A Packer step takes one connection per cloud. Remove one.</td></tr>
+    <tr><td><em>Extra arguments cannot hold -var.</em></td><td>Move the value to <strong>Variables</strong>, <strong>Variables from credentials</strong> or a variable file.</td></tr>
+    <tr><td><em>The build name ... cannot be used in Only these builds or Except.</em></td><td>Use the names Packer prints, such as <code>amazon-ebs.ue5</code> or <code>*.docker.*</code>.</td></tr>
+    <tr><td><em>This server has no agent zip ..., so the template cannot get one.</em></td><td>The agent zip files must be on the server. Check the server's download folder or turn off <strong>Give the template the agent zips</strong>.</td></tr>
+    <tr><td><em>The builds made no image, so no image parameters are set.</em></td><td>A template with the <code>null</code> builder makes no image. This is normal for it.</td></tr>
+    <tr><td>The build machine stays in the cloud after a failure.</td><td><strong>On error</strong> is <strong>Abort and keep the machine</strong>. Delete the machine in the cloud console.</td></tr>
+    <tr><td>Packer cannot connect to a Windows machine.</td><td>Check the WinRM settings of the template. See <a href="../how-to/infra-bake-windows-image-packer.html">Bake a Windows image with Packer</a>.</td></tr>
+    <tr><td><em>PACKER_LOG is set: Packer's detailed log may contain credentials.</em></td><td>Turn <code>PACKER_LOG</code> off once you have what you need.</td></tr>
+  </tbody>
+</table>
+
+<h2>In a Pipeline</h2>
+<p>The step is <code>packer</code> in a Pipeline. Generate it on <strong>Pipeline Syntax</strong>, for example:</p>
+<pre><code>packer template: 'packer/aws-linux.pkr.hcl'</code></pre>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="../how-to/infra-bake-windows-image-packer.html"><h3>Bake a Windows image with Packer</h3><p>Four clouds, with templates.</p></a>
+  <a class="card" href="../reference/infra-parameters.html"><h3>Infrastructure parameters</h3><p>packer.image.* and tf.output.*.</p></a>
+  <a class="card" href="../how-to/infra-whole-chain.html"><h3>The whole chain</h3><p>Network, image, pool, nightly build.</p></a>
+</div>
+</main>
+</body>
+</html>

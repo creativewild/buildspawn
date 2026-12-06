@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Godot versions and agents · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="game-builds/godot-tools">
+<main class="doc">
+<h1>Godot versions and agents</h1>
+<p class="lead">Keep exact Godot versions and their export templates on the server, let every agent unpack them on first use, and see which Godot each agent has.</p>
+
+<h2>When to use it</h2>
+<p>Add a Godot version on the server before the first Godot build. Agents need no internet and no Godot of their own: the first build that uses a version unpacks it on the agent, self-contained, with its templates beside it. Its settings and templates stay in its own folder, so builds never share them with a desktop Godot on the same machine. Use the agent's <strong>Godot</strong> tab to see what an agent has, and to pin a build to agents that have one version.</p>
+
+<h2 id="install">Install a Godot version</h2>
+<ol class="steps">
+  <li>Open <strong>Settings › Tools</strong> and find the <strong>Godot</strong> card.</li>
+  <li>Click <strong>Install version</strong>.</li>
+  <li>Under <strong>Where does it come from</strong>, leave <strong>Download from the official release page</strong> picked.</li>
+  <li>Type the exact <strong>Version</strong>, for example <code>4.7.2-stable</code> or <code>3.6.1-stable</code>.</li>
+  <li>Tick <strong>.NET build, for C# projects</strong> if the project has C# scripts. The agents then need the .NET SDK.</li>
+  <li>Tick <strong>Set as default</strong> if steps that pick no version should use this one.</li>
+  <li>Click <strong>Download and install</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-tools-add.png" alt="The Add Godot version dialog with Download from the official release page picked, the version box and the .NET build switch"><figcaption>The Add Godot version dialog.</figcaption></figure>
+<p>The server downloads the export templates now, and the Editor of each agent platform (Windows, Linux, macOS) the first time an agent of that platform needs it. Every file is checked against the release's <code>SHA512-SUMS.txt</code> before it is kept. A file that does not match is refused.</p>
+
+<h3>Every field of the dialog</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Where does it come from</strong></td><td><strong>Download from the official release page</strong>, or <strong>Upload Editor zip + templates .tpz</strong> for a custom or patched build, or a server without internet access.</td><td>Download</td><td>Upload</td></tr>
+    <tr><td><strong>Version</strong></td><td>Download: the exact version, checked against <code>SHA512-SUMS.txt</code>.</td><td>Empty</td><td><code>4.7.2-stable</code></td></tr>
+    <tr><td><strong>.NET build, for C# projects</strong></td><td>The .NET Editor and templates. It appears in version lists as <em>4.7.2 .NET</em>.</td><td>Off</td><td>On</td></tr>
+    <tr><td><strong>Editor zip</strong></td><td>Upload: the Editor zip as named on the release page. Upload one for each platform of your agents.</td><td>Empty</td><td><code>Godot_v4.7.2-stable_win64.exe.zip</code></td></tr>
+    <tr><td><strong>Export templates .tpz</strong></td><td>Upload: the templates of the same version.</td><td>Empty</td><td><code>Godot_v4.7.2-stable_export_templates.tpz</code></td></tr>
+    <tr><td><strong>Set as default</strong></td><td>Steps that pick no version run this one.</td><td>Off</td><td>On</td></tr>
+  </tbody>
+</table>
+
+<h2>The Godot card</h2>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-tools.png" alt="The Godot card on the Tools page with 4.7.2 .NET, 4.7.2 and 3.6.1, their source, templates, Editors on the server, usages and default"><figcaption>Three versions on the server.</figcaption></figure>
+<table>
+  <thead><tr><th>Column</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Version</strong></td><td>The version, with <em>.NET</em> for the .NET edition.</td></tr>
+    <tr><td><strong>Source</strong></td><td>Where the files came from: uploaded or downloaded, or a folder on the agents.</td></tr>
+    <tr><td><strong>Export templates</strong></td><td><em>Present</em>, or <strong>Add templates</strong> when the version has none yet. Click it to download or upload the <code>.tpz</code>.</td></tr>
+    <tr><td><strong>Editors on the server</strong></td><td>The agent platforms whose Editor is already kept on the server.</td></tr>
+    <tr><td><strong>Usages</strong></td><td>How many build configurations use the version. Click it to see them.</td></tr>
+    <tr><td><strong>Default</strong></td><td>The default version, or <strong>Make default</strong>.</td></tr>
+    <tr><td><strong>Actions</strong></td><td>The bin removes the version. The files on the server are deleted. Folders already unpacked on agents stay until the agent is cleaned.</td></tr>
+  </tbody>
+</table>
+<p><strong>Edit locations</strong> opens the classic form, where a version can name a folder on the agents instead of files on the server: the Godot program on the agents, or the folder that holds it.</p>
+
+<h2 id="agents">The agent's Godot tab</h2>
+<p>Open <strong>Agents</strong>, open an agent and click <strong>Godot</strong>. The agent looks for Godot when it connects, and again when you click <strong>Refresh</strong> (you need the right to configure the agent).</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-agent-tab.png" alt="The Godot tab of an agent with three Editors, a missing-templates warning and the agent parameters"><figcaption>The Godot tab of an agent.</figcaption></figure>
+<table>
+  <thead><tr><th>Part</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Godot versions on this agent</strong></td><td>When the agent last looked, and the .NET SDKs it found. One row per Editor: <strong>Version</strong>, <strong>.NET</strong>, <strong>Export templates</strong> (Present or Missing), <strong>Where it came from</strong> (Tools, Found on PATH as godot, GODOT4 variable), <strong>Agent parameter</strong> and <strong>Location</strong>.</td></tr>
+    <tr><td>Warning</td><td>An Editor without export templates is named with its location: a build that exports with it stops before the export starts.</td></tr>
+    <tr><td><strong>Agent parameters</strong></td><td>One parameter per version, set to <code>true</code>: <code>godot.4.7.2</code>, or <code>godot.4.7.2.dotnet</code> for the .NET edition. A preview version adds its status, as in <code>godot.4.8-rc1</code>.</td></tr>
+    <tr><td><strong>Where the agent looks</strong></td><td>The order below.</td></tr>
+  </tbody>
+</table>
+<p>The agent looks in this order:</p>
+<ol>
+  <li>The versions unpacked from Tools: one self-contained folder each under the agent's tools folder.</li>
+  <li>The <code>GODOT</code> and <code>GODOT4</code> environment variables: each the Editor program or its folder.</li>
+  <li><code>godot</code> and <code>godot-mono</code> on the <code>PATH</code> (the names Scoop and Homebrew use), each run once with <code>--version</code>.</li>
+</ol>
+<p>An Editor found outside Tools has its templates when a <code>_sc_</code> file and an <code>editor_data</code> folder are beside the program, or in the user's Godot data folder.</p>
+
+<h3>Run a build only where a version is</h3>
+<p>In the Godot step, pick the version under <strong>Reported by agents</strong>. The build then needs the agent parameter: it only goes to agents whose Godot tab lists that version, and it waits in the queue while none is online.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-queue.png" alt="A build configuration whose build waits with Requirement not met: godot.4.9 is missing"><figcaption>A build waits for an agent with Godot 4.9.</figcaption></figure>
+
+<h2 id="docker">A Linux agent image with Godot</h2>
+<p>The Docker files of Buildspawn include <code>Dockerfile.agent-godot</code>, an agent image with one Godot 4 Editor for headless exports, imports, script checks and tests. The Editor and its templates come from the official release page and are checked against the release's <code>SHA512-SUMS.txt</code>. They are unpacked self-contained into <code>/opt/godot/&lt;version&gt;</code>, and <code>GODOT4</code> points at the Editor, so the agent reports it as <code>godot.&lt;version&gt;</code>.</p>
+<pre><code>docker build -f Dockerfile.agent-godot --build-arg GODOT_VERSION=4.7.2 -t buildspawn/agent-godot:4.7.2 .</code></pre>
+<table>
+  <thead><tr><th>Build argument</th><th>What it does</th><th>Default</th></tr></thead>
+  <tbody>
+    <tr><td><code>GODOT_VERSION</code></td><td>The Godot 4 version.</td><td><code>4.7.2</code></td></tr>
+    <tr><td><code>GODOT_STATUS</code></td><td><code>stable</code>, or a preview such as <code>rc1</code>.</td><td><code>stable</code></td></tr>
+    <tr><td><code>DOTNET</code></td><td><code>1</code> installs the .NET Editor and the .NET 8 SDK, for C# projects.</td><td><code>0</code></td></tr>
+    <tr><td><code>TEMPLATES</code></td><td><code>linux</code> keeps the Linux templates only, <code>all</code> every platform's (about 1 GB more), <code>none</code> none (imports and tests only).</td><td><code>linux</code></td></tr>
+  </tbody>
+</table>
+<p>The image is built on the agent image, so build that first. Run it as the agent image: see the Docker files' README.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The download is refused because a file does not match its checksum.</td><td>The file changed or was cut off on the way. Try again. If it keeps failing, upload the files instead.</td></tr>
+    <tr><td>A version shows <strong>Add templates</strong>.</td><td>It has no export templates on the server. Click <strong>Add templates</strong>. Exports with it fail until then.</td></tr>
+    <tr><td>The agent's Godot tab shows <em>Missing</em> under Export templates.</td><td>That Editor has no templates beside it. Use a version from Tools, which brings its templates, or install the templates beside the Editor.</td></tr>
+    <tr><td>A version installed on the agent is not listed.</td><td>Click <strong>Refresh</strong>. Check that it is on the <code>PATH</code> as <code>godot</code>, or set <code>GODOT4</code> on the agent to the program.</td></tr>
+    <tr><td>A .NET version is listed but C# builds fail with no .NET SDK.</td><td>Install the .NET SDK on the agent. The tab lists the SDKs the agent found.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="godot.html"><h3>Godot step</h3><p>Every field of the step.</p></a>
+  <a class="card" href="godot-report.html"><h3>The Godot report</h3><p>The card, the report tab and the statistics.</p></a>
+  <a class="card" href="../projects/bc-agent-requirements.html"><h3>Agent requirements</h3><p>Send builds to the right agents.</p></a>
+</div>
+</main>
+</body>
+</html>

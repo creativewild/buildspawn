@@ -51,7 +51,7 @@ H */4 * * *
 # London time, once in the morning
 TZ=Europe/London
 H 8 * * *</code></pre><div class="callout note"><p><code>*/3</code> and <code>H/3</code> in the day of month field do not repeat evenly near the end of a month, because months have different lengths. Use days of the week instead.</p></div>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The Skyforge nightly builds every platform at 02:00 on weekdays. Choose <strong>Custom</strong> and type <code>0 2 * * 1-5</code>. See <a href="../how-to/params-nightly-0200.html">Run nightly at 02:00</a>.</p>
 <h2>What you see when it runs</h2>
 <p>The row on the Triggers page reads <em>Daily at 02:00</em>, <em>Every Monday at 03:30</em> or <em>On a cron schedule</em>. The build's cause says it was started by the timer. <code>%build.triggeredBy.username%</code> is empty.</p>

@@ -55,8 +55,10 @@
     <tr><td>Perforce roots</td><td>Server, credential, workspace and view. See <a href="../version-control/perforce-roots.html">Perforce roots</a>.</td><td>None</td><td><code>Main</code></td></tr>
   </tbody>
 </table>
+<h2 id="project-parameters">Parameters</h2>
+<p>On <strong>Build settings</strong>, the Parameters table is the same as on a build configuration: filters, search and the <strong>Add parameter</strong> dialog. Its own rows say <strong>Project</strong> in <strong>Defined in</strong>. Rows from the Root project show <strong>Override</strong> and <strong>Disable</strong>; disabled ones are in <strong>Disabled parameters</strong> with <strong>Reset</strong>. The <strong>Result</strong> line of the dialog says that every build configuration in the project gets the parameter. See <a href="../parameters/parameters.html#where">Parameters on templates, projects and the Root project</a>.</p>
 <h2>List of project properties</h2>
-<p>Name and value pairs for every build configuration below. They are read when the build feature <a href="feature-project-properties.html">Project Properties</a> is on.</p>
+<p>Name and value pairs for every build configuration below. They sit in the <strong>Project properties</strong> card, under the Parameters table. Turn on <strong>Expose these properties at build start</strong> to put every pair in the environment of the build. Turn on <strong>Show them to the build configurations below as inherited parameters</strong> to list them on each build configuration's Parameters page. Neither needs the build feature <a href="feature-project-properties.html">Project Properties</a>.</p>
 <table>
   <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
   <tbody>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buildspawn · The build server for game studios</title>
-<meta name="description" content="Buildspawn is a self-hosted build server for game studios: Perforce and Git, Unity and Unreal Engine steps, Steam and Epic Games Store uploads, agent pools for every platform and a visual pipeline editor.">
+<meta name="description" content="Buildspawn is a self-hosted build server for game studios: Perforce and Git, Unity, Unreal Engine and Godot steps, Steam and Epic Games Store uploads, agent pools for every platform and a visual pipeline editor.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="assets/home/mark.svg">
 <script>
@@ -32,7 +32,7 @@
       <a class="lnk" href="#howto">How-to guides</a>
       <span class="sep" aria-hidden="true"></span>
       <button class="theme" type="button" id="theme" aria-label="Switch between light and dark theme"></button>
-      <a class="btn btn-primary btn-sm" href="#download">Download 1.9.3</a>
+      <a class="btn btn-primary btn-sm" href="#download">Download 1.13.3</a>
     </nav>
   </div>
 </header>
@@ -42,13 +42,13 @@
 <!-- ============ Hero ============ -->
 <div class="hero">
   <div class="wrap">
-    <span class="pill"><span class="dot" aria-hidden="true"></span>Version 1.9.3 · Windows, Linux and macOS</span>
+    <span class="pill"><span class="dot" aria-hidden="true"></span>Version 1.13.3 · Windows, Linux and macOS</span>
     <h1>Build, test and ship your game <span class="grad">on your own machines</span></h1>
-    <p class="pitch">Buildspawn is a self-hosted build server for game studios. Perforce and Git, Unity and Unreal Engine, agent pools for every platform, Steam and the Epic Games Store, all in one place.</p>
+    <p class="pitch">Buildspawn is a self-hosted build server for game studios. Perforce and Git, Unity, Unreal Engine and Godot, agent pools for every platform, cloud machines on AWS, Azure, Google Cloud and OpenStack, infrastructure with OpenTofu, Terraform, Ansible and Packer, Steam and the Epic Games Store, and messages in Microsoft Teams when a build breaks, all in one place.</p>
     <div class="cta">
       <a class="btn btn-primary" href="#download">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-        Download 1.9.3</a>
+        Download 1.13.3</a>
       <a class="btn btn-ghost" href="docs/get-started/what-is-buildspawn.html">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>
         Read the guide</a>
@@ -56,7 +56,7 @@
     <p class="meta">
       <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Runs on your own servers</span>
       <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Java included in every download</span>
-      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>58 step-by-step how-to guides</span>
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>72 step-by-step how-to guides</span>
     </p>
     <div class="hero-shot">
       <span class="hud tl" aria-hidden="true"></span><span class="hud tr" aria-hidden="true"></span>
@@ -72,7 +72,7 @@
 <div class="works" aria-label="Works with">
   <div class="wrap">
     <span class="lbl">Works with</span>
-    <span class="t">Perforce</span><span class="t">Git</span><span class="t">Unreal Engine</span><span class="t">Unity</span><span class="t">Steam</span><span class="t">Epic Games Store</span><span class="t">Docker</span><span class="t">MSBuild</span>
+    <span class="t">Perforce</span><span class="t">Git</span><span class="t">Unreal Engine</span><span class="t">Unity</span><span class="t">Godot</span><span class="t">Steam</span><span class="t">Epic Games Store</span><span class="t">Docker</span><span class="t">MSBuild</span>
   </div>
 </div>
 
@@ -153,9 +153,39 @@
     <div class="head">
       <div class="kicker">Features</div>
       <h2>Everything a build team needs</h2>
-      <p>Read a log that makes sense, run steps side by side and pick up a failed build where it stopped. Every picture on this page is the real product. Click one to see it full size.</p>
+      <p>Start build machines in your cloud, build networks and machine images as part of the build, tell your team in Microsoft Teams, read a log that makes sense, run steps side by side and pick up a failed build where it stopped. Every picture on this page is the real product. Click one to see it full size.</p>
     </div>
     <div class="bento">
+
+      <article class="tile w4">
+        <div class="pic"><img src="assets/home/tile-clouds.png" width="1440" height="1000" alt="The Clouds page: the clouds that start build machines, with their pools, running machines and spend" data-zoom decoding="async"></div>
+        <div class="body">
+          <div class="tag">Cloud agents</div>
+          <h3>Agents from your cloud</h3>
+          <p>Machines start on AWS, Azure, Google Cloud or OpenStack when builds wait, and stop when they are idle. A budget keeps the spend in check.</p>
+          <a class="more" href="docs/agents/clouds.html">Clouds</a>
+        </div>
+      </article>
+
+      <article class="tile w4">
+        <div class="pic"><img src="assets/home/tile-infra.png" width="1440" height="1300" alt="The Plan tab of an infrastructure run: the summary counts, the resource list and the Review card" data-zoom decoding="async"></div>
+        <div class="body">
+          <div class="tag">Infrastructure</div>
+          <h3>Infrastructure as part of the build</h3>
+          <p>Run OpenTofu or Terraform plans that a person reviews and approves. Configure machines with Ansible and bake images with Packer.</p>
+          <a class="more" href="docs/projects/infrastructure-tab.html">The Infrastructure tab</a>
+        </div>
+      </article>
+
+      <article class="tile w4">
+        <div class="pic"><img src="assets/home/tile-notify.png" width="1920" height="1080" alt="Settings, Notifications: three connections to Microsoft Teams, two Workflows links and a Teams bot, each with its last send and the Check setup button" data-zoom decoding="async"></div>
+        <div class="body">
+          <div class="tag">Notifications</div>
+          <h3>Messages in Microsoft Teams</h3>
+          <p>Tell a channel when an agent goes offline, message a person when their build breaks, and approve a build from the card.</p>
+          <a class="more" href="docs/administration/notifications.html">Notifications</a>
+        </div>
+      </article>
 
       <article class="tile w7">
         <div class="pic"><img src="assets/home/tile-matrix.png" width="982" height="600" alt="Game / Platform Matrix Build #1: the Compile every platform step is a Parallel block in Matrix mode, with one result for each platform (Win64, Win32) and configuration (Development, Shipping), all passed" data-zoom decoding="async"></div>
@@ -198,7 +228,7 @@
       </article>
 
       <article class="tile w7">
-        <div class="pic"><img src="assets/home/tile-pools.png" width="982" height="602" alt="The Pool Scheduler overview: Running, 1 waiting build, the next scheduled move at 20:00 (win-build-02 to the Consoles pool), and the capacity of each pool with its ready, busy and offline agents and its weight" data-zoom decoding="async"></div>
+        <div class="pic"><img src="assets/home/tile-pools.png" width="982" height="602" alt="The Pool Scheduler overview: Running, no waiting builds, the next scheduled move at 20:00 (win-build-02 to the Consoles pool), and the capacity of each pool with its ready, busy and offline agents and its weight" data-zoom decoding="async"></div>
         <div class="body">
           <div class="tag">Pool Scheduler</div>
           <h3>Lend agents where they are needed</h3>
@@ -271,6 +301,10 @@
           <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></span>
           <span><b>Unity</b><span>Players, build profiles, tests</span></span>
         </button>
+        <button class="etab" role="tab" id="et-7" aria-controls="ep-7" aria-selected="false" tabindex="-1" type="button">
+          <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="4"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg></span>
+          <span><b>Godot</b><span>Presets, packs, patches, tests</span></span>
+        </button>
         <button class="etab" role="tab" id="et-3" aria-controls="ep-3" aria-selected="false" tabindex="-1" type="button">
           <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a6 6 0 0 0 6 6h3"/></svg></span>
           <span><b>Perforce</b><span>Roots, streams, shelves, operations</span></span>
@@ -296,8 +330,8 @@
           <div class="txt">
             <h3>One step for every Unreal job</h3>
             <p>Make a packaged game with BuildCookRun, run a BuildGraph script on one agent or many, run automation tests or a commandlet. The step finds the engine on the agent.</p>
-            <ul class="ticks"><li>Launcher installs and source builds.</li><li>Errors and warnings picked out of the engine log.</li><li>Post a badge to Unreal Game Sync.</li></ul>
-            <div class="links"><a class="more" href="docs/game-builds/unreal.html">Unreal Engine step</a><a class="more" href="docs/how-to/build-unreal-from-perforce.html">Build Unreal from Perforce</a></div>
+            <ul class="ticks"><li>Launcher installs and source builds.</li><li>A report per build: the stage that failed, errors by asset or file, cook, shaders and package sizes.</li><li>Post a badge to Unreal Game Sync.</li></ul>
+            <div class="links"><a class="more" href="docs/game-builds/unreal.html">Unreal Engine step</a><a class="more" href="docs/game-builds/unreal-report.html">Unreal report</a><a class="more" href="docs/how-to/build-unreal-from-perforce.html">Build Unreal from Perforce</a></div>
           </div>
         </div>
         <div class="epanel" role="tabpanel" id="ep-2" aria-labelledby="et-2" hidden>
@@ -308,6 +342,16 @@
             <p>Build a player, use a build profile, run your own build method or run the project's tests. The step finds the Unity Editor on the agent.</p>
             <ul class="ticks"><li>Players for Windows, Linux, Mac and Android.</li><li>Edit-mode and play-mode tests.</li><li>Unity licence kept as a credential.</li></ul>
             <div class="links"><a class="more" href="docs/game-builds/unity.html">Unity step</a><a class="more" href="docs/how-to/build-unity-from-git.html">Build Unity from Git</a></div>
+          </div>
+        </div>
+        <div class="epanel" role="tabpanel" id="ep-7" aria-labelledby="et-7" hidden>
+          <div class="frame"><div class="chrome"><i></i><i></i><i></i><b>Godot Windows · Edit build step</b></div>
+            <img src="assets/home/godot-step.png" width="1600" height="900" alt="The build step editor of Game / Godot Windows with the Godot runner: step name, step ID and the Godot section, beside the Game project with its Godot and Unreal build configurations" data-zoom decoding="async"></div>
+          <div class="txt">
+            <h3>Godot 4 and Godot 3 exports</h3>
+            <p>Export every preset you ship, check the scripts first, build the C# code, make packs and patches, and run GUT or GdUnit4 tests. Exact Godot versions are downloaded once and set up on each agent.</p>
+            <ul class="ticks"><li>An export Godot calls finished but that is missing or broken is marked failed.</li><li>Signing for Windows, macOS, Android and iOS from credentials.</li><li>A patch against an earlier build, ready for Steam or Epic.</li></ul>
+            <div class="links"><a class="more" href="docs/game-builds/godot.html">Godot step</a><a class="more" href="docs/game-builds/godot-tools.html">Godot versions and agents</a></div>
           </div>
         </div>
         <div class="epanel" role="tabpanel" id="ep-3" aria-labelledby="et-3" hidden>
@@ -373,8 +417,9 @@
         <li>A terminal screen on every system, also over SSH.</li>
         <li>On Windows, a tray app next to the clock and a Windows service.</li>
         <li>Agents connect out to the server. No port to open on the agent.</li>
+        <li>Or let a cloud start machines on AWS, Azure, Google Cloud or OpenStack when builds wait.</li>
       </ul>
-      <a class="more" href="docs/agents/install-agent.html">Install an agent</a><a class="more" href="docs/agents/agent-terminal.html">Agent terminal program</a>
+      <a class="more" href="docs/agents/install-agent.html">Install an agent</a><a class="more" href="docs/agents/agent-terminal.html">Agent terminal program</a><a class="more" href="docs/agents/clouds.html">Cloud agents</a>
     </div>
     <div class="frame"><div class="chrome"><i></i><i></i><i></i><b>Agents · Install agents</b></div>
       <img src="assets/home/install-agents.png" width="1920" height="1080" alt="The Agents page with the Install agents panel open: agent downloads for Windows, macOS (Apple silicon and Intel) and Linux (x64 and ARM64), and the install steps" data-zoom decoding="async"></div>
@@ -386,7 +431,7 @@
   <div class="wrap">
     <div class="head">
       <div class="kicker">Guide and how-tos</div>
-      <h2>58 step-by-step how-to guides</h2>
+      <h2>72 step-by-step how-to guides</h2>
       <p>The guide covers every page and every field. The how-tos walk you through real jobs, with the Skyforge sample studio.</p>
     </div>
     <div class="guides">
@@ -398,6 +443,12 @@
       <a class="guide" href="docs/how-to/watch-agent-health.html"><span class="tag">Agents</span><b>Spot unhealthy agents</b><span>CPU, memory, disk and GPU at a glance.</span></a>
       <a class="guide" href="docs/how-to/run-steps-in-parallel.html"><span class="tag">Steps</span><b>Run steps in parallel on several agents</b><span>Cook platforms side by side.</span></a>
       <a class="guide" href="docs/how-to/rerun-from-failed-step.html"><span class="tag">Running builds</span><b>Re-run a failed build from the failing step</b><span>Skip the steps that passed.</span></a>
+      <a class="guide" href="docs/how-to/cloud-first-aws-pool.html"><span class="tag">Cloud agents</span><b>Your first AWS pool</b><span>Start an EC2 machine from a waiting build.</span></a>
+      <a class="guide" href="docs/how-to/infra-network-with-opentofu.html"><span class="tag">Infrastructure</span><b>Build a network with OpenTofu</b><span>A plan a person approves.</span></a>
+      <a class="guide" href="docs/how-to/infra-bake-windows-image-packer.html"><span class="tag">Infrastructure</span><b>Bake a Windows image with Packer</b><span>Cloud machines start ready to build.</span></a>
+      <a class="guide" href="docs/how-to/infra-whole-chain.html"><span class="tag">Infrastructure</span><b>The whole chain: network, image, pool, nightly build</b><span>Everything together.</span></a>
+      <a class="guide" href="docs/how-to/notify-agent-offline-teams.html"><span class="tag">Notifications</span><b>Tell a channel when an agent goes offline</b><span>A card in Microsoft Teams.</span></a>
+      <a class="guide" href="docs/how-to/approve-builds-from-teams.html"><span class="tag">Notifications</span><b>Approve builds from Teams</b><span>Approve and Reject in the card.</span></a>
     </div>
     <div class="guides-foot">
       <a class="btn btn-ghost" href="docs/index.html">Open the guide</a>
@@ -412,41 +463,44 @@
   <div class="wrap">
     <div class="head center">
       <div class="kicker">Download</div>
-      <h2>Buildspawn 1.9.3</h2>
+      <h2>Buildspawn 1.13.3</h2>
       <p>Pick the file for the computer that will run the server. Each one includes Java 21, so there is nothing else to install.</p>
     </div>
     <div class="downloads">
       <div class="dl">
         <div class="os"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5l7.5-1v7H3zM11.5 4.3L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg><h3>Windows</h3></div>
         <p class="sub">64-bit Windows</p>
-        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.9.3/buildspawn-2.589-buildspawn.21-setup.exe"><b>Setup program</b><code>buildspawn-2.589-buildspawn.21-setup.exe</code><span>513 MB · installs the server and the Windows app</span></a>
-        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.9.3/buildspawn-2.589-buildspawn.21-windows-x64.zip"><b>Portable zip</b><code>buildspawn-2.589-buildspawn.21-windows-x64.zip</code><span>513 MB · unzip and run</span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-2.589-buildspawn.38-setup.exe"><b>Setup program</b><code>buildspawn-2.589-buildspawn.38-setup.exe</code><span>512 MB · installs the server and the Windows app</span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-2.589-buildspawn.38-windows-x64.zip"><b>Portable zip</b><code>buildspawn-2.589-buildspawn.38-windows-x64.zip</code><span>512 MB · unzip and run</span></a>
         <a class="go more" href="docs/get-started/install.html#windows">How to install on Windows</a>
       </div>
       <div class="dl">
         <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-2 0-3 1.8-3 4.5 0 1.6-.6 2.7-1.6 4.1C6 13.4 5 15.5 5 17.5c0 2 2.3 3.5 7 3.5s7-1.5 7-3.5c0-2-1-4.1-2.4-5.9-1-1.4-1.6-2.5-1.6-4.1C15 4.8 14 3 12 3z"/><circle cx="10.5" cy="8" r=".6" fill="currentColor"/><circle cx="13.5" cy="8" r=".6" fill="currentColor"/></svg><h3>Linux</h3></div>
         <p class="sub">x64 and ARM64</p>
-        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.9.3/buildspawn_2.589-buildspawn.21_amd64.deb"><b>Debian / Ubuntu</b><code>buildspawn_2.589-buildspawn.21_amd64.deb</code><span>516 MB</span></a>
-        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.9.3/buildspawn-2.589-buildspawn.21.x86_64.rpm"><b>RHEL / Fedora</b><code>buildspawn-2.589-buildspawn.21.x86_64.rpm</code><span>516 MB</span></a>
-        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.9.3/buildspawn-2.589-buildspawn.21-linux-x64.tar.gz"><b>tar.gz, x64</b><code>buildspawn-2.589-buildspawn.21-linux-x64.tar.gz</code><span>516 MB</span></a>
-        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.9.3/buildspawn-2.589-buildspawn.21-linux-aarch64.tar.gz"><b>tar.gz, ARM64</b><code>buildspawn-2.589-buildspawn.21-linux-aarch64.tar.gz</code><span>515 MB</span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn_2.589-buildspawn.38_amd64.deb"><b>Debian / Ubuntu</b><code>buildspawn_2.589-buildspawn.38_amd64.deb</code><span>515 MB</span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-2.589-buildspawn.38.x86_64.rpm"><b>RHEL / Fedora</b><code>buildspawn-2.589-buildspawn.38.x86_64.rpm</code><span>515 MB</span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-2.589-buildspawn.38-linux-x64.tar.gz"><b>tar.gz, x64</b><code>buildspawn-2.589-buildspawn.38-linux-x64.tar.gz</code><span>515 MB</span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-2.589-buildspawn.38-linux-aarch64.tar.gz"><b>tar.gz, ARM64</b><code>buildspawn-2.589-buildspawn.38-linux-aarch64.tar.gz</code><span>514 MB</span></a>
         <a class="go more" href="docs/get-started/install.html#linux">How to install on Linux</a>
       </div>
       <div class="dl">
         <div class="os"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.8 1.3 10.3.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM13.9 5.1c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><h3>macOS</h3></div>
         <p class="sub">Apple silicon and Intel</p>
-        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.9.3/buildspawn-2.589-buildspawn.21-macos-aarch64.tar.gz"><b>Apple silicon</b><code>buildspawn-2.589-buildspawn.21-macos-aarch64.tar.gz</code><span>511 MB</span></a>
-        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.9.3/buildspawn-2.589-buildspawn.21-macos-x64.tar.gz"><b>Intel</b><code>buildspawn-2.589-buildspawn.21-macos-x64.tar.gz</code><span>506 MB</span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-2.589-buildspawn.38-macos-aarch64.tar.gz"><b>Apple silicon</b><code>buildspawn-2.589-buildspawn.38-macos-aarch64.tar.gz</code><span>511 MB</span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-2.589-buildspawn.38-macos-x64.tar.gz"><b>Intel</b><code>buildspawn-2.589-buildspawn.38-macos-x64.tar.gz</code><span>505 MB</span></a>
         <a class="go more" href="docs/get-started/install.html#macos">How to install on macOS</a>
       </div>
       <div class="dl">
-        <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><h3>Web archive</h3></div>
-        <p class="sub">For your own Java 21 or a servlet container</p>
-        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.9.3/buildspawn-2.589-buildspawn.21.war"><b>Any system</b><code>buildspawn-2.589-buildspawn.21.war</code><span>463 MB · run with <code>java -jar</code></span></a>
+        <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><h3>Web archive and Docker</h3></div>
+        <p class="sub">For your own Java 21, or for containers</p>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-2.589-buildspawn.38.war"><b>Any system</b><code>buildspawn-2.589-buildspawn.38.war</code><span>462 MB · run with <code>java -jar</code></span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-server-1.13.3.tar"><b>Docker image, server</b><code>buildspawn-server-1.13.3.tar</code><span>598 MB · <code>docker load -i</code></span></a>
+        <a class="file" href="https://github.com/creativewild/buildspawn/releases/download/v1.13.3/buildspawn-agent-1.13.3.tar"><b>Docker image, agent</b><code>buildspawn-agent-1.13.3.tar</code><span>136 MB · <code>docker load -i</code></span></a>
         <a class="go more" href="docs/get-started/install.html#war">Run the web archive</a>
+        <a class="go more" href="docs/get-started/install-docker.html">Install with Docker</a>
       </div>
     </div>
-    <p class="dl-note">Every file is on the <a href="https://github.com/creativewild/buildspawn/releases/tag/v1.9.3">1.9.3 release page</a>, with a <code>.sha256</code> checksum next to it. New to Buildspawn? Start with <a href="docs/get-started/install.html">Install the server</a>.</p>
+    <p class="dl-note">Every file is on the <a href="https://github.com/creativewild/buildspawn/releases/tag/v1.13.3">1.13.3 release page</a>, with a <code>.sha256</code> checksum next to it. New to Buildspawn? Start with <a href="docs/get-started/install.html">Install the server</a>.</p>
   </div>
 </section>
 
@@ -456,7 +510,7 @@
     <h2>Ship your next build with Buildspawn</h2>
     <p>Install the server, add an agent and run your first build in an afternoon.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="#download">Download 1.9.3</a>
+      <a class="btn btn-primary" href="#download">Download 1.13.3</a>
       <a class="btn btn-ghost" href="docs/get-started/what-is-buildspawn.html">Read the guide</a>
     </div>
   </div>
@@ -467,7 +521,7 @@
 <footer>
   <div class="wrap">
     <a class="brand" href="index.html" title="Buildspawn home"><img class="white" src="assets/logo.svg" alt="Buildspawn"><img class="ink" src="assets/logo-ink.svg" alt="Buildspawn"></a>
-    <span>Buildspawn by Luis Gomes · <a href="https://github.com/creativewild">github.com/creativewild</a> · Version 1.9.3</span>
+    <span>Buildspawn by Luis Gomes · <a href="https://github.com/creativewild">github.com/creativewild</a> · Version 1.13.3</span>
     <nav aria-label="Footer">
       <a href="docs/index.html">Guide</a>
       <a href="docs/how-to/build-unreal-from-perforce.html">How-to guides</a>

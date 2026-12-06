@@ -33,7 +33,7 @@
   <li>In PowerShell:<pre><code>if ($env:BUILD_STEP_STATUS_UNIT_TESTS -eq "FAILURE") { Write-Host "Tests failed" }</code></pre></li>
   <li>Set the later step to <strong>Execute step › Even if some of the previous steps failed</strong>. Otherwise it is skipped before it can read anything.</li>
 </ol>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The build configuration <strong>Engine / Unit Tests</strong> has a step with the ID <code>nunit</code>. A last step runs <em>Even if some of the previous steps failed</em> and prints:</p><pre><code>echo NUnit step: %BUILD_STEP_STATUS_NUNIT%</code></pre>
 <h2>What you see when it runs</h2>
 <p>The console prints <code>NUnit step: FAILURE</code> (or <code>SUCCESS</code>, <code>UNSTABLE</code> and so on). The <strong>Build steps</strong> card on the build page shows the same result in words: succeeded, failed, unstable, skipped, disabled or stopped.</p>

@@ -67,7 +67,7 @@
   </tbody>
 </table>
 <p>Conditions are checked too. A step whose condition is not met is skipped, and the console says <em>condition not met</em> and shows the condition. The operators are: equals, does not equal, contains, does not contain, matches regex, exists, does not exist.</p>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The build configuration <strong>Game / Windows Build</strong> has four steps. The cook step must run only for a Shipping build, and a clean-up step must always run.</p><ol class="steps">
   <li>Open <strong>Game › Windows Build › Settings › Build Steps</strong>.</li>
   <li>Edit <strong>Cook content</strong>. Under <strong>Conditions</strong> click <strong>Add condition</strong>. Pick the parameter <code>CONFIG</code>, the operator <strong>equals</strong> and the value <code>Shipping</code>. Click <strong>Save</strong>.</li>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cache disks · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="agents/cloud-cache-disks">
+<main class="doc">
+<h1>Cache disks</h1>
+<p class="lead">A cache disk is a persistent disk that moves from one cloud machine to the next, so big caches such as the Unreal derived data cache and Perforce workspaces survive when machines are deleted.</p>
+
+<h2>When to use it</h2>
+<p>Cloud machines are deleted after a short time. Without a cache disk, every new machine starts with an empty workspace and an empty cache. With a cache disk, a new machine claims a free disk, attaches it, and detaches it when it stops.</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open the profile (<strong>Agents › Clouds › Profiles</strong>).</li>
+  <li>In the <strong>Disks</strong> section, click <strong>Add cache disk</strong>.</li>
+  <li>Fill in the fields below.</li>
+  <li>On Windows, set the profile's <strong>Work directory</strong> to a folder on the disk, for example <code>D:\work</code>.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-profile-disks.png" alt="The Disks section of a profile with a cache disk row."><figcaption>A profile with one cache disk called ddc.</figcaption></figure>
+<h2>Every field</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>A short name. It is lowercased, and other characters become hyphens. Its folder is passed to builds as <code>agent.cache.NAME.dir</code>.</td><td>Empty</td><td><code>ddc</code></td></tr>
+    <tr><td><strong>Size</strong></td><td>GB.</td><td>200</td><td><code>500</code></td></tr>
+    <tr><td><strong>Type</strong></td><td>The disk type of the cloud.</td><td>Cloud default</td><td><code>gp3</code></td></tr>
+    <tr><td><strong>Slots</strong></td><td>How many disks of this kind exist at most; each machine uses a free one. From 1 to 100.</td><td>4</td><td><code>6</code></td></tr>
+    <tr><td><strong>Linux folder</strong></td><td>Where the disk is mounted on Linux.</td><td><code>/mnt/NAME</code></td><td><code>/mnt/ddc</code></td></tr>
+    <tr><td><strong>Windows drive</strong></td><td>One drive letter, D to Z.</td><td>D</td><td><code>E</code></td></tr>
+    <tr><td><strong>Seed from snapshot</strong></td><td>A snapshot to make new disks from, so a new disk starts with data.</td><td>Empty</td><td><code>snap-0abc</code></td></tr>
+    <tr><td><strong>If none is free</strong></td><td><strong>Wait for a free disk</strong>. Off: the machine starts without the disk. On: the machine waits.</td><td>Off</td><td>On</td></tr>
+  </tbody>
+</table><div class="callout note"><p>Disks are not priced per machine. Put their cost in the cloud's <strong>Fixed monthly extra</strong> (see <a href="cloud-budget.html">Cloud budget and prices</a>).</p></div>
+<h2>How it works</h2>
+<ul>
+  <li>The disk is made in the machine's zone the first time it is needed. A disk lives in one zone, so allow only the zones you want in the profile.</li>
+  <li>The start script mounts the disk first. It formats a disk only when it has no file system, so existing data is never erased.</li>
+  <li>When a machine claims a disk, its name follows the disk slot, for example <code>win-ue5-03</code>. This keeps the same name across machines, so a Perforce workspace named after the machine stays the same and its have list on the disk stays valid.</li>
+  <li>The disk is detached when the machine stops. It stays in the cloud for the next machine.</li>
+  <li>Cache disks attach as the cloud's data disks. On AWS they use device names sdf to sdp (Linux) or xvdf to xvdp (Windows).</li>
+</ul>
+<h2>Example</h2>
+<p>See <a href="../how-to/cloud-unreal-ddc-cache-disk.html">Keep the Unreal derived data cache on a cache disk</a> for the whole set-up, with Perforce workspaces on the disk.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The machine's Cloud tab lists its <strong>Cache disks</strong>.</li>
+  <li>Builds see <code>agent.cache.ddc.dir</code> as an agent parameter (see <a href="../reference/cloud-agent-parameters.html">Cloud agent parameters</a>).</li>
+  <li>If no disk is free and the profile waits, the pool shows <em>Waiting for a free cache disk</em>.</li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>Waiting for a free cache disk</em></strong></td><td>Raise <strong>Slots</strong>, or turn off <strong>Wait for a free disk</strong>.</td></tr>
+    <tr><td><strong>Enter one drive letter from D to Z.</strong></td><td>Fix <strong>Windows drive</strong>.</td></tr>
+    <tr><td><strong><em>The cache disk NAME needs a zone: allow at least one zone in the profile.</em> (AWS)</strong></td><td>Fill in <strong>Zones allowed</strong>.</td></tr>
+    <tr><td><strong><em>All device names from sdf to sdp are taken ...</em> (AWS)</strong></td><td>Use fewer cache disks on one machine.</td></tr>
+    <tr><td><strong><em>The cache disk NAME could not be made</em> / <em>was still being made after 5 minutes</em> (OpenStack)</strong></td><td>Check Cinder (Block Storage), the volume type and your volume quota.</td></tr>
+    <tr><td><strong><em>The cloud has no Block Storage (Cinder) service here</em> (OpenStack)</strong></td><td>Cache disks need Cinder. Ask the cloud's administrator.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

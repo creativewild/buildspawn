@@ -29,8 +29,8 @@
   <li>Under <strong>Build steps</strong>, click <strong>Add build step</strong>. Pick <strong>Command Line</strong>, name the step <code>Show build machine</code> and type the script:
 <pre><code>echo Building %PLATFORM% on %COMPUTERNAME% for %STUDIO_NAME%</code></pre>
   Click <strong>Save</strong>.</li>
-  <li>Under <strong>Parameters</strong>, click <strong>Add parameter</strong>. Add <code>STUDIO_NAME</code> as a configuration parameter with the value <code>Skyforge Studio</code>.</li>
-  <li>Click <strong>Add parameter</strong> again and add <code>env.DROP_SHARE</code> as an environment variable with the value <code>\\files.studio.example\builds</code>.</li>
+  <li>Under <strong>Parameters</strong>, click <strong>Add parameter</strong>. In the dialog, choose <strong>Configuration parameter</strong>, type the name <code>STUDIO_NAME</code> and the value <code>Skyforge Studio</code>. The <strong>Result</strong> line says every build configuration in this project gets it. Click <strong>Add parameter</strong> in the dialog.</li>
+  <li>Click <strong>Add parameter</strong> again. Choose <strong>Environment variable (env.)</strong>, type the name <code>DROP_SHARE</code> and click <strong>Add parameter</strong> in the dialog. Use the value <code>\\files.studio.example\builds</code>.</li>
   <li>Click <strong>Save</strong> at the bottom of the page.</li>
 </ol>
 <figure class="shot">
@@ -48,7 +48,7 @@ echo Compiling Skyforge for %PLATFORM% (%CONFIG%)
 rem Package
 echo Packaging Skyforge-%PLATFORM%-%CONFIG%.zip to %DROP_SHARE%</code></pre>
   Use the real commands of your game here, for example an Unreal Engine or Unity step.</li>
-  <li>Add two parameters to the template: <code>PLATFORM</code> with the value <code>Win64</code> and <code>CONFIG</code> with the value <code>Development</code>. Click <strong>Save</strong>.</li>
+  <li>In the template's <strong>Build settings</strong>, click <strong>Add parameter</strong> in the Parameters table. It is the same dialog as on the project, and its <strong>Result</strong> line says every build configuration that uses this template gets the parameter. Add <code>PLATFORM</code> with the value <code>Win64</code>, then <code>CONFIG</code> with the value <code>Development</code>. The project's two parameters show in the same table with <strong>Override</strong> and <strong>Disable</strong>. Click <strong>Save</strong>.</li>
 </ol>
 
 <h3>Attach the template to each build configuration</h3>
@@ -60,17 +60,17 @@ echo Packaging Skyforge-%PLATFORM%-%CONFIG%.zip to %DROP_SHARE%</code></pre>
 </ol>
 <figure class="shot">
   <img src="../../assets/shots/how-to/share-settings-with-a-project-3.png" alt="The Templates page of HT1 Windows Build: a list with How-to/HT1 Shared/HT1 Platform build and the Attach template button, and the text This job is based on no template">
-  <figcaption>Pick the template and click Attach template. Only templates of this project and the projects above it are offered.</figcaption>
+  <figcaption>Pick the template and click Attach template. Every template of the same top-level project, and of the Root project, is offered.</figcaption>
 </figure>
 
 <h3>Change one value for one build configuration</h3>
 <ol class="steps" start="13">
   <li>Open <strong>HT1 PS5 Build</strong> and go to <strong>Settings › Parameters</strong>.</li>
-  <li>On the <code>PLATFORM</code> row, click <strong>Override</strong>.</li>
-  <li>Type <code>PS5</code> as the value and save. The template and the Windows build keep <code>Win64</code>.</li>
+  <li>On the <code>PLATFORM</code> row, click <strong>Override</strong>. The same dialog opens.</li>
+  <li>Type <code>PS5</code> as the value and save. The row now says <em>overridden here</em> and has <strong>Edit</strong> and <strong>Reset</strong>; <strong>Reset</strong> takes the template's value back. The template and the Windows build keep <code>Win64</code>.</li>
 </ol>
 <figure class="shot">
-  <img src="../../assets/shots/how-to/share-settings-with-a-project-4.png" alt="The Parameters page of HT1 PS5 Build: STUDIO_NAME and env.DROP_SHARE defined in the project HT1 Shared, PLATFORM with the value PS5 and CONFIG with the value Development defined in the template, each with an Override button">
+  <img src="../../assets/shots/how-to/share-settings-with-a-project-4.png" alt="The Parameters page of HT1 PS5 Build: STUDIO_NAME and env.DROP_SHARE defined in the project HT1 Shared, PLATFORM with the value PS5 (overridden here, with Edit and Reset) and CONFIG with the value Development defined in the template, with Override and Disable">
   <figcaption>The PS5 build: two parameters from the project, two from the template, and PLATFORM set to PS5.</figcaption>
 </figure>
 
@@ -92,7 +92,7 @@ echo Packaging Skyforge-%PLATFORM%-%CONFIG%.zip to %DROP_SHARE%</code></pre>
 <h2>Troubleshooting</h2>
 <ul>
   <li><strong>The template is not in the list on the Templates page.</strong>
-  A build configuration can only use templates of its own project and the projects above it. Move the template up, or make it in a project the build configuration sits in.</li>
+  A build configuration can use the templates of its own top-level project, wherever they sit inside it, and those of the Root project. A template in another top-level project is not offered: move it into this one, or to the Root project.</li>
   <li><strong>The Build settings tab is read-only.</strong>
   You need the build settings permission on that project, not just Configure. Ask an administrator; see <a href="../administration/users-and-permissions.html">Users, groups and permissions</a>.</li>
   <li><strong>A parameter has the wrong value.</strong>

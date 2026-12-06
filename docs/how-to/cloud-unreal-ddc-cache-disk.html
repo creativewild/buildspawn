@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep the Unreal derived data cache on a cache disk · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/cloud-unreal-ddc-cache-disk">
+<main class="doc">
+<h1>Keep the Unreal derived data cache on a cache disk</h1>
+<p class="lead">Put the Unreal Engine derived data cache and your Perforce workspace on a disk that survives from machine to machine, so a new cloud machine does not start cold.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>A Windows profile in a cloud (see <a href="../agents/cloud-windows.html">Windows machines in the cloud</a>).</li>
+  <li>A build configuration that builds Unreal from Perforce (see <a href="build-unreal-from-perforce.html">Build an Unreal Engine game from Perforce</a>).</li>
+</ul>
+<h2>Steps</h2>
+<ol class="steps">
+  <li>Open the profile and the <strong>Disks</strong> section. Click <strong>Add cache disk</strong>.</li>
+  <li>Set <strong>Name</strong> <code>ddc</code>, <strong>Size</strong> <code>500</code> GB, <strong>Windows drive</strong> <code>D</code>, <strong>Slots</strong> equal to the most machines at once, and tick <strong>Wait for a free disk</strong>.</li>
+  <li>In the profile's <strong>Agent</strong> section set <strong>Work directory</strong> to <code>D:\work</code>.</li>
+  <li>In the profile's <strong>Machine</strong> section, allow one zone in <strong>Zones allowed</strong>, because a disk lives in one zone.</li>
+  <li>Save the profile. Add the cache disk cost to the cloud's <strong>Fixed monthly extra</strong>.</li>
+  <li>In the build configuration, set the derived data cache folder to the disk. Use the agent parameter <code>agent.cache.ddc.dir</code> as the folder, for example <code>%agent.cache.ddc.dir%DDC</code>, in the Unreal step's environment or arguments.</li>
+  <li>Make the Perforce workspace root a folder on the disk, for example <code>D:\work</code>. The machine's name follows the disk slot (for example <code>win-ue5-03</code>), so the workspace name stays the same and its have list on the disk stays valid.</li>
+  <li>Run a build. The first one fills the cache. Run a second build on a new machine and compare the time.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-profile-disks.png" alt="The Disks section with the ddc cache disk row."><figcaption>The ddc cache disk row of the profile.</figcaption></figure><!-- SHOT: Build log of the second build showing cache hits -->
+<h2>Fields you used</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>Names the disk and its parameter <code>agent.cache.ddc.dir</code>.</td><td>Empty</td><td><code>ddc</code></td></tr>
+    <tr><td><strong>Size</strong></td><td>GB.</td><td>100</td><td><code>500</code></td></tr>
+    <tr><td><strong>Windows drive</strong></td><td>The drive letter.</td><td>D</td><td><code>D</code></td></tr>
+    <tr><td><strong>Slots</strong></td><td>How many disks exist at most.</td><td>4</td><td><code>6</code></td></tr>
+    <tr><td><strong>Wait for a free disk</strong></td><td>The machine waits for a disk instead of starting without one.</td><td>Off</td><td>On</td></tr>
+    <tr><td><strong>Seed from snapshot</strong></td><td>Start new disks with data.</td><td>Empty</td><td><code>snap-0abc</code></td></tr>
+  </tbody>
+</table>
+<h2>Example</h2>
+<p>Six builders, six slots. Machine 1 builds with an empty disk <code>ddc-1</code>, fills the cache and stops. The disk is detached and stays. Machine 2 claims a free slot, mounts it at <code>D:</code> with all data, and the build is much faster.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The machine's Cloud tab lists the cache disk.</li>
+  <li>The build gets <code>agent.cache.ddc.dir</code> = <code>D:\</code>.</li>
+  <li>When all slots are in use the pool says <em>Waiting for a free cache disk</em>.</li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>The cache is empty on every machine</strong></td><td>Check that the Unreal step uses <code>agent.cache.ddc.dir</code>, and that the disk is listed on the machine's Cloud tab.</td></tr>
+    <tr><td><strong>The Perforce workspace syncs everything again</strong></td><td>The workspace name changed. Make sure it comes from the machine name, which follows the disk slot.</td></tr>
+    <tr><td><strong><em>Waiting for a free cache disk</em></strong></td><td>Raise <strong>Slots</strong>.</td></tr>
+    <tr><td><strong><em>needs a zone</em> (AWS)</strong></td><td>Fill in <strong>Zones allowed</strong>.</td></tr>
+  </tbody>
+</table><p>More on <a href="../agents/cloud-cache-disks.html">Cache disks</a>.</p>
+</main>
+</body>
+</html>

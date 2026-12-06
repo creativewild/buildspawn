@@ -38,7 +38,7 @@
     <tr><td>Keep stashes of completed builds</td><td>Stashes are normally deleted when a build ends. Keep them to restart a later stage from a finished build. <strong>Number of completed builds</strong> says how many.</td><td>Off</td><td><code>3</code></td></tr>
   </tbody>
 </table>
-<p>To remove a workspace before a build, use the build feature <a href="feature-delete-workspace.html">Delete the workspace before the build</a>.</p><h2>A worked example</h2>
+<p>To remove a workspace before a build, use the build feature <a href="feature-delete-workspace.html">Delete the workspace before the build</a>.</p><h2>Example</h2>
 <p>The Unity project <strong>Unity Windows Build</strong> keeps its sources in <code>E:\ws\skyforge-unity</code> so the Unity <code>Library</code> folder survives. <strong>Retry count</strong> is <code>2</code> because the Perforce server sometimes drops the first connection.</p><h2>What you see when it runs</h2>
 <p>The log shows each retry of the checkout. With a custom workspace the log shows that folder as the workspace.</p><h2>Problems and fixes</h2>
 <table>

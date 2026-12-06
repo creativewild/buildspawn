@@ -37,9 +37,22 @@
     <tr><td>Type</td><td>The card <strong>Build configuration</strong>.</td><td>-</td><td>-</td></tr>
   </tbody>
 </table>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>In the project <strong>Game</strong> the studio makes <strong>Switch Build</strong> by copying <strong>PS5 Build</strong> (<strong>Start from</strong> <em>Copy of an existing item</em>, <strong>Keep inheriting</strong>). It then changes the platform parameter and the icon to Nintendo Switch.</p><h2>What you see when it runs</h2>
-<p>The item appears in the project tree with its icon and a grey dot (never ran). After the first run, the dot shows the result. The page header shows the name, last result, the type chip <em>Build configuration</em> and the ID.</p><h2>Problems and fixes</h2>
+<p>The item appears in the project tree with its icon and a grey dot (never ran). After the first run, the dot shows the result. The page header shows the name, last result, the type chip <em>Build configuration</em> and the ID.</p><h2 id="header">The page header</h2>
+<p>The header of a build configuration has three parts, from left to right.</p>
+<table>
+  <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Run</strong> and the button beside it</td><td>Starts a build. The button beside it opens the run options. See <a href="../running-builds/run-dialog.html">The Run dialog</a>.</td></tr>
+    <tr><td><strong>&hellip;</strong> menu</td><td>Starts with <strong>Rename&hellip;</strong>, <strong>Move&hellip;</strong> and <strong>Pause</strong> (<strong>Resume</strong> while it is paused). A line separates them from the other entries.</td></tr>
+    <tr><td><strong>Settings</strong></td><td>Opens the settings of the build configuration.</td></tr>
+  </tbody>
+</table>
+<p>Each entry shows only if you have the permission it needs. <strong>Rename&hellip;</strong> needs <em>Configure</em> (or <em>Create</em> in the project plus <em>Delete</em> on the build configuration), <strong>Move&hellip;</strong> and <strong>Pause</strong> need what the old page needed, and <strong>Settings</strong> shows for anyone who may configure or view the settings. The <strong>Move</strong> tab no longer exists; the <strong>Settings</strong> tab is still one of the five fixed first tabs.</p>
+<p>On the page of one build, the header has a <strong>Settings</strong> button after its <strong>&hellip;</strong> menu too. The menu holds the build's own entries, then a group named after the build configuration with <strong>Rename&hellip;</strong>, <strong>Move&hellip;</strong> and <strong>Pause</strong>, and <strong>Delete build</strong> last. See <a href="../build-results/build-page.html#header">The build page</a>.</p>
+<figure class="shot"><img src="../../assets/shots/projects/bc-header-menu.png" alt="The header of Windows Build with the Run button, the open menu showing Rename, Move and Pause, and the Settings button"><figcaption>The header of a build configuration, with its menu open.</figcaption></figure>
+<h2>Problems and fixes</h2>
 <table>
   <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
   <tbody>

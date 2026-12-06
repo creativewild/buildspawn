@@ -46,7 +46,7 @@
 </table>
 
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Write the build number into a version file. Step name <code>Stamp version</code>, choose <strong>Script in this step</strong>:</p><pre><code>var version = "1.4." + Args[0];
 System.IO.File.WriteAllText("Build/version.txt", version);
 Console.WriteLine("Version " + version);</code></pre><p>Set <strong>Arguments</strong> to <code>%build.number%</code>.</p>

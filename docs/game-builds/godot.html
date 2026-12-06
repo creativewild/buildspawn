@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Godot step · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="game-builds/godot">
+<main class="doc">
+<h1>Godot step</h1>
+<p class="lead">Export a Godot project for every platform you ship, check its scripts, build its C# code, make packs and patches, and run its tests, with a clear verdict for every preset.</p>
+
+<h2>When to use it</h2>
+<p>Use the Godot step when your game is a Godot 4 or Godot 3 project. The step runs the Godot Editor without a window on the agent, once for each export preset you tick, and checks each result: an export that Godot reports as finished but that is missing, empty or broken is marked as failed. It works with GDScript and C# projects and with every platform Godot exports to: Windows, Linux, macOS, Android, iOS, Web and dedicated servers.</p>
+<p>The Godot version comes from <strong>Settings › Tools › Godot</strong>, where you download or upload exact versions once. See <a href="godot-tools.html">Godot versions and agents</a>.</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Add a Godot version on <strong>Settings › Tools › Godot</strong> (once for the server). See <a href="godot-tools.html#install">Install a Godot version</a>.</li>
+  <li>Open the build configuration and go to <strong>Settings › Build steps</strong>.</li>
+  <li>Click <strong>Add build step</strong>, type <code>Godot</code> in <strong>Filter step types</strong> and click the <strong>Godot</strong> tile.</li>
+  <li>Under <strong>Godot version</strong>, pick the version the project uses.</li>
+  <li>If <code>project.godot</code> is not at the top of the workspace, type the <strong>Project folder</strong>.</li>
+  <li>Leave <strong>What to do</strong> on <strong>Export</strong>. Run the build once so the workspace has the project, then press <strong>Refresh</strong> under <strong>Export presets</strong>: the presets of <code>export_presets.cfg</code> appear. Tick the ones to export.</li>
+  <li>If a platform signs its builds, bind its variables under <strong>Signing and secrets</strong>. See <a href="#signing">Signing and secrets</a>.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-step.png" alt="The Godot step with the version list: three versions from Tools, one reported by agents, and Editor path on the agent"><figcaption>The Godot version list of the step.</figcaption></figure>
+
+<div class="callout note"><p>The settings every step has (step name, working directory, environment variables, when the step runs, and so on) are the same for all steps. They are explained on <a href="../build-steps/runners.html">Runners</a>.</p></div>
+
+<h2>Every field</h2>
+<h3>Godot version</h3>
+<p>A list in three groups. Pick one row.</p>
+<table>
+  <thead><tr><th>Group</th><th>What it does</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>From Tools</strong></td><td>A version from <strong>Settings › Tools › Godot</strong>. A version kept on the server is unpacked on each agent the first time a build uses it, with its export templates beside it (<em>Tools, unpacked on each agent on first use</em>). A version that names a folder uses that folder on the agents (<em>Tools, a folder on the agents</em>). The chip <em>ready on N agents</em> counts the agents that already have it unpacked.</td><td>4.7.2</td></tr>
+    <tr><td><strong>Reported by agents</strong></td><td>A Godot the agents found themselves: on the <code>PATH</code>, in the <code>GODOT</code> or <code>GODOT4</code> variables, or unpacked from Tools. The build then runs only on agents that report it: it needs the agent parameter <code>godot.&lt;version&gt;</code> (<code>godot.4.7.2</code>, or <code>godot.4.7.2.dotnet</code> for the .NET edition). The chip counts the agents that report it, or says <em>No agent reports it now</em>.</td><td>4.7.2, Found on PATH as godot</td></tr>
+    <tr><td><strong>Other › Editor path on the agent</strong></td><td>A Godot already on the agent. Type the path in <strong>Editor path on the agent</strong>: the Godot program, or the folder that holds it. A relative path starts at the working directory.</td><td><code>C:\Godot\4.7.2</code></td></tr>
+  </tbody>
+</table>
+<p>When nothing is picked, the version marked <strong>Default</strong> on the Tools page is used.</p>
+
+<h3>Project folder</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Project folder</strong></td><td>The folder that holds <code>project.godot</code>, relative to the working directory.</td><td>Empty: the working directory</td><td><code>game</code></td></tr>
+  </tbody>
+</table>
+<p>The step reads the project's Godot version from <code>project.godot</code> and stops with a clear message when the picked Godot cannot build it, for example a Godot 4 project with Godot 3.</p>
+
+<h3>What to do</h3>
+<table>
+  <thead><tr><th>Choice</th><th>What it does</th><th>Fields</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Export</strong></td><td>Exports the ticked presets. The default.</td><td><strong>Check scripts before export</strong> (on by default): an export does not parse GDScript, so a broken script would still export. Each script is parsed with <code>--check-only</code> first, and an error fails the step before any export.</td></tr>
+    <tr><td><strong>Import only</strong></td><td>Imports the project's resources, then quits. Useful to warm the import cache, or to check that every resource imports.</td><td>None</td></tr>
+    <tr><td><strong>Run a script</strong></td><td>Runs a script of the project with <code>--script</code>, for example to generate data before an export.</td><td><strong>Script</strong>: a path in the project such as <code>res://tools/build_data.gd</code>. The script should quit when it is done. <strong>Script arguments</strong>: passed after <code>--</code>, written as on a command line. Godot 4 reads them with <code>OS.get_cmdline_user_args()</code>; Godot 3 with <code>OS.get_cmdline_args()</code>, where they follow the <code>--</code>.</td></tr>
+    <tr><td><strong>Check scripts</strong></td><td>Parses the scripts and quits. Nothing is exported.</td><td>None (see <strong>Scripts to check</strong> under Advanced)</td></tr>
+    <tr><td><strong>Run tests</strong></td><td>Runs the project's tests with a test add-on and shows its JUnit report on the build's <strong>Test Result</strong> tab. See <a href="#tests">Tests</a>.</td><td><strong>Test add-on</strong>: GUT or GdUnit4. <strong>Tests folder</strong>: empty is <code>res://test</code>.</td></tr>
+  </tbody>
+</table>
+<p><strong>Export</strong> and <strong>Run tests</strong> first import the project as their own <strong>Import</strong> block: a fresh checkout has no import cache, and errors are clearer there than in the middle of an export.</p>
+
+<h3 id="presets">Export presets</h3>
+<p>The presets come from <code>export_presets.cfg</code>, the file the Godot Editor writes when you set up <strong>Project › Export</strong>. Commit it with the project.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-presets.png" alt="The Export presets list with Windows Desktop in Release mode, Android in Debug mode and Linux in Release mode"><figcaption>Three presets, each with its mode and output path.</figcaption></figure>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Read presets from</strong></td><td><strong>Refresh</strong> reads <code>export_presets.cfg</code> in the project folder of the last workspace. Type another file, relative to the workspace, to read that one instead.</td><td>The project's file</td><td><code>ci/export_presets.cfg</code></td></tr>
+    <tr><td>Switch</td><td>Ticks the preset. Each ticked preset runs on its own and is one log block and one result.</td><td></td><td>On</td></tr>
+    <tr><td><strong>Preset</strong></td><td>The preset's name, as in <code>export_presets.cfg</code>. Its platform is shown under it. <strong>Add preset</strong> adds a row by hand.</td><td>From the file</td><td><code>Windows Desktop</code></td></tr>
+    <tr><td><strong>Mode</strong></td><td><strong>Release</strong> (<code>--export-release</code>), <strong>Debug</strong> (<code>--export-debug</code>), <strong>Pack</strong> (<code>--export-pack</code>: only the game data, a <code>.pck</code> or a <code>.zip</code> by the extension) or <strong>Patch</strong> (<code>--export-patch</code>: only the files that changed since the packs it is made against). Godot 3 has no patch export.</td><td>Release</td><td>Pack</td></tr>
+    <tr><td><strong>Output path</strong></td><td>Where the export is written, relative to the project folder, as Godot reads it. The step creates the folder.</td><td>Empty: the export path of the preset</td><td><code>build/win/game.exe</code></td></tr>
+    <tr><td><strong>Patch against</strong></td><td>Patch mode only. See <a href="#patches">Packs and patches</a>.</td><td>An earlier build's artifacts</td><td></td></tr>
+  </tbody>
+</table>
+<p>One preset can appear twice, for example once as a Pack and once as a Patch. The results then say <em>Windows Desktop (Pack)</em> and <em>Windows Desktop (Patch)</em>.</p>
+<p>With a .NET version, a Web preset is refused on Godot 4: Godot 4 cannot export a C# project to the Web.</p>
+
+<h3 id="signing">Signing and secrets</h3>
+<p>Godot reads signing keys and passwords from environment variables. Bind each variable to a credential here: the value is passed to Godot for this step only, masked in the log, and never written into the project. File credentials (a keystore, a <code>.pfx</code>) are copied next to the workspace for the run and deleted when the step ends, also when it fails. Only the platforms of the ticked presets are shown.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-signing.png" alt="Signing and secrets with the Windows codesign variables bound to a PKCS12 file and a password, and the Android keystore variables unset"><figcaption>Windows signing bound to two credentials.</figcaption></figure>
+<table>
+  <thead><tr><th>Group</th><th>Variables</th><th>Credential kind</th></tr></thead>
+  <tbody>
+    <tr><td><strong>All platforms</strong></td><td><code>GODOT_SCRIPT_ENCRYPTION_KEY</code>: the key of an encrypted pack, 64 hexadecimal digits.</td><td>Secret text</td></tr>
+    <tr><td><strong>Windows Desktop</strong></td><td><code>GODOT_WINDOWS_CODESIGN_IDENTITY_TYPE</code> (a value you pick: <strong>Select automatically</strong>, <strong>PKCS12 file</strong> or <strong>Certificate store (SHA-1 hash)</strong>), <code>GODOT_WINDOWS_CODESIGN_IDENTITY</code> (the <code>.pfx</code> file, or the certificate's SHA-1 hash), <code>GODOT_WINDOWS_CODESIGN_PASSWORD</code>.</td><td>Value, File, Secret text</td></tr>
+    <tr><td><strong>Android</strong></td><td><code>GODOT_ANDROID_KEYSTORE_RELEASE_PATH</code>, <code>_RELEASE_USER</code>, <code>_RELEASE_PASSWORD</code> for Release presets; <code>GODOT_ANDROID_KEYSTORE_DEBUG_PATH</code>, <code>_DEBUG_USER</code>, <code>_DEBUG_PASSWORD</code> for Debug presets. Without the debug ones, the Editor's debug keystore is used, and made when there is none (alias <code>androiddebugkey</code>, password <code>android</code>, as the Godot docs describe).</td><td>File, Username, Secret text</td></tr>
+    <tr><td><strong>macOS</strong></td><td><code>GODOT_MACOS_CODESIGN_CERTIFICATE_FILE</code>, <code>GODOT_MACOS_CODESIGN_CERTIFICATE_PASSWORD</code>, <code>GODOT_MACOS_CODESIGN_PROVISIONING_PROFILE</code>; for notarization with an API key <code>GODOT_MACOS_NOTARIZATION_API_UUID</code>, <code>GODOT_MACOS_NOTARIZATION_API_KEY</code>, <code>GODOT_MACOS_NOTARIZATION_API_KEY_ID</code>, or with an Apple ID <code>GODOT_MACOS_NOTARIZATION_APPLE_ID_NAME</code>, <code>GODOT_MACOS_NOTARIZATION_APPLE_ID_PASSWORD</code>.</td><td>File, Secret text, Username</td></tr>
+    <tr><td><strong>iOS</strong></td><td><code>GODOT_IOS_PROVISIONING_PROFILE_UUID_RELEASE</code>, <code>GODOT_IOS_PROVISIONING_PROFILE_UUID_DEBUG</code>.</td><td>Secret text</td></tr>
+  </tbody>
+</table>
+<p>A row left on <strong>- none -</strong> is not passed. For a Windows signature the agent also needs <code>signtool.exe</code> from the Windows SDK (on Linux and macOS agents, <code>osslsigncode</code>); the step finds it and writes its path into the Editor settings.</p>
+<h4>Godot 3</h4>
+<p>Godot 3 reads signing from the preset only and has no <code>GODOT_*</code> variables. With <strong>Write the values into a temporary copy of the preset</strong> on (the default), the values bound here are written into <code>export_presets.cfg</code> for this build. The file is put back as it was when the step ends, also when it fails, and the values are masked in the log.</p>
+<h4>Encryption</h4>
+<p>An encrypted pack needs export templates built with the same key. The standard templates cannot read it, so the game would not start. The step refuses a preset that encrypts its pack with the standard templates, one with no key bound, and a key that is not 64 hexadecimal digits. The other presets still export.</p>
+
+<h3>Version stamp</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Version</strong></td><td>Sets <code>application/config/version</code> for this build only. <code>project.godot</code> is edited for the export and put back as it was when the step ends, also when it fails. Variables are expanded.</td><td>Empty: the project's own version</td><td><code>1.4.$BUILD_NUMBER</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Advanced</h3>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-advanced.png" alt="The Advanced section with its switches, Keep as build artifacts, Android SDK, JDK for Android, Time limit in minutes, Scripts to check and Extra arguments"><figcaption>The Advanced section.</figcaption></figure>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Clean import cache</strong></td><td>Deletes the import cache (<code>.godot</code> on Godot 4, <code>.import</code> on Godot 3) first, so every resource is imported again.</td><td>Off</td><td>On for a release build</td></tr>
+    <tr><td><strong>Verbose output</strong></td><td>Passes <code>--verbose</code>.</td><td>Off</td><td>On</td></tr>
+    <tr><td><strong>Stop at the first failed preset</strong></td><td>By default the other presets still export when one fails, and the step fails at the end. On stops at the first failure.</td><td>Off</td><td>On</td></tr>
+    <tr><td><strong>Build C# first</strong></td><td>For a C# project with a .NET version: checks that the agent has a .NET SDK, then builds the C# solutions as their own block before the exports. An export with a C# error would otherwise ship without the game code.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Keep as build artifacts</strong></td><td><strong>Packs and patches</strong> keeps the <code>.pck</code> and <code>.zip</code> files, so a later build can make a patch against them. <strong>Every export</strong> keeps every file the exports wrote. <strong>Nothing</strong> keeps none.</td><td>Packs and patches</td><td>Every export</td></tr>
+    <tr><td><strong>Android SDK</strong></td><td>The Android SDK on the agent, with platform-tools and build-tools. The step writes it into the Editor settings.</td><td>Empty: <code>ANDROID_HOME</code> or <code>ANDROID_SDK_ROOT</code>, then the Editor settings</td><td><code>D:\Android\sdk</code></td></tr>
+    <tr><td><strong>JDK for Android</strong></td><td>The JDK for Android exports. Godot recommends 17.</td><td>Empty: <code>JAVA_HOME</code>, then the Editor settings</td><td><code>C:\Program Files\Eclipse Adoptium\jdk-17</code></td></tr>
+    <tr><td><strong>Time limit in minutes</strong></td><td>How long one Godot run may take before it is stopped. Every run has one, because Godot 3 can wait forever on an option it does not know.</td><td>60</td><td>30</td></tr>
+    <tr><td><strong>Scripts to check</strong></td><td>Which scripts <strong>Check scripts</strong> parses, relative to the project folder.</td><td>Empty: every <code>.gd</code> file</td><td><code>scripts/**/*.gd</code></td></tr>
+    <tr><td><strong>Extra arguments</strong></td><td>More Godot arguments, written as on a command line, put before the export option. Godot 3 does not exit on an option it does not know, until the time limit.</td><td>Empty</td><td><code>--rendering-driver opengl3</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="csharp">C# projects</h2>
+<p>A project with a <code>.csproj</code> needs a <strong>.NET</strong> Godot version (shown as <em>4.7.2 .NET</em>) and a .NET SDK on the agent. With a standard version the step stops with <em>This is a C# project (it has a .csproj), and Godot 4.7.2 is not the .NET edition. Pick a .NET version.</em></p>
+<p>With <strong>Build C# first</strong> on, the log has a <strong>C# build</strong> block that starts with the .NET SDK found, for example <em>.NET SDK found: 10.x</em>. A compile error fails the step there, and the compiler's line is shown with its file and line, for example <em>Player.cs(15,22): error CS0029: Cannot implicitly convert type 'string' to 'int'</em>. It is repeated at the end of the step.</p>
+
+<h2 id="android">Android</h2>
+<ul>
+  <li>The agent needs the Android SDK (with platform-tools and build-tools) and a JDK. Set them in <strong>Android SDK</strong> and <strong>JDK for Android</strong>, or with <code>ANDROID_HOME</code> and <code>JAVA_HOME</code> on the agent.</li>
+  <li>Godot 4 needs ETC2/ASTC texture import for Android: turn on <strong>Project Settings › Rendering › Textures › VRAM Compression › Import ETC2 ASTC</strong> and commit <code>project.godot</code>. Without it the preset fails with a configuration error.</li>
+  <li>A preset that uses a Gradle build needs the Android build template. On Godot 4 the step installs it (<code>--install-android-build-template</code>) when <code>android/build/build.gradle</code> is missing.</li>
+  <li>A Debug preset without debug keystore variables is signed with the Editor's debug keystore, which the step makes with the JDK's <code>keytool</code> when there is none. A Release preset needs the release keystore variables.</li>
+  <li>An APK export writes the <code>.apk</code> and its <code>.idsig</code> file.</li>
+</ul>
+
+<h2 id="patches">Packs and patches</h2>
+<p>A patch holds only the files that changed since one or more earlier packs. Players download the small patch instead of the whole game. A patch is made against packs, so build them first:</p>
+<ol class="steps">
+  <li>Add a preset in <strong>Pack</strong> mode with an output path such as <code>build/packs/game.pck</code>. Leave <strong>Keep as build artifacts</strong> on <strong>Packs and patches</strong>.</li>
+  <li>Run the build. Its pack is kept as an artifact.</li>
+  <li>Add the same preset again in <strong>Patch</strong> mode with an output path such as <code>build/packs/patch.pck</code>.</li>
+  <li>Under <strong>Patch against</strong>, leave <strong>An earlier build's artifacts</strong> picked. Leave its three boxes empty to use this job, the newest successful build that kept a pack, and that build's <code>.pck</code> (one without "patch" in its name). Or type a job, a build number and an artifact path.</li>
+  <li>Or pick <strong>Pack files on the agent</strong> and type one or more pack paths, one per line or separated by commas, relative to the project folder or absolute, in the order they are loaded.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-patch.png" alt="A Pack preset and a Patch preset of Windows Desktop, with Patch against set to an earlier build's artifacts"><figcaption>A pack and a patch against the pack of an earlier build.</figcaption></figure>
+<p>When nothing changed since the packs, Godot writes no patch, and the log says <em>nothing changed since the packs it is made against, so no patch was written</em>. The run is not a failure. The build's artifact is copied to the agent for the run. The card on the build's Overview shows the patch size as a share of the full pack, and the build it was made against. To ship it, point the <a href="steam-upload.html">Steam upload</a> or <a href="epic-upload.html">Epic Games Store upload</a> step at the folder of the packs.</p>
+
+<h2 id="tests">Tests</h2>
+<p>Godot has no test runner of its own. The step runs one of two add-ons, which must be in the project's <code>addons</code> folder and committed:</p>
+<table>
+  <thead><tr><th>Add-on</th><th>Godot</th><th>What the step runs</th></tr></thead>
+  <tbody>
+    <tr><td><strong>GUT</strong></td><td>GUT 9 for Godot 4, GUT 7 for Godot 3</td><td><code>-s res://addons/gut/gut_cmdln.gd -gdir=&lt;tests folder&gt; -gexit</code> with a JUnit file</td></tr>
+    <tr><td><strong>GdUnit4</strong></td><td>Godot 4</td><td><code>-s res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a &lt;tests folder&gt;</code> with a report folder</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-tests-step.png" alt="What to do set to Run tests, with Test add-on GUT and the Tests folder"><figcaption>Run tests with GUT.</figcaption></figure>
+<p>The report goes to the build's <strong>Test Result</strong> tab. When tests fail, the log says <em>Some tests failed. The Test Result tab lists them, and the build is marked unstable.</em> The build is then unstable, not failed. When the add-on is missing, the step stops with <em>Tests (GUT) needs the add-on in the project: addons/gut/gut_cmdln.gd was not found. Add it to addons/ and commit it.</em></p>
+
+<h2>Example</h2>
+<p>Dodge the Creeps is a Godot 4.7.2 game that ships on Windows and Android. Its Windows builds are signed with the studio's code-signing certificate, a <code>.pfx</code> stored as a <strong>Secret file</strong> credential, with its password as a <strong>Secret text</strong> credential.</p>
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Godot version</td><td>4.7.2 (From Tools)</td></tr>
+    <tr><td>What to do</td><td>Export, Check scripts before export on</td></tr>
+    <tr><td>Presets</td><td>Windows Desktop, Release, <code>build/win/game.exe</code>; Android, Debug, <code>build/android/game.apk</code></td></tr>
+    <tr><td>GODOT_WINDOWS_CODESIGN_IDENTITY_TYPE</td><td>PKCS12 file</td></tr>
+    <tr><td>GODOT_WINDOWS_CODESIGN_IDENTITY</td><td>The <code>.pfx</code> credential</td></tr>
+    <tr><td>GODOT_WINDOWS_CODESIGN_PASSWORD</td><td>The password credential</td></tr>
+    <tr><td>Version</td><td><code>1.4.${BUILD_NUMBER}</code></td></tr>
+    <tr><td>Android SDK / JDK for Android</td><td><code>D:\Android\sdk</code> / <code>C:\Program Files\Eclipse Adoptium\jdk-17</code></td></tr>
+  </tbody>
+</table>
+<p>In the preset, <strong>Code Signing › Enable</strong> is on in the Godot Editor's export dialog, and <code>export_presets.cfg</code> is committed.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The log starts with the Godot used, for example <em>Godot 4.7.2: D:\agent\tools\...\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe</em>, and the bound variables: <em>Bound for Godot, masked in the log: GODOT_WINDOWS_CODESIGN_IDENTITY_TYPE, ...</em></li>
+  <li>With a version stamp: <em>Version stamp for this build: application/config/version = 1.4.2. project.godot is put back when the step ends.</em></li>
+  <li>Each run is a block you can fold: <strong>Import</strong>, <strong>Check scripts</strong>, <strong>C# build</strong>, then one block per preset, such as <strong>Windows Desktop (Release · build/win/game.exe)</strong>.</li>
+  <li>A preset that worked ends with a line such as <em>Windows Desktop: wrote ...\build\win\game.exe 104.2 MB</em>. A signed Windows export also shows <em>Successfully signed</em>.</li>
+  <li>The end of the step lists each run (<em>Godot: Android done (28.7 MB)</em>), the files kept as artifacts, and <em>The errors again</em>: every error of the step, with its file and line where Godot gave one.</li>
+  <li>The build's Overview gets a <strong>Godot</strong> card, and the build gets a <strong>Godot report</strong> tab. See <a href="godot-report.html">The Godot report</a>.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>The export templates of Godot 4.7.2 are missing. Add them to this version on Administration &gt; Tools &gt; Godot (Add templates) ...</em></td><td>The Editor is there, but not the templates for the platform. Open <strong>Settings › Tools › Godot</strong>, open the version and click <strong>Add templates</strong>. The message names the folder Godot looked in.</td></tr>
+    <tr><td><em>There is no project.godot in ...</em></td><td>Set <strong>Project folder</strong> to the folder that holds <code>project.godot</code>.</td></tr>
+    <tr><td><em>No export preset is ticked.</em></td><td>Tick at least one preset, or press <strong>Refresh</strong> to read them from the project.</td></tr>
+    <tr><td><em>The preset ... has no output path, and export_presets.cfg gives none for it.</em></td><td>Type an <strong>Output path</strong>, or set the export path in the preset.</td></tr>
+    <tr><td><em>Godot 3.6.1 cannot build this project: it was saved by Godot 4.</em></td><td>Pick a version of the project's major version.</td></tr>
+    <tr><td><em>This is a C# project (it has a .csproj), and Godot ... is not the .NET edition.</em></td><td>Pick a .NET version.</td></tr>
+    <tr><td>A script error stops the step before the exports.</td><td><strong>Check scripts before export</strong> found it. The log names the script and line, for example <em>res://player.gd:56: Parse Error: ...</em>. Fix the script.</td></tr>
+    <tr><td><em>Signing a Windows export needs signtool.exe (Windows SDK).</em></td><td>Install the Windows SDK signing tools on the agent, or set <code>SIGNTOOL</code> on the agent to the program.</td></tr>
+    <tr><td><em>The preset ... encrypts its pack, and uses the standard export templates ...</em></td><td>Set custom templates built with your key in the preset. See <a href="#signing">Encryption</a>.</td></tr>
+    <tr><td><em>An Android export cannot run on this agent.</em></td><td>The message says what is missing: the Android SDK, its build-tools, or a JDK. Set <strong>Android SDK</strong> and <strong>JDK for Android</strong>.</td></tr>
+    <tr><td>The Android preset fails with <em>due to configuration errors</em>.</td><td>Read the next line of the message. Often it is ETC2/ASTC import, which the project must turn on, or a keystore that is not set.</td></tr>
+    <tr><td><em>The pack to patch against was not found</em></td><td>No earlier successful build kept a pack. Run a build with a Pack preset first, or type the build and artifact.</td></tr>
+    <tr><td><em>This agent has no Godot 4.9: ... did not report it.</em></td><td>The version reported by agents is not on this agent. Press <strong>Refresh</strong> on the agent's <strong>Godot</strong> tab, or pick a version from Tools.</td></tr>
+    <tr><td>The build waits with <em>Requirement not met: godot.4.9 is missing</em>.</td><td>No agent reports that version. See <a href="godot-tools.html#agents">The agent's Godot tab</a>.</td></tr>
+    <tr><td>A run is stopped after the time limit.</td><td>Raise <strong>Time limit in minutes</strong>, or check <strong>Extra arguments</strong>: Godot 3 waits on an option it does not know.</td></tr>
+  </tbody>
+</table>
+
+<h2>In a Pipeline</h2>
+<p>The step is <code>godot</code> in a Pipeline. Generate it on <strong>Pipeline Syntax</strong>, for example:</p>
+<pre><code>godot action: 'tests', godotTool: 'godot-4.7.2', testDirectory: 'res://test'</code></pre>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="godot-report.html"><h3>The Godot report</h3><p>The card, the report tab and the statistics.</p></a>
+  <a class="card" href="godot-tools.html"><h3>Godot versions and agents</h3><p>Install versions, the agent's Godot tab and the Docker agent image.</p></a>
+  <a class="card" href="steam-upload.html"><h3>Steam upload</h3><p>Upload the export to a Steam branch.</p></a>
+  <a class="card" href="epic-upload.html"><h3>Epic Games Store upload</h3><p>Upload the export to the Epic Games Store.</p></a>
+  <a class="card" href="../build-steps/runners.html"><h3>Runners</h3><p>Settings every step has.</p></a>
+</div>
+</main>
+</body>
+</html>

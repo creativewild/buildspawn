@@ -45,9 +45,9 @@
 <table>
   <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
   <tbody>
-    <tr><td><strong>Detection mode</strong></td><td><strong>Auto</strong> picks an Editor the agent found. <strong>Manual</strong> uses the folder below.</td><td>Auto, or Manual when a folder is set</td><td>Auto</td></tr>
+    <tr><td><strong>Detection mode</strong></td><td><strong>Auto</strong> picks an Editor the agent found. <strong>Manual</strong> uses the path below.</td><td>Auto, or Manual when a folder is set</td><td>Auto</td></tr>
     <tr><td><strong>Unity version</strong></td><td>Auto mode. Such as <code>2022.3</code>. Empty takes the latest Editor on the agent. Unity steps of the build configuration use it when they name none.</td><td>Empty</td><td><code>6000.0</code></td></tr>
-    <tr><td><strong>Unity folder</strong></td><td>Manual mode. The folder that holds the Unity Editor.</td><td>Empty</td><td><code>C:\Program Files\Unity\Hub\Editor\6000.0.23f1</code></td></tr>
+    <tr><td><strong>Unity Editor path</strong></td><td>Manual mode. Where the Unity Editor is on the agent: the installation folder, its Editor folder, or <code>Unity.exe</code> itself. See <a href="unity.html#manual">Manual mode</a>.</td><td>Empty</td><td><code>C:\Program Files\Unity\Hub\Editor\6000.0.23f1</code></td></tr>
   </tbody>
 </table>
 
@@ -68,7 +68,7 @@
 </ul>
 <div class="callout warning"><p>While the license commands run, other programs on the agent can see their arguments. Use an agent that only your team can log on to.</p></div>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Skyforge has two Windows agents and one Unity Pro seat. The build configuration <code>Windows Build</code> has a Unity step to run tests and one to build the player. The studio sets:</p>
 <table>
   <thead><tr><th>Field</th><th>Value</th></tr></thead>
@@ -87,7 +87,7 @@
   <li>A block named <em>Activate Unity license</em> (or <em>Activate Personal Unity license</em>) in the log. Each command line is shown with its secrets as <code>********</code>.</li>
   <li>Your Unity steps.</li>
   <li>A block named <em>Return Unity license</em> at the end.</li>
-  <li>On the steps list, the feature's summary shows the license, <em>Cache server host:port</em>, <em>Unity version</em> or <em>Unity folder</em>.</li>
+  <li>On the steps list, the feature's summary shows the license, <em>Cache server host:port</em>, <em>Unity version</em> or <em>Unity Editor path</em>.</li>
 </ul>
 
 <h2>Problems and fixes</h2>

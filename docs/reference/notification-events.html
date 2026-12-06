@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notification events · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="reference/notification-events">
+<main class="doc">
+<h1>Notification events</h1>
+<p class="lead">Every event that a notification rule can send to Microsoft Teams, whether a new rule has it on, when it fires and what its card shows.</p>
+
+<h2>How to read this page</h2>
+<p>Rules pick events in groups. <strong>Default</strong> says whether a new rule has the event ticked. <strong>Colour</strong> is the header strip of the card: green for good news, amber for a warning, red for a problem, neutral for information. See <a href="../administration/notifications.html">Notifications</a> for rules.</p>
+
+<h2>Builds</h2>
+<table>
+  <thead><tr><th>Event</th><th>Default</th><th>Colour</th><th>When it fires</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Build failed</strong></td><td>On</td><td>Red</td><td>A build fails after a build that did not fail (the first failure).</td></tr>
+    <tr><td><strong>Build still failing</strong></td><td>Off</td><td>Red</td><td>A build fails again after a failed build.</td></tr>
+    <tr><td><strong>Build fixed</strong></td><td>On</td><td>Green</td><td>A build succeeds after a failed or unstable build. It replaces <em>Build succeeded</em> for that build.</td></tr>
+    <tr><td><strong>Build unstable</strong></td><td>Off</td><td>Amber</td><td>A build ends unstable, for example with failing tests.</td></tr>
+    <tr><td><strong>Build aborted</strong></td><td>Off</td><td>Amber</td><td>A build is stopped.</td></tr>
+    <tr><td><strong>Build started</strong></td><td>Off</td><td>Neutral</td><td>A build starts. With a Teams bot the card is updated in place when the build ends.</td></tr>
+    <tr><td><strong>Build succeeded</strong></td><td>Off</td><td>Green</td><td>A build succeeds.</td></tr>
+    <tr><td><strong>Build running long</strong></td><td>Off</td><td>Amber</td><td>A build runs for more than 3 times its usual duration.</td></tr>
+  </tbody>
+</table>
+<p><strong>Card fields:</strong> Project, Build configuration, Build, Branch (or stream), Started by, Changes (the first 3 with their authors), Duration, Agent, Failed step, Error (the first error line, with secrets masked) and Tests (test counts, when the build has test results). Empty fields are left out. <strong>Buttons:</strong> Open build, Console, Changes. <em>Build running long</em> adds <em>Usual duration</em> and <em>Running for</em>.</p>
+
+<h2>Approvals</h2>
+<table>
+  <thead><tr><th>Event</th><th>Default</th><th>Colour</th><th>When it fires</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Approval waiting</strong></td><td>On</td><td>Amber</td><td>A build or an infrastructure plan waits for approval.</td></tr>
+    <tr><td><strong>Approved</strong></td><td>Off</td><td>Green</td><td>The approval has the approvals it needs.</td></tr>
+    <tr><td><strong>Rejected</strong></td><td>Off</td><td>Red</td><td>Someone rejects it.</td></tr>
+    <tr><td><strong>Approval timed out</strong></td><td>Off</td><td>Amber</td><td>Nobody decided in time.</td></tr>
+  </tbody>
+</table>
+<p><strong>Card fields:</strong> Build configuration, Approvals (for example <em>1 of 2</em>), Started by, Status, and Rejected by and Comment, or Approved by, once decided. <strong>Buttons:</strong> <strong>Approve</strong> and <strong>Reject</strong> inside the card, for build approvals and infrastructure plan approvals, with a Teams bot that has a public address (see <a href="../administration/teams-bot.html">Teams bot</a>). In every other case a <strong>Review</strong> link opens the approval page. The card of an approval is updated in place with a Teams bot: when one of several approvals comes in, <strong>Approvals</strong> shows the new count (for example <em>1 of 2</em>), <strong>Approved by</strong> lists who approved so far and the buttons stay; when the approval is decided, the card shows the result. These updates change the card that was already posted. They send no new message, and they are not an event you pick in a rule. A Workflows link cannot change a posted card, so it gets nothing for them.</p>
+
+<h2>Agents</h2>
+<table>
+  <thead><tr><th>Event</th><th>Default</th><th>Colour</th><th>When it fires</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Agent offline</strong></td><td>On</td><td>Red</td><td>An agent stays offline for longer than the grace period (5 minutes). An agent that comes back sooner sends nothing.</td></tr>
+    <tr><td><strong>Agent back online</strong></td><td>On</td><td>Green</td><td>An agent that was announced offline connects again.</td></tr>
+    <tr><td><strong>Agent disk space low</strong></td><td>Off</td><td>Amber</td><td>An agent goes offline because of low disk space. It is sent at once and replaces <em>Agent offline</em>.</td></tr>
+    <tr><td><strong>Agent lost during a build</strong></td><td>Off</td><td>Red</td><td>An agent drops while a build runs on it, and nobody stopped it on purpose. It is sent at once.</td></tr>
+  </tbody>
+</table>
+<p><strong>Card fields:</strong> Agent, Labels, Reason. <strong>Button:</strong> Open agent. The Agents filter of a rule matches pool labels or single agents.</p>
+
+<h2>Cloud</h2>
+<table>
+  <thead><tr><th>Event</th><th>Default</th><th>Colour</th><th>When it fires</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Machine reclaimed</strong></td><td>On</td><td>Amber</td><td>A cloud takes back a Spot machine, or asks for a rebalance. The card says which.</td></tr>
+    <tr><td><strong>Budget reached</strong></td><td>On</td><td>Amber at the warning level, red at 100%</td><td>A cloud reaches its warning level (for example 80%), and again at 100%, once for each budget period.</td></tr>
+    <tr><td><strong>Machine launches failing</strong></td><td>Off</td><td>Red</td><td>The third launch in a row fails for a profile. A launched machine resets the count.</td></tr>
+  </tbody>
+</table>
+<p><strong>Card fields:</strong> Agent, Cloud, Taken back at, Detail, and for a budget the Level (<em>80%</em> or <em>100%</em>). <strong>Buttons:</strong> links to the agent and to the cloud page. See <a href="../agents/clouds.html">Clouds</a>.</p>
+
+<h2>Infrastructure</h2>
+<table>
+  <thead><tr><th>Event</th><th>Default</th><th>Colour</th><th>When it fires</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Drift found</strong></td><td>On</td><td>Amber</td><td>A drift check finds that real infrastructure differs from the code.</td></tr>
+    <tr><td><strong>Apply failed</strong></td><td>On</td><td>Red</td><td>An infrastructure apply fails. The card shows the error, with secrets masked and cut to 300 characters.</td></tr>
+  </tbody>
+</table>
+<p><strong>Button:</strong> the Plan tab of the run, or its console when there is no plan. See <a href="../projects/infrastructure-tab.html">The Infrastructure tab</a>.</p>
+
+<h2>Queue</h2>
+<table>
+  <thead><tr><th>Event</th><th>Default</th><th>Colour</th><th>When it fires</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Build stuck in the queue</strong></td><td>Off</td><td>Amber</td><td>A build waits in the queue for more than 30 minutes.</td></tr>
+  </tbody>
+</table>
+<p><strong>Card fields:</strong> Build configuration, Waiting for, Why. <strong>Button:</strong> Open queue.</p>
+
+<h2>Server</h2>
+<table>
+  <thead><tr><th>Event</th><th>Default</th><th>Colour</th><th>When it fires</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Server alert</strong></td><td>Off</td><td>Amber</td><td>An administrative alert becomes active after the server has started. The alerts of the notification connections themselves are not sent.</td></tr>
+  </tbody>
+</table>
+<p><strong>Card field:</strong> Alert. <strong>Button:</strong> Open Manage.</p>
+
+<h2>The card</h2>
+<p>All cards use one layout:</p>
+<ul>
+  <li>A coloured strip with the word <em>Buildspawn</em> and the title, for example <em>Game › Windows Build #142 failed</em>.</li>
+  <li>The facts as a table, and the first error line in a box.</li>
+  <li>Link buttons that open Buildspawn. A button needs a full web address, so set the <strong>Buildspawn URL</strong> in <a href="../administration/system-settings.html#location">System settings</a>. Buttons without one are left out.</li>
+</ul>
+<figure class="shot"><img src="../../assets/shots/administration/notifications-card-preview.png" alt="The Build failed card in the light and dark Teams theme, as drawn by the Preview dialog."><figcaption>How the card looks in Teams, light and dark. Buildspawn draws it from sample data.</figcaption></figure>
+<table>
+  <thead><tr><th>Topic</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td>Size</td><td>Teams accepts about 28 KB. Buildspawn drops facts from the end, then shortens the text, and adds a link to the build.</td></tr>
+    <tr><td>Secrets</td><td>Values of masked parameters and credentials show as <code>****</code>. A <code>sig=</code> signature in an address is removed.</td></tr>
+    <tr><td>Card version</td><td>Workflows links get Adaptive Card 1.4. A bot gets 1.5. Both use the full width of the message.</td></tr>
+    <tr><td>Mentions</td><td>Only a bot can @mention people. It is a rule option.</td></tr>
+    <tr><td>Digest</td><td>Events held back by quiet hours arrive as one card with up to 20 events and <em>and N more</em>.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="../administration/notifications.html">Notifications</a></li>
+  <li><a href="../build-steps/teams-notification.html">MS Teams notification step</a></li>
+  <li><a href="../administration/teams-bot.html">Teams bot</a></li>
+</ul>
+</main>
+</body>
+</html>

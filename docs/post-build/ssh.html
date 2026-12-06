@@ -54,7 +54,7 @@
     <tr><td>Use the workspace / Use promotion timestamp</td><td>Promotion only. Take files from the workspace instead of the artifacts of the promoted build; use the promotion time for the date format.</td><td>Off</td><td>-</td></tr>
   </tbody>
 </table>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The <strong>Linux Server Build</strong> sends <code>Builds/Linux/**</code> to the studio server <code>build-share-01</code>, into <code>skyforge/nightly/2026-11-27</code> (date format <code>yyyy-MM-dd</code>), then runs <code>./restart-test-server.sh</code>.</p><h2>What you see when it runs</h2>
 <p>The log shows the connection, each file sent and the command output. An error makes the build unstable, or failed if you chose that.</p><pre class="terminal" data-title="build log">SSH: Connecting from host [WIN-BUILD-02]
 SSH: Transferred 412 file(s)

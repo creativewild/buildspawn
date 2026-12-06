@@ -99,7 +99,7 @@
     <tr><td><a href="#vstest">VSTest</a></td><td><a href="../build-steps/vstest.html">VSTest step</a></td><td>Name, Path to VSTest</td></tr>
   </tbody>
 </table>
-<p>Which types you see depends on what is set up. Those with nothing yet are in <strong>More tool types</strong>.</p>
+<p>Which types you see depends on what is set up. Those with nothing yet are in <strong>More tool types</strong>. Four more belong to the infrastructure steps: <a href="#opentofu">OpenTofu</a>, <a href="#terraform">Terraform</a>, <a href="#packer">Packer</a> and the <a href="#ansible-image">Ansible image</a>. They are described in <a href="#infra-tools">Infrastructure tools</a>.</p>
 
 <h2 id="installers">Automatic installers</h2>
 <p>A tool that lives on the agents can be installed by Buildspawn when a build first needs it. Tick <strong>Install automatically</strong> on the tool, then click <strong>Add Installer</strong>. Each installer says how to install the tool on an agent. For a tool that differs between systems, add several installers and give each a <strong>Label</strong>, so Buildspawn picks the one that fits the agent.</p>
@@ -137,7 +137,7 @@
     <tr><td><strong>Install automatically</strong></td><td>Adds installers (see above).</td><td>Off</td><td>Off</td></tr>
   </tbody>
 </table>
-<p><strong>Worked example, Git on Windows agents.</strong> Your Windows agents have Git for Windows in different places. Add a Git tool named <code>Default</code> with the path <code>git</code>, so each agent's search path wins. Then give the agent <code>build-win-04</code> its own location in its <a href="#tool-locations">Tool Locations</a>: <em>(Git) Default</em> with <code>D:\Tools\Git\bin\git.exe</code>. Every other agent keeps the default.</p>
+<p><strong>Example, Git on Windows agents.</strong> Your Windows agents have Git for Windows in different places. Add a Git tool named <code>Default</code> with the path <code>git</code>, so each agent's search path wins. Then give the agent <code>build-win-04</code> its own location in its <a href="#tool-locations">Tool Locations</a>: <em>(Git) Default</em> with <code>D:\Tools\Git\bin\git.exe</code>. Every other agent keeps the default.</p>
 
 <h3 id="jdk">JDK</h3>
 <p>A Java development kit, for builds that need Java, such as Maven and Gradle projects.</p>
@@ -201,7 +201,7 @@
     <tr><td><strong>Install automatically</strong></td><td>Installers, for example <strong>Extract *.zip/*.tar.gz</strong> for a <code>Unity-2022.3.40f1.zip</code> that you host yourself.</td><td>Off</td><td>Off</td></tr>
   </tbody>
 </table>
-<p><strong>Worked example, a game studio.</strong> Skyforge builds with Unity 2022.3.40f1 on its Windows agents, and with 2023.2.20f1 for a prototype.</p>
+<p><strong>Example, a game studio.</strong> Skyforge builds with Unity 2022.3.40f1 on its Windows agents, and with 2023.2.20f1 for a prototype.</p>
 <ol class="steps">
   <li>Open <strong>Settings › Tools</strong>. Under <strong>More tool types</strong> click <strong>Set up</strong> next to <strong>Unity Editor</strong>.</li>
   <li>Click <strong>Edit locations</strong>, add a row named <code>Unity 2022.3.40f1</code> with the folder <code>C:\Program Files\Unity\Hub\Editor\2022.3.40f1</code>, then a second row named <code>Unity 2023.2.20f1</code>.</li>
@@ -218,6 +218,76 @@
     <tr><td><strong>Path to VSTest</strong></td><td>The path to <code>vstest.console.exe</code>.</td><td><code>vstest.console.exe</code></td><td><code>C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe</code></td></tr>
   </tbody>
 </table>
+
+<h2 id="infra-tools">Infrastructure tools: OpenTofu, Terraform, Packer and the Ansible image</h2>
+<p>Four more tool types belong to the <a href="../build-steps/terraform-opentofu.html">OpenTofu / Terraform</a>, <a href="../build-steps/packer.html">Packer</a> and <a href="../build-steps/ansible.html">Ansible</a> steps. Each has its own card on the Tools page. Buildspawn <strong>does not ship</strong> OpenTofu, Terraform or Packer: an administrator downloads a version from the official release page, or uploads the zip files.</p>
+<div class="callout warning"><p><strong>Licences.</strong> OpenTofu is published under the Mozilla Public License 2.0, and is the default tool. Terraform and Packer are published under the Business Source License 1.1 (BUSL-1.1). Terraform and Packer are downloaded only when an administrator chooses to, after the licence line is shown. The button for them says <strong>Accept licence and download</strong>, and the dialog says: <em>Terraform is published under the Business Source License 1.1. Downloading it accepts its terms.</em> This guide gives no legal advice: read the licence and ask your own adviser if you are unsure.</p></div>
+<figure class="shot"><img src="../../assets/shots/administration/tools-infra-cards.png" alt="The Tools page with the OpenTofu, Terraform and Packer cards."><figcaption>The OpenTofu card with an installed version, and the Terraform and Packer cards that stay empty until an administrator asks for them. The Ansible image card is further down.</figcaption></figure>
+
+<h3>The cards</h3>
+<p>Each card has a table:</p>
+<table>
+  <thead><tr><th>Column</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Version</strong></td><td>The exact version, such as <code>1.10.5</code>.</td></tr>
+    <tr><td><strong>Platforms</strong></td><td>The platforms whose files the server holds: Windows, Linux, macOS.</td></tr>
+    <tr><td><strong>Verified</strong></td><td><strong>Signature checked</strong>, <strong>Checksum recorded</strong>, <strong>Set by hand</strong> or <strong>Not checked</strong>.</td></tr>
+    <tr><td><strong>Source</strong></td><td><strong>Downloaded</strong>, <strong>Uploaded</strong>, <strong>On first use</strong> (unpacked on each agent the first time a build uses it) or <strong>On agents</strong> (a folder on the agents).</td></tr>
+    <tr><td><strong>Used by</strong></td><td>How many steps use this version.</td></tr>
+    <tr><td><strong>Default</strong></td><td>The default marker, or <strong>Make default</strong>.</td></tr>
+    <tr><td><strong>Actions</strong></td><td><strong>Edit</strong> and <strong>Remove</strong>.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="opentofu">OpenTofu</h3>
+<p>Used by the steps and workspaces that pick OpenTofu. OpenTofu is the default tool. With no version yet the card says <em>No version yet. Install one to run OpenTofu steps.</em></p>
+<ol class="steps">
+  <li>Open <strong>Settings › Tools</strong> and find the <strong>OpenTofu</strong> card.</li>
+  <li>Click <strong>Install version</strong>.</li>
+  <li>Under <strong>Where does it come from</strong>, pick <strong>Download from the official release page</strong>, or <strong>Upload zip files</strong> for a closed network.</li>
+  <li>Type the <strong>Version</strong>, an exact version such as <code>1.10.5</code>.</li>
+  <li>For a download, tick the <strong>Platforms</strong> whose zips to fetch now. Windows and Linux are ticked. Another platform is fetched the first time an agent of it needs one. For an upload, choose the <strong>Zip files</strong>, one per platform, named as the release names them, such as <code>tofu_1.10.5_linux_amd64.zip</code>.</li>
+  <li>Tick <strong>Set as default</strong> if steps with no version should use it.</li>
+  <li>Click <strong>Download and install</strong> or <strong>Upload and install</strong>.</li>
+</ol>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Where does it come from</strong></td><td>Download from the official release page, or upload zip files.</td><td>Download</td><td>Download</td></tr>
+    <tr><td><strong>Version</strong></td><td>An exact version. The dialog may offer the latest one.</td><td>Empty</td><td><code>1.10.5</code></td></tr>
+    <tr><td><strong>Platforms</strong></td><td>Which platforms to fetch now.</td><td>Windows and Linux</td><td>Windows, Linux</td></tr>
+    <tr><td><strong>Zip files</strong></td><td>For an upload: the zips as the release names them.</td><td>None</td><td><code>tofu_1.10.5_linux_amd64.zip</code></td></tr>
+    <tr><td><strong>Set as default</strong></td><td>Steps that pick OpenTofu without a version use this one.</td><td>Off</td><td>On</td></tr>
+  </tbody>
+</table>
+<p><strong>How it is checked.</strong> The list of checksums is checked against the publisher's signing key, which ships with Buildspawn, then each archive against the list. A file that fails either check is deleted and not installed. For an upload, the checksum is recorded and the card says <strong>Uploaded</strong>.</p>
+<p><strong>Edit locations.</strong> Click <strong>Edit locations</strong> to add a version that lives in a folder on the agents: <strong>Name</strong>, <strong>Version</strong> (the version of the program in the folder, such as <code>1.10.5</code>) and <strong>Folder on the agents</strong> (the folder of the program on the agents, empty for a version whose files are kept on the server).</p>
+<p><strong>Remove.</strong> <strong>Remove version</strong> deletes the files on the server. Folders already unpacked on agents stay until the agent is cleaned.</p>
+
+<h3 id="terraform">Terraform</h3>
+<p>Used by the steps that pick Terraform. It is downloaded only when an administrator asks for it, and the licence is shown first. With no version the card says <em>No version. Steps work with OpenTofu; add Terraform only if you need it.</em> The dialog, fields and checks are the same as for OpenTofu, with these differences:</p>
+<ul>
+  <li>The licence line is shown, and the button is <strong>Accept licence and download</strong>. Terraform is published under the Business Source License 1.1.</li>
+  <li>The files come from the publisher's release server, with a signed checksum list. The signature is checked against the publisher's key that ships with Buildspawn. Zip names look like <code>terraform_1.10.5_linux_amd64.zip</code>.</li>
+  <li>Terraform is never the default <em>tool</em>. <strong>Set as default</strong> only makes this version the one that Terraform steps use when they pick no version.</li>
+  <li>The option to encrypt state is hidden for Terraform.</li>
+</ul>
+
+<h3 id="packer">Packer</h3>
+<p>Used by Packer steps. It is downloaded only when an administrator asks for it, and the licence is shown first: <em>Packer is published under the Business Source License 1.1. Downloading it accepts its terms.</em> The dialog, fields and checks are the same as for Terraform, with a version such as <code>1.14.1</code>. Plugins are kept on each agent between runs, so a build does not download them every time. With no version the card says <em>No version yet. Install one to run Packer steps.</em></p>
+
+<h3 id="ansible-image">Ansible image</h3>
+<p>The Ansible step always runs in a Linux container. This tool type says which image. Buildspawn publishes no image. It builds one from a recipe that ships with it, on the first agent that needs it, and keeps it in that agent's Docker. A change to the recipe in a new Buildspawn version makes a new image. You can instead add an image of your own, such as your company's.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>The name the Ansible step lists.</td><td>None</td><td><code>company-ee</code></td></tr>
+    <tr><td><strong>Image</strong></td><td>Any image that has <code>ansible-core</code>, by its reference. Pin it by digest. Leave it empty to build the image from the recipe of this server on the first agent that needs it.</td><td>Empty</td><td><code>registry.example.com/team/ansible-ee@sha256:...</code></td></tr>
+    <tr><td><strong>With the Azure collection requirements</strong></td><td>Only for the image built from the recipe: adds the Python requirements of the Azure collection, which are large.</td><td>Off</td><td>On</td></tr>
+  </tbody>
+</table>
+<p>The Ansible step shows <strong>Buildspawn image, built from the recipe</strong> in its <strong>Image</strong> list, and each image you added.</p>
+<div class="callout note"><p>The agent that builds the image needs Docker with Linux containers and access to the package sources the first time.</p></div>
 
 <h2 id="tool-locations">Tool Locations on agents</h2>
 <p>A tool set up here has one location for the whole server. An agent may keep the tool somewhere else, or on another drive. <strong>Tool Locations</strong> in the agent's settings tells that agent where its copy is. The tool then works with the same name on every agent.</p>

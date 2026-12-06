@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Unreal report · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="game-builds/unreal-report">
+<main class="doc">
+<h1>The Unreal report</h1>
+<p class="lead">Read what happened in an Unreal Engine build without opening the log: a verdict, the stages and their times, grouped errors with their files and depot paths, the crash, the cook, shaders, the derived data cache and the package size.</p>
+
+<h2>When to use it</h2>
+<p>A BuildCookRun log is tens of thousands of lines long, and the build tool, the cooker and the packager all write to it. When a build fails, the cause is a few lines somewhere in the middle. When it succeeds, you still want to know if the cook got slower, if the package grew, or if shaders were compiled again. Buildspawn reads the log of the <a href="unreal.html">Unreal Engine step</a> while it runs and keeps a report with the build. You do not set anything up: every build with an Unreal Engine step that ran Unreal tools gets it.</p>
+
+<h2>Where to find it</h2>
+<ol class="steps">
+  <li>Open a build of a build configuration that has an Unreal Engine step, for example <em>Game / Windows Build #57</em>.</li>
+  <li>On the <strong>Overview</strong> tab, the <strong>Unreal Engine</strong> card is at the top, above <strong>Build steps</strong>. A build with several Unreal Engine steps has one card for each step.</li>
+  <li>Click <strong>Unreal report</strong> on the card, or the <strong>Unreal report</strong> tab of the build, for the full report.</li>
+  <li>Open the <strong>Statistics</strong> tab of the build configuration for the charts over many builds.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/game-builds/unreal-report-card.png" alt="The Overview of a successful BuildCookRun build: the Unreal Engine card with the verdict Archived Win64 Development, the stage boxes Build, Cook, Stage, Package and Archive with their times, the facts row, package size by file and where the cook spent its time"><figcaption>The Unreal Engine card of a successful build.</figcaption></figure>
+
+<h2>The Unreal Engine card</h2>
+<table>
+  <thead><tr><th>Part</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td>Verdict</td><td>One line that says how the step ended, with an <strong>Open in log</strong> link to the log line that decided it. See the table below. A successful step also shows how long it took.</td></tr>
+    <tr><td>Stages</td><td>One box for each stage of BuildCookRun: <strong>Build</strong>, <strong>Cook</strong>, <strong>Stage</strong>, <strong>Package</strong>, <strong>Archive</strong>, <strong>Deploy</strong> and <strong>Run</strong>, with the time the build tools report for it (<em>Cook command time: 365.09 s</em>). The stage that failed is red; the stages after it say <em>did not run</em>.</td></tr>
+    <tr><td>Facts</td><td>The engine version, the target (for example <em>Win64 Development</em>), the package size of the first platform and its change since the previous successful build, the cooked packages, the shaders compiled and their change, the derived data cache hit rate, ensures, warnings, and the Insights trace when one was recorded. A failed step shows its exit code with its name, for example <em>25 (Error_UnknownCookFailure)</em>.</td></tr>
+    <tr><td>Notices</td><td>Lines to read first: a map that was not found, package growth, a low cache hit rate. See <a href="#notices">Notices</a>.</td></tr>
+    <tr><td>Crash</td><td>When the engine crashed: the message, where it happened, the top 5 frames of the callstack (function, module and source line when the log has symbols) and the crash folder with its files.</td></tr>
+    <tr><td>Errors</td><td>On a failed step: the grouped errors, most frequent first. See <a href="#groups">Grouped errors and warnings</a>.</td></tr>
+    <tr><td>Package size by file</td><td>On a successful step that staged or archived: one bar for each container file of the first platform and one for <em>Executables and DLLs</em> (the .exe and .dll files under <code>Binaries</code> and the launcher), with the change since the previous successful build.</td></tr>
+    <tr><td>Where the cook spent its time</td><td>The three parts of the cook that took longest, from the cook's own timers, with their usual time. A part more than 1.25 times its usual time (and at least 5 s more) is marked <em>slower than usual</em>.</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/game-builds/unreal-report-cook-fail.png" alt="The Unreal Engine card of a failed cook: the verdict Failed in Cook: 1 package with errors, the Cook stage in red, Stage and Archive did not run, and the grouped error with the asset and its log line"><figcaption>A cook that failed on a damaged asset.</figcaption></figure>
+
+<h3>The verdicts</h3>
+<table>
+  <thead><tr><th>Verdict</th><th>What happened</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Archived</strong>, <strong>Packaged</strong>, <strong>Staged</strong>, <strong>Cooked</strong> or <strong>Built</strong> <em>target</em></td><td>BuildCookRun succeeded. The word is the last stage that ran, for example <em>Archived Win64 Development</em>.</td></tr>
+    <tr><td><strong>N automation tests passed</strong></td><td>An automation test run succeeded.</td></tr>
+    <tr><td><strong>The editor crashed</strong> (<em>fatal error</em>, <em>assertion failed</em>, <em>access violation</em> or <em>unhandled exception</em>)</td><td>The engine stopped with a crash. In a stage it reads <em>Failed in Cook: the cook process crashed</em>, with how many packages were cooked before it.</td></tr>
+    <tr><td><strong>Failed in Build: the</strong> <em>platform</em> <strong>platform files are missing on this agent</strong></td><td>The engine on the agent cannot build or cook for this platform. Install the platform in the Epic Games Launcher (Options of the engine) or set up its SDK.</td></tr>
+    <tr><td><strong>Failed in Build: N C++ errors in M modules</strong></td><td>The C++ compile failed. The errors are grouped by file and module.</td></tr>
+    <tr><td><strong>Failed in Cook: N packages with errors</strong></td><td>The cook failed on these assets. The errors are grouped by asset.</td></tr>
+    <tr><td><strong>Failed: N of M automation tests failed</strong></td><td>Tests failed. See the test results of the build.</td></tr>
+    <tr><td><strong>Failed in</strong> <em>stage</em><strong>: exit code N</strong></td><td>The build tools stopped with a message of their own, for example <em>No project file specified</em> or <em>Missing receipt</em>. The message is shown under the verdict.</td></tr>
+    <tr><td><strong>Failed: 1 ensure (Fail on ensure is on)</strong></td><td>An ensure failed and the step is set to fail on ensures.</td></tr>
+    <tr><td><strong>Failed: N errors in the log</strong></td><td>Any other failure, with the first error.</td></tr>
+  </tbody>
+</table>
+<p>The stage that failed is the last one that started and did not complete. When the log ends without a stage, the exit code tells: 6 is the build tool, 25 the cook, 103 a missing executable for staging.</p>
+<table>
+  <thead><tr><th>Exit code</th><th>Name</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>Success</td></tr>
+    <tr><td>1</td><td>Error_Unknown</td></tr>
+    <tr><td>6</td><td>UnrealBuildTool failed</td></tr>
+    <tr><td>25</td><td>Error_UnknownCookFailure</td></tr>
+    <tr><td>103</td><td>Error_MissingExecutable</td></tr>
+  </tbody>
+</table>
+<p>When the build tools print a name with the code, that name is shown. Other numbers show as <em>exit code N</em>.</p>
+
+<h3 id="groups">Grouped errors and warnings</h3>
+<p>Each different message appears once, with a <strong>count</strong>, where it was reported, and a <strong>first at log line N</strong> link that opens the Console Output at that line.</p>
+<ul>
+  <li><strong>C++ errors and warnings</strong> show the file and line, for example <em>Source/LsvLog/LsvLog.cpp(12)</em>, and the module. The same error reported for the game and the editor target counts once.</li>
+  <li><strong>Cook errors and warnings</strong> show the asset, for example <em>/Game/Blueprints/BP_GameMode_Game</em>.</li>
+  <li><strong>Depot paths:</strong> when the build configuration uses <a href="../version-control/perforce.html">Perforce</a>, an asset error also shows the file's depot path, for example <em>//depot/main/Game/Content/Blueprints/BP_GameMode_Game.uasset</em>, with the stream part dimmed. Buildspawn finds it from the workspace root (<code>P4_ROOT</code>) and the stream (<code>P4_STREAM</code>): a file under the root is the same path under the stream. When the Perforce source has a Swarm review tool as its browser, the path links to the file in Swarm. Otherwise it is plain text. A file outside the workspace, or a build without Perforce, shows no depot path.</li>
+  <li>The counts of the cook come from the cook's own summary (<em>Success - 0 error(s), 7 warning(s)</em>).</li>
+</ul>
+<p>Some lines are not counted: <em>Failed to SetupSDK</em> for platforms you do not build, <em>HTTP 404</em> lines of the storage server, and incremental cook replays.</p>
+
+<h3 id="notices">Notices</h3>
+<table>
+  <thead><tr><th>Notice</th><th>When</th></tr></thead>
+  <tbody>
+    <tr><td><em>Map /Game/Maps/X was not found; it was not cooked.</em></td><td>A map named in <strong>Maps to cook</strong> does not exist. The cook only warns and the build succeeds, so the notice makes it visible.</td></tr>
+    <tr><td><em>The Windows package grew by 212.4 MB (8.7 %) since #56, more than 5 %.</em></td><td>The package of a platform grew by more than the step's <strong>Package growth warning</strong> (5 % unless set) against the previous successful build.</td></tr>
+    <tr><td>The same, <em>more than the 25 % this step allows</em>, in red</td><td>The growth is above the step's <strong>Package growth limit</strong>. The step fails.</td></tr>
+    <tr><td><em>The derived data cache hit rate was 30.0 %, under half its usual 90.0 %.</em></td><td>The hit rate is under half the median of the last 10 builds that have one, and at least 3 do. A first or cold cook only shows the number, with no notice.</td></tr>
+  </tbody>
+</table>
+
+<h2>The Unreal report tab</h2>
+<p>The <strong>Unreal report</strong> tab of the build holds the details. Each section shows only when the log had it.</p>
+<table>
+  <thead><tr><th>Section</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Stages</strong></td><td>The time of each stage and of the whole step, its share, the usual time (the median of the last 10 builds where the stage completed) and the change. A stage is marked <em>slower than usual</em> when it took more than 1.25 times the usual time and at least 5 s more. With fewer than 3 earlier builds nothing is marked.</td></tr>
+    <tr><td><strong>Compile</strong></td><td>The actions and processes of the build tool, the executor (for example <em>Unreal Build Accelerator local</em>) and its time, the total build time, the result, the slowest modules by wall time from the build tool's per-action times, and the C++ errors and warnings.</td></tr>
+    <tr><td><strong>Cook</strong></td><td>Packages cooked and skipped by the incremental cook, peak memory, the cook wall time, and the cook's own timers (<code>LogCookStats</code>) with their usual time, calls and change.</td></tr>
+    <tr><td><strong>Shaders and cache</strong></td><td>Shaders compiled and the change since the previous successful build, shader jobs, job cache hits, parallelization and workers, the most expensive shader types, and the derived data cache hit rate with its backend and its usual rate.</td></tr>
+    <tr><td><strong>Package size</strong></td><td>For each platform: every container file (<code>.pak</code>, <code>.utoc</code> and <code>.ucas</code> added up by name, such as <code>Game-Windows</code>, <code>global</code> or <code>pakchunk1-Windows</code>) and <em>Executables and DLLs</em>, with the size, share, size in the previous successful build and the change.</td></tr>
+    <tr><td><strong>Automation tests</strong></td><td>Tests run, passed, failed and skipped, the slowest test, and a link to the test results.</td></tr>
+    <tr><td><strong>Errors</strong>, <strong>Warnings</strong></td><td>All groups, up to 50 errors and 30 warnings.</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/game-builds/unreal-report-tab.png" alt="The Unreal report tab: the verdict, Stages compared with the previous build, Compile with its actions and executor, Cook with its timers, Shaders and cache, and Package size"><figcaption>The Unreal report tab.</figcaption></figure>
+<p>The package size is measured on the agent after the step, in the archive folder when the step archived, otherwise in the staging folder (<code>Saved/StagedBuilds</code> unless the step names another). It is not read from the log.</p>
+
+<h2>The Statistics charts</h2>
+<p>On a build configuration with an Unreal Engine step, the <a href="../build-results/statistics.html">Statistics</a> tab has more charts.</p>
+<table>
+  <thead><tr><th>Chart</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Time per stage</strong></td><td>Stacked bars: Build, Cook, Stage, Package and Archive for each build.</td></tr>
+    <tr><td><strong>Package size,</strong> <em>platform</em></td><td>One chart per platform. Stacked bars by container file and <em>Executables and DLLs</em>.</td></tr>
+    <tr><td><strong>Shaders compiled</strong></td><td>A line: how many shaders each cook compiled.</td></tr>
+    <tr><td><strong>Derived data cache hit rate</strong></td><td>A line, in percent.</td></tr>
+  </tbody>
+</table>
+<p>The step writes <code>##buildspawn[buildStatisticValue ...]</code> lines at its end, with keys such as <code>unreal.time.cook</code>, <code>unreal.size.Windows.Game-Windows</code>, <code>unreal.size.Windows.executables</code>, <code>unreal.shaders.compiled</code>, <code>unreal.ddc.hitpct</code> and <code>unreal.cook.packages</code>. You can plot any of them in a custom chart. See <a href="../reference/service-messages.html">Service messages</a>.</p>
+
+<figure class="shot"><img src="../../assets/shots/game-builds/unreal-report-statistics.png" alt="The Statistics tab of an Unreal build configuration: success rate, build duration and queue time, then Time per stage, Package size for Windows stacked by file, Shaders compiled and the derived data cache hit rate"><figcaption>The Statistics tab with the Unreal charts.</figcaption></figure>
+
+<h2>Unreal Insights trace</h2>
+<p>Turn on <strong>Record an Insights trace</strong> on the step to record a trace of the run. The step passes <code>-trace=</code><em>channels</em> and <code>-tracefile=</code><em>file</em>; with BuildCookRun, the automation tool passes both on to the cook, so the trace covers the cook. The step archives the <code>.utrace</code> file under <code>unreal-insights</code> in the build's artifacts and deletes it from the agent. The card links to it. Open it with <strong>Unreal Insights</strong> (<code>Engine/Binaries/Win64/UnrealInsights.exe</code>). A cook of a small project writes about 50 MB; turn the option on for the builds you want to look into.</p>
+<p>The trace file must be on a path without spaces, because the automation tool passes the cook's command line on without quotes. The step writes it to <code>.unreal-insights</code> in the workspace, or to <code>Saved/Insights</code> in the project folder when the workspace path has a space. When both paths have a space, the step records no trace and says so in the log; use a custom workspace without spaces.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/unreal-report-insights.png" alt="The Overview of a build with an Insights trace: the Unreal Engine card shows the Insights trace in its facts row and the trace file is listed under Build Artifacts"><figcaption>A build that recorded an Insights trace.</figcaption></figure>
+
+<h2>Example</h2>
+<p>Skyforge builds Win64 every night with BuildCookRun and archives the game. On Tuesday build #60 fails. The card reads <strong>Failed in Cook: 1 package with errors</strong>, the Cook box is red, and Stage and Archive did not run. The error group says <em>Requested read of 4 bytes when 2 bytes remain (BP_GameMode_Game.uasset)</em>, twice, at <em>/Game/Blueprints/BP_GameMode_Game</em>, with its depot path <em>//depot/main/Game/Content/Blueprints/BP_GameMode_Game.uasset</em>. The asset was submitted damaged. The artist submits it again and build #61 is <strong>Archived Win64 Development</strong>. Its card shows the Windows package <em>+212.4 MB since #59</em> and a notice that it grew by more than 5 %: a new set of textures went in without compression.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>While the step runs, the card is not there. It appears when the step ends.</li>
+  <li>A failed step still gets its card, with the verdict in the failure colour.</li>
+  <li>A step that ran no Unreal tools (no stages, compile, cook or crash in its log) gets no card.</li>
+  <li>The first build of a configuration shows no changes or usual times. They show from the second build on. <em>Slower than usual</em> marks need 3 earlier builds.</li>
+  <li>The log ends with the statistic lines, and with the growth notice when there is one.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>There is no Unreal Engine card.</td><td>The build has no Unreal Engine step, the step stopped before an Unreal tool ran, or the build was made before the report existed.</td></tr>
+    <tr><td>No package size.</td><td>The step did not stage or archive, or the folder was not found on the agent. Check <strong>Archive directory</strong> and <strong>Staging directory</strong>.</td></tr>
+    <tr><td>The build now succeeds with an ensure that used to fail it.</td><td>Ensures are warnings now. Turn on <strong>Fail on ensure</strong> on the step to fail as before.</td></tr>
+    <tr><td>The step failed: <em>... grew by ... more than the N % this step allows</em>.</td><td>The package grew above the step's <strong>Package growth limit</strong>. Check the <strong>Package size</strong> section for the file that grew, or raise the limit.</td></tr>
+    <tr><td>No depot path on cook errors.</td><td>The build configuration has no Perforce source, or the asset is outside the workspace root.</td></tr>
+    <tr><td>Depot paths have no link.</td><td>The Perforce source has no Swarm browser. Set one under the source's <strong>Repository browser</strong>.</td></tr>
+    <tr><td><em>The Insights trace ... was not written, so there is nothing to archive.</em></td><td>The engine did not record a trace, for example because the run failed before the cook started. Check the trace channels.</td></tr>
+    <tr><td><em>No Insights trace: the workspace and the project folder both have a space in their path ...</em></td><td>The engine cannot write a trace to a path with a space. Give the configuration a custom workspace without spaces.</td></tr>
+    <tr><td>Nothing is marked <em>slower than usual</em>.</td><td>There are fewer than 3 earlier builds with a report, or no time is more than 1.25 times its usual.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="unreal.html"><h3>Unreal Engine step</h3><p>Commands and every field.</p></a>
+  <a class="card" href="ugs-badge.html"><h3>UGS metadata server badge</h3><p>Failure badges link to the report.</p></a>
+  <a class="card" href="../build-results/statistics.html"><h3>The Statistics tab</h3><p>Charts over many builds.</p></a>
+  <a class="card" href="../build-results/build-page.html"><h3>The build page</h3><p>The tabs of a build.</p></a>
+</div>
+</main>
+</body>
+</html>

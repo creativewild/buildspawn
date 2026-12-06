@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warm machines before the nightly build · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/cloud-warm-before-nightly">
+<main class="doc">
+<h1>Warm machines before the nightly build</h1>
+<p class="lead">Start cloud machines a few minutes before a scheduled build, so the build does not wait for them to boot.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>A cloud with a profile linked to a pool (see <a href="../agents/clouds.html">Clouds</a>).</li>
+  <li>A build configuration with a schedule trigger, for example <em>Nightly Windows build</em> at 02:00.</li>
+</ul>
+<h2>Steps</h2>
+<ol class="steps">
+  <li>Open the pool on <strong>Agents › Pools</strong> and click <strong>Edit</strong> on the <strong>Cloud agents</strong> card.</li>
+  <li>Go to the <strong>Schedules</strong> section.</li>
+  <li>Under <strong>Warm before a build</strong> click <strong>Add build configuration</strong>.</li>
+  <li>Pick the build configuration in <strong>Build configuration</strong>. Its time is read from its schedule trigger.</li>
+  <li>Set <strong>Machines</strong> to how many the build needs at once, for example <code>6</code>.</li>
+  <li>Set <strong>Minutes early</strong>. Allow for boot time: <code>20</code> for Windows, <code>10</code> for Linux.</li>
+  <li>Make sure the pool's <strong>Maximum</strong> is at least that number. Click <strong>Save</strong>.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-pool-warm.png" alt="The Cloud agents page with a Warm before a build row."><figcaption>A Warm before a build row: two machines, 15 minutes before Game/Windows Build.</figcaption></figure>
+<h2>Every field</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Build configuration</strong></td><td>The build configuration with a schedule trigger. A changed time follows automatically.</td><td>None</td><td>Nightly Windows build</td></tr>
+    <tr><td><strong>Machines</strong></td><td>How many idle machines to have ready.</td><td>2</td><td><code>6</code></td></tr>
+    <tr><td><strong>Minutes early</strong></td><td>How many minutes before the build starts.</td><td>15</td><td><code>20</code></td></tr>
+    <tr><td><strong>On</strong></td><td>Turns the rule on or off.</td><td>On</td><td>On</td></tr>
+  </tbody>
+</table>
+<h2>Example</h2>
+<p>The nightly build starts at 02:00 and needs 6 machines. You set <strong>Machines</strong> <code>6</code> and <strong>Minutes early</strong> <code>20</code>. At 01:40 the pool starts machines until 6 are idle or starting. At 02:00 the build finds them ready. After the build, they stop when idle for the idle timeout.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The pool card lists the rule: <em>6 machines 20 min before Nightly Windows build</em>.</li>
+  <li>At 01:40 the status shows <em>Scaling up (N starting)</em>.</li>
+  <li>Once ready, it shows <em>Warm (6 idle)</em> with <em>Kept warm: warm before Nightly Windows build</em>.</li>
+  <li>Spend rises for the early minutes. That is the cost of a faster start.</li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Fewer machines than <strong>Machines</strong> start</strong></td><td>The pool <strong>Maximum</strong>, the profile limit, the cloud cap, a quota or the budget stops it. See <a href="../agents/cloud-troubleshooting.html">Cloud troubleshooting</a>.</td></tr>
+    <tr><td><strong>Machines are not ready at 02:00</strong></td><td>Raise <strong>Minutes early</strong>. Check <em>Time to ready</em> on the Statistics tab.</td></tr>
+    <tr><td><strong>Nothing starts early</strong></td><td>The build configuration has no schedule trigger, or the rule is off.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

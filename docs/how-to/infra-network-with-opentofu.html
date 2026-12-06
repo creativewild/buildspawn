@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a network with OpenTofu · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/infra-network-with-opentofu">
+<main class="doc">
+<h1>Build a network with OpenTofu</h1>
+<p class="lead">Make the network for your build machines from code, with a plan that a person approves, and hand the network's IDs to later builds as parameters.</p>
+
+<h2>What you will have</h2>
+<ul>
+  <li>A workspace <em>network-eu</em> in a project <em>Build infrastructure</em>.</li>
+  <li>A plan that waits for one approval before it changes anything.</li>
+  <li>The outputs <code>subnet_id</code> and <code>sg_id</code> as parameters <code>tf.output.subnet_id</code> and <code>tf.output.sg_id</code>.</li>
+</ul>
+<p>You need an administrator to add OpenTofu on the Tools page, and a cloud connection with the right to create networks. The example uses Amazon, and the same steps work on the other clouds with their own provider.</p>
+
+<h2>Steps</h2>
+<ol class="steps">
+  <li><strong>Add OpenTofu.</strong> On <strong>Settings › Tools</strong>, in the <strong>OpenTofu</strong> card, click <strong>Install version</strong>, type a version such as <code>1.10.5</code>, tick <strong>Set as default</strong> and click <strong>Download and install</strong>. See <a href="../administration/tools.html#opentofu">Tools</a>.</li>
+  <li><strong>Put the files in your repository.</strong> A folder <code>infra/network</code> with a <code>main.tf</code> such as the one below, and a committed <code>.terraform.lock.hcl</code>.</li>
+  <li><strong>Make the project.</strong> Create a project <em>Build infrastructure</em>, and a build configuration <em>Infra repository</em> in it that checks out the repository.</li>
+  <li><strong>Add the cloud connection</strong> on the project's <strong>Settings › Connections</strong>, named <code>aws-prod</code>.</li>
+  <li><strong>Make a variable set.</strong> On <strong>Settings › Variable sets</strong> click <strong>New variable set</strong>, name it <code>network-vars</code> and add a <strong>Tool variable</strong> <code>region</code> with the value <code>eu-west-1</code>. See <a href="../projects/infra-variable-sets.html">Variable sets</a>.</li>
+  <li><strong>Make the workspace.</strong> Open <strong>Infrastructure › Workspaces</strong> and click <strong>New workspace</strong>. Fill in as the table below says, and click <strong>Save</strong>.</li>
+  <li><strong>Run the plan.</strong> Open the build configuration <strong>network-eu · Plan and apply</strong> and click <strong>Run</strong>. The build waits for approval.</li>
+  <li><strong>Approve it.</strong> Open <strong>Infrastructure › Approvals</strong>, click <strong>Review</strong>, read the list and click <strong>Approve and apply</strong>. See <a href="../projects/infra-approvals.html">Plan approvals</a>.</li>
+  <li><strong>Read the outputs.</strong> Add a second step to the same build configuration, or make a small build configuration, with the OpenTofu / Terraform step set to <strong>Outputs to parameters</strong> and the same workspace. It sets <code>tf.output.subnet_id</code> and <code>tf.output.sg_id</code>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/projects/infra-workspaces-new-filled.png" alt="The New workspace form filled in for network-eu."><figcaption>The New workspace form filled in for network-eu.</figcaption></figure>
+
+<h3>The workspace settings</h3>
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Name</td><td><code>network-eu</code></td></tr>
+    <tr><td>Tool / Version</td><td>OpenTofu / Default version of the Tools page</td></tr>
+    <tr><td>Source settings from</td><td><code>Infra repository</code></td></tr>
+    <tr><td>Directory</td><td><code>infra/network</code></td></tr>
+    <tr><td>Backend</td><td><strong>Buildspawn state</strong> (no storage service needed), or <code>s3</code> with <code>bucket</code> and <code>key</code> in <strong>Backend settings</strong></td></tr>
+    <tr><td>Cloud connection</td><td><code>aws-prod</code></td></tr>
+    <tr><td>Variable sets</td><td><code>network-vars</code> ticked</td></tr>
+    <tr><td>Plans need approval</td><td>On, <strong>Who may approve</strong> <code>infra-leads</code>, <strong>Approvals needed</strong> 1</td></tr>
+    <tr><td>Schedule (drift check)</td><td><code>0 6 * * *</code></td></tr>
+  </tbody>
+</table>
+
+<h3>The configuration</h3>
+<pre><code>variable "region" { type = string }
+
+provider "aws" { region = var.region }
+
+resource "aws_vpc" "builders" {
+  cidr_block = "10.20.0.0/16"
+  tags       = { Name = "builders" }
+}
+
+resource "aws_subnet" "builders" {
+  vpc_id     = aws_vpc.builders.id
+  cidr_block = "10.20.1.0/24"
+}
+
+resource "aws_security_group" "builders" {
+  name   = "builders"
+  vpc_id = aws_vpc.builders.id
+  egress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+output "subnet_id" { value = aws_subnet.builders.id }
+output "sg_id"     { value = aws_security_group.builders.id }</code></pre>
+<p>In your own network, limit the egress rule to the address of your Buildspawn server.</p>
+
+<h2>What you see</h2>
+<ul>
+  <li>The plan build ends its first part with <em>Plan: 3 to add, 0 to change, 0 to destroy, 0 to replace.</em> and waits: <strong>Waiting for approval</strong>.</li>
+  <li>After approval: <em>Approved by alice. Applying the plan.</em> The workspace card shows the last apply, and the outputs.</li>
+  <li>The next morning the drift check runs. It ends <em>No drift.</em> and the card says <strong>No drift</strong>.</li>
+  <li>A build that depends on the outputs build can read them as <code>dep.&lt;id&gt;.tf.output.subnet_id</code>. See <a href="../reference/infra-parameters.html">Infrastructure parameters</a>.</li>
+</ul>
+<figure class="shot"><img src="../../assets/shots/projects/infra-workspaces-overview.png" alt="The workspace Overview after the first apply with its outputs."><figcaption>The Overview of network-eu after the apply: last plan, last apply and the outputs.</figcaption></figure>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The step stops: <em>There is no OpenTofu version on the Tools page.</em></td><td>Do step 1.</td></tr>
+    <tr><td>The run fails at once on credentials.</td><td>Check the connection on the workspace. Run <strong>Test connection</strong> on the connection.</td></tr>
+    <tr><td>Nobody can approve.</td><td>Grant <strong>Infrastructure › Approve</strong> to <code>infra-leads</code>, or the group named in <strong>Who may approve</strong> must exist.</td></tr>
+    <tr><td>The sensitive output shows <em>(sensitive)</em>.</td><td>This is on purpose. Sensitive outputs are never made into parameters.</td></tr>
+    <tr><td><em>The state changed since this plan. Plan again.</em></td><td>Run the plan again.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="../build-steps/terraform-opentofu.html"><h3>OpenTofu / Terraform step</h3><p>Every field.</p></a>
+  <a class="card" href="../projects/infra-workspaces.html"><h3>Workspaces</h3><p>Every field of the workspace.</p></a>
+  <a class="card" href="infra-whole-chain.html"><h3>The whole chain</h3><p>What comes after the network.</p></a>
+</div>
+</main>
+</body>
+</html>

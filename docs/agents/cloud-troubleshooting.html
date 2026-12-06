@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud troubleshooting · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="agents/cloud-troubleshooting">
+<main class="doc">
+<h1>Cloud troubleshooting</h1>
+<p class="lead">Every status line a pool or a cloud can show, what it means, and how to fix it.</p>
+
+<h2>When to use it</h2>
+<p>Use this page when a pool card, the Clouds Overview or a machine shows a message you do not understand, or when no machine starts.</p>
+
+<h2>How to find the reason</h2>
+<ol class="steps">
+  <li>Open the pool's <strong>Cloud agents</strong> card. The status line and its detail are at the top. Each profile has its own chip.</li>
+  <li>Open <strong>Agents › Clouds</strong>. The <strong>Needs attention</strong> list and the <strong>Notices</strong> list name clouds with problems.</li>
+  <li>Open the <strong>Machines</strong> tab and the machine's <strong>Cloud</strong> tab for the timeline, the last error and the console excerpt.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-pool-status.png" alt="A pool card with a red status line."><figcaption>A pool card with a red status line and its detail text.</figcaption></figure>
+<h2>Pool status lines</h2>
+<table>
+  <thead><tr><th>Status line</th><th>What it means</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Ready</strong></td><td>Machines can start when builds wait.</td><td>Nothing.</td></tr>
+    <tr><td><strong>Scaling up (N starting)</strong></td><td>N machines are being started.</td><td>Wait. Open the Machines tab to watch them.</td></tr>
+    <tr><td><strong>Warm (N idle)</strong></td><td>Idle machines are kept ready. It may say <em>Kept warm: warm before NAME</em>.</td><td>Nothing.</td></tr>
+    <tr><td><strong>Waiting for borrowed agent</strong></td><td>A free agent of another pool is used for up to one scheduler cycle before a machine starts.</td><td>Wait one cycle.</td></tr>
+    <tr><td><strong>Budget reached</strong></td><td><em>The budget of CURRENCY AMOUNT for this period is used up.</em> Or <em>Starting another machine would pass the budget.</em></td><td>Raise the budget or wait for the next period. See <a href="cloud-budget.html">Cloud budget and prices</a>.</td></tr>
+    <tr><td><strong>Budget N%, warns at N%</strong></td><td>The warning level has passed. Machines still start.</td><td>Check spend.</td></tr>
+    <tr><td><strong>Quota reached</strong></td><td><em>Cloud quota reached: ... Raise the quota or lower Maximum.</em> The cloud refuses more machines.</td><td>Raise the quota in the cloud, or lower <strong>Maximum</strong>. Buildspawn tries again after 1 minute, then after 2, 5 and 10 minutes while the quota is still reached. A machine that starts resets this.</td></tr>
+    <tr><td><strong>Paused (by user) / Paused by NAME</strong></td><td>Someone pressed <strong>Pause</strong> on the pool card.</td><td>Press <strong>Resume</strong>.</td></tr>
+    <tr><td><strong>All clouds are paused. / Cloud NAME is paused.</strong></td><td>The pause switch of all clouds or of one cloud is on.</td><td>Resume it on the Clouds page.</td></tr>
+    <tr><td><strong>Paused (sign-in failed)</strong></td><td><em>Sign-in to the cloud failed. Check connection NAME.</em> Every profile of that connection is paused.</td><td>Open the connection and click <strong>Test connection</strong>. Buildspawn tries again after an hour or after the test.</td></tr>
+    <tr><td><strong>Backing off (until hh:mm)</strong></td><td>The cloud failed to start a machine and Buildspawn waits before it tries again.</td><td>Read the detail. It tries again at the time shown.</td></tr>
+    <tr><td><strong>The cloud is limiting requests; retrying in N s</strong></td><td>The cloud's request limit was hit.</td><td>Wait. Lower <strong>Start at most per minute</strong> if it keeps happening.</td></tr>
+    <tr><td><strong>Machines start but don't connect (N in a row)</strong></td><td>Machines boot but their agent never joins. After 3 in a row the profile is paused for 30 minutes.</td><td>Open the last machine for its console log. See the boot section below.</td></tr>
+    <tr><td><strong>Profile stopped until it is edited</strong></td><td>The cloud refused the profile's settings. The detail says <em>Profile NAME: reason</em>.</td><td>Fix the profile and save.</td></tr>
+    <tr><td><strong>At the maximum of N machines</strong></td><td>A limit is reached. The detail says which: <em>The profile's maximum ...</em>, or <em>The cloud's cap ...</em>.</td><td>Raise that limit.</td></tr>
+    <tr><td><strong>Starting at most N machines per minute</strong></td><td>The burst limit is reached.</td><td>Wait, or raise <strong>Start at most per minute</strong>.</td></tr>
+    <tr><td><strong>No capacity for SIZE in ZONE</strong></td><td>The cloud has no free machines of that size there. It may add <em>using SIZE</em>.</td><td>Add more sizes and zones to the profile.</td></tr>
+    <tr><td><strong>No size and zone of profile NAME can be tried now</strong></td><td>Every size and zone is backing off.</td><td>Add more sizes and zones, or wait.</td></tr>
+    <tr><td><strong>Waiting for a free cache disk</strong></td><td>The profile waits for a disk and none is free.</td><td>Raise <strong>Slots</strong> or stop waiting. See <a href="cloud-cache-disks.html">Cache disks</a>.</td></tr>
+    <tr><td><strong>Starting up: the clouds are checked first</strong></td><td>The server just started and checks the clouds before it starts machines (about one minute).</td><td>Wait.</td></tr>
+    <tr><td><strong>No profiles</strong></td><td>The pool link has no profile.</td><td>Add one.</td></tr>
+    <tr><td><strong>The cloud of this profile is gone</strong></td><td>The cloud was deleted.</td><td>Remove the profile or recreate the cloud.</td></tr>
+    <tr><td><strong>The X provider is not installed</strong></td><td>The plug-in for that cloud is missing.</td><td>Install it on the Plugins page.</td></tr>
+    <tr><td><strong>The cloud failed three times: ...</strong></td><td>A temporary error repeated three times.</td><td>Read the message. Wait, and check the cloud's status page.</td></tr>
+  </tbody>
+</table>
+<h2>Notices for administrators</h2>
+<table>
+  <thead><tr><th>Notice</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Sign-in to the cloud NAME failed: ... Its profiles are paused; they try again in an hour or after Test connection.</strong></td><td>Fix the connection and test it.</td></tr>
+    <tr><td><strong>Machines of profile NAME start but do not connect (N in a row). The profile is paused for 30 minutes.</strong></td><td>See the boot section below.</td></tr>
+    <tr><td><strong>The budget of cloud NAME is used up. No new machines start.</strong></td><td>Raise the budget.</td></tr>
+    <tr><td><strong>Cloud NAME has used N% of its budget.</strong></td><td>Check spend.</td></tr>
+    <tr><td><strong>Profile NAME is stopped until it is edited: ...</strong></td><td>Fix the profile.</td></tr>
+    <tr><td><strong>Unknown machine NAME found in cloud NAME: it carries this server's tag but has no record. It is stopped in 30 minutes unless kept.</strong></td><td>Open the Machines tab and press <strong>Keep</strong> or <strong>Delete</strong>.</td></tr>
+    <tr><td><strong>Cloud quota reached in NAME: ...</strong></td><td>Raise the quota or lower <strong>Maximum</strong>.</td></tr>
+  </tbody>
+</table>
+<h2>Why a machine stopped</h2>
+<table>
+  <thead><tr><th>Reason shown</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Idle for N minutes</strong></td><td>Normal. The idle timeout passed.</td></tr>
+    <tr><td><strong>Ran N builds</strong></td><td>The pool's <strong>Builds per machine</strong> was reached.</td></tr>
+    <tr><td><strong>Reached its maximum lifetime of N hours</strong></td><td>The pool's <strong>Maximum lifetime</strong> passed.</td></tr>
+    <tr><td><strong>Budget reached; idle machines are stopped</strong></td><td>The budget option stopped it.</td></tr>
+    <tr><td><strong>Above the maximum of N for now</strong></td><td>The maximum was lowered.</td></tr>
+    <tr><td><strong>Stopped by NAME</strong></td><td>A person pressed <strong>Stop now</strong>.</td></tr>
+    <tr><td><strong>Its agent was deleted</strong></td><td>Someone deleted the agent in Buildspawn. The machine is stopped.</td></tr>
+    <tr><td><strong>The time it was kept for ended / Released after it was kept</strong></td><td>A kept machine went back to normal rules.</td></tr>
+    <tr><td><strong>Reclaimed by the cloud / The cloud advises moving off this machine</strong></td><td>Spot machine taken back, or a rebalance recommendation. See <a href="cloud-spot.html">Spot machines</a>.</td></tr>
+    <tr><td><strong>Gone at the cloud</strong></td><td>Someone deleted it in the cloud console.</td></tr>
+    <tr><td><strong>Did not start: ... / The cloud reports an error: ...</strong></td><td>The cloud's own message follows. See the provider messages below.</td></tr>
+    <tr><td><strong>Unknown machine stopped after 30 minutes / deleted by NAME</strong></td><td>An unknown machine was cleaned up.</td></tr>
+    <tr><td><strong>Dry run: not started</strong></td><td>The server runs in dry-run mode; machines are only logged.</td></tr>
+  </tbody>
+</table>
+<h2>A machine that does not connect</h2>
+<p>The machine row says <em>Did not connect</em>. The timeline says <em>Did not connect within N minutes</em>, <em>The machine was gone before its agent connected</em>, <em>The server refused the agent of this machine: ...</em> or <em>The machine's join token was used, but its agent did not connect</em>.</p>
+<ol class="steps">
+  <li>Open the machine's <strong>Cloud</strong> tab. Read the <strong>Console excerpt</strong>. It is fetched when a machine fails to connect.</li>
+  <li>Check that the machine can reach <strong>Server address machines use</strong> on the cloud. A private server address does not work from a cloud network without a route.</li>
+  <li>Check that the security group or firewall lets the machine make outbound web requests.</li>
+  <li>Check that the image matches the System and, for a baked image, that <strong>The agent is already in this image</strong> is ticked.</li>
+  <li>For Windows, see <a href="cloud-windows.html">Windows machines in the cloud</a>.</li>
+  <li>Tick <strong>Keep machines that fail to start, for debugging</strong> on the pool link to keep the next one.</li>
+</ol>
+<h2>Messages from the clouds</h2>
+
+<h3>AWS</h3>
+<table>
+  <thead><tr><th>Message</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>The AWS access key "X" was not found in the credentials of Root.</strong></td><td>Make the credential on the root project.</td></tr>
+    <tr><td><strong>Sign-in to AWS failed: ...</strong></td><td>Check the key, the role and the external ID.</td></tr>
+    <tr><td><strong>AWS refused X: not allowed by the role's policy: ...</strong></td><td>Add the missing action to the policy. See <a href="../reference/cloud-iam-policies.html">Cloud permissions (IAM)</a>.</td></tr>
+    <tr><td><strong>No image matching "X" was found in REGION.</strong></td><td>Check the image name, owner and region.</td></tr>
+    <tr><td><strong>No subnet of the profile is in zone X.</strong></td><td>Add a subnet in that zone or remove the zone.</td></tr>
+    <tr><td><strong>The machine X does not exist in REGION.</strong></td><td>Deleted outside Buildspawn.</td></tr>
+    <tr><td><strong>The same machine was asked for with different settings (IdempotentParameterMismatch).</strong></td><td>Report this as a bug.</td></tr>
+  </tbody>
+</table>
+<h3>Azure</h3>
+<table>
+  <thead><tr><th>Message</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Sign-in to Azure failed: ...</strong></td><td>Check tenant, subscription and the service principal secret or certificate.</td></tr>
+    <tr><td><strong>The service principal X has no certificate / no client secret.</strong></td><td>Add the one the credential should hold.</td></tr>
+    <tr><td><strong>The resource group X does not exist and cannot be made with this sign-in.</strong></td><td>Make it, or set the profile's <strong>Resource group</strong> to one the role can use.</td></tr>
+    <tr><td><strong>A machine named X already exists in resource group Y and was not started by this server.</strong></td><td>Choose another profile name or remove the old machine.</td></tr>
+    <tr><td><strong>Choose a subnet (or a virtual network) for the profile.</strong></td><td>Fill in <strong>Network</strong> or <strong>Subnets</strong>.</td></tr>
+    <tr><td><strong>The image X is not an image ID, a gallery image or publisher:offer:sku:version.</strong></td><td>Fix the image.</td></tr>
+    <tr><td><strong>No managed image in X has a name that matches Y.</strong></td><td>Check the name pattern.</td></tr>
+    <tr><td><strong>The subscription X is Y.</strong></td><td>The subscription is not enabled.</td></tr>
+  </tbody>
+</table>
+<h3>Google Cloud</h3>
+<table>
+  <thead><tr><th>Message</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>The connection names no project, and the key has none.</strong></td><td>Fill in <strong>Project ID</strong>.</td></tr>
+    <tr><td><strong>Region X does not exist in project Y.</strong></td><td>Fix the region.</td></tr>
+    <tr><td><strong>X signs in, but cannot start machines. Missing rights: ...</strong></td><td>Grant <code>roles/compute.instanceAdmin.v1</code>, and <code>roles/iam.serviceAccountUser</code> on the machines' service account.</td></tr>
+    <tr><td><strong>No image matches X in project Y.</strong></td><td>Check the image name and project.</td></tr>
+    <tr><td><strong>The name X is still used by another machine (it may still be being deleted); trying again later.</strong></td><td>Wait.</td></tr>
+    <tr><td><strong>Google refused the service account key of X</strong></td><td>Make a new key.</td></tr>
+  </tbody>
+</table>
+<h3>OpenStack</h3>
+<table>
+  <thead><tr><th>Message</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>The cloud has several regions (...). Choose one on the connection or the cloud.</strong></td><td>Set the <strong>Region</strong>.</td></tr>
+    <tr><td><strong>The project has several networks. Choose the network for the machines in the profile.</strong></td><td>Fill in <strong>Network</strong>.</td></tr>
+    <tr><td><strong>The cloud has several external networks. Choose the floating IP pool for public addresses in the profile.</strong></td><td>Fill in <strong>Floating IP pool</strong>.</td></tr>
+    <tr><td><strong>Size X not found in Y. / Image X not found in Y. / Network X not found in Y.</strong></td><td>Check the name in the cloud.</td></tr>
+    <tr><td><strong>The Compute API of this cloud is too old (microversion X; 2.37 or later is needed).</strong></td><td>Ask the cloud's administrator to update.</td></tr>
+    <tr><td><strong>The startup script is too long for OpenStack: N KB of N KB (base64).</strong></td><td>Shorten it.</td></tr>
+    <tr><td><strong>Booting from an existing volume is not offered ...</strong></td><td>Use an image or a volume snapshot (<code>snapshot:NAME</code>).</td></tr>
+    <tr><td><strong>Signing in with a user name and password needs the project on the connection.</strong></td><td>Fill in <strong>Project</strong>.</td></tr>
+    <tr><td><strong>The service catalog has no X endpoint for region Y and the Z interface.</strong></td><td>Try the other <strong>Endpoint interface</strong>.</td></tr>
+  </tbody>
+</table>
+<h2>Example</h2>
+<p>The pool card says <em>Paused (sign-in failed)</em>.</p>
+<ol class="steps">
+  <li>Open <strong>Settings › Root project › Connections</strong> and the connection named in the detail.</li>
+  <li>Click <strong>Test connection</strong>. It says <em>Sign-in to AWS failed: ...</em>.</li>
+  <li>The access key was rotated. Update the credential.</li>
+  <li>Test again. The pool goes back to <em>Ready</em>.</li>
+</ol>
+<h2>What you see when it works</h2>
+<p>After a good test the pool status leaves <em>Paused (sign-in failed)</em>, and the Overview tab's <strong>Needs attention</strong> list is empty (<em>Nothing</em>).</p>
+</main>
+</body>
+</html>

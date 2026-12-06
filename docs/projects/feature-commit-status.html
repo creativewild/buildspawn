@@ -45,7 +45,7 @@
     <tr><td>Create Swarm test</td><td>A button that makes the test definition in Swarm. It needs a Swarm administrator. It adds the test to the Global Workflow, On Update, blocking nothing. Without an administrator, make the test in Swarm by hand.</td><td>-</td><td>-</td></tr>
   </tbody>
 </table>
-<p>The same Swarm setting is also available as <strong>Publish build status to Helix Swarm</strong> in the <a href="job-settings.html">job settings</a>.</p><h2>A worked example</h2>
+<p>The same Swarm setting is also available as <strong>Publish build status to Helix Swarm</strong> in the <a href="job-settings.html">job settings</a>.</p><h2>Example</h2>
 <p>The Skyforge launcher is in Git on a self-hosted Gitea. The studio picks <strong>Gitea</strong>, sets <strong>Server URL</strong> to <code>https://git.studio.example/api/v1</code>, and chooses the credential <code>gitea-status-token</code>. Every pull request now shows a Buildspawn status: build passed.</p><h2>What you see when it runs</h2>
 <p>When the build starts, the status is <em>pending</em>. When it ends it becomes <em>success</em>, <em>failure</em> or <em>error</em>, with a link back to the build. The summary on the Build Features tab shows <em>Build status on Gitea</em>.</p><h2>Problems and fixes</h2>
 <table>

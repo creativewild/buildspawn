@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infrastructure parameters · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="reference/infra-parameters">
+<main class="doc">
+<h1>Infrastructure parameters</h1>
+<p class="lead">The parameters the OpenTofu / Terraform and Packer steps set, so later steps and builds can use the network IDs and image IDs they made.</p>
+
+<h2>The parameters</h2>
+<table>
+  <thead><tr><th>Parameter</th><th>Set by</th><th>What it holds</th></tr></thead>
+  <tbody>
+    <tr><td><code>tf.output.&lt;name&gt;</code></td><td>OpenTofu / Terraform step, action <strong>Outputs to parameters</strong></td><td>The value of the output <code>&lt;name&gt;</code>. Sensitive outputs are not set.</td></tr>
+    <tr><td><code>packer.image.id</code></td><td>Packer step</td><td>The main image of the build: the first image from a builder of a known cloud or Docker, else the last artifact of the first Packer build. Not set when the build made no image.</td></tr>
+    <tr><td><code>packer.image.&lt;build name&gt;.id</code></td><td>Packer step</td><td>The image of one Packer build. The build name is the name Packer prints, such as <code>windows.amazon-ebs.windows</code>.</td></tr>
+    <tr><td><code>packer.image.&lt;build name&gt;.region</code> and <code>packer.image.region</code></td><td>Packer step</td><td>The region, when the image ID or the artifact text names one. Not set otherwise.</td></tr>
+  </tbody>
+</table>
+
+<h2>tf.output.&lt;name&gt;</h2>
+<p>The step action <strong>Outputs to parameters</strong> reads the outputs of the state with <code>output -json</code>. Each output that is <em>not</em> sensitive becomes a parameter <code>tf.output.&lt;name&gt;</code>. The log says <em>Set the parameters tf.output.subnet_id, tf.output.sg_id.</em> Sensitive outputs are named in the log, <em>Sensitive outputs are not parameters: db_password</em>, and never shown. With no outputs: <em>No outputs set as parameters.</em></p>
+<table>
+  <thead><tr><th>In the configuration</th><th>Parameter</th></tr></thead>
+  <tbody>
+    <tr><td><code>output "subnet_id" { value = aws_subnet.builders.id }</code></td><td><code>tf.output.subnet_id</code></td></tr>
+    <tr><td><code>output "sg_id" { value = aws_security_group.builders.id }</code></td><td><code>tf.output.sg_id</code></td></tr>
+  </tbody>
+</table>
+
+<h2>packer.image.*</h2>
+<p>The ID format is the one Packer prints for each builder:</p>
+<table>
+  <thead><tr><th>Cloud</th><th>Image ID</th><th>Region parameter</th></tr></thead>
+  <tbody>
+    <tr><td>Amazon</td><td><code>ami-0abc...</code>, shown by Packer as <code>region:ami-id</code>. Several regions become one image each, with the region split off.</td><td>Set, for example <code>eu-west-1</code></td></tr>
+    <tr><td>Azure</td><td>The resource ID of the managed image.</td><td>Set from the location in the resource ID</td></tr>
+    <tr><td>Google Cloud</td><td>The image name.</td><td>Not set</td></tr>
+    <tr><td>OpenStack</td><td>The image UUID.</td><td>Not set</td></tr>
+    <tr><td>Docker</td><td>The image ID or <code>repo:tag</code>.</td><td>Not set</td></tr>
+  </tbody>
+</table>
+
+<h2>How to read them</h2>
+<table>
+  <thead><tr><th>Where</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>Later steps of the same build</td><td>Use <code>%tf.output.subnet_id%</code> or <code>%packer.image.id%</code> in a field or script, as with other parameters. See <a href="build-values.html">Build values</a>.</td></tr>
+    <tr><td>A build that depends on the build</td><td>With a dependency, the parameters arrive as <code>dep.&lt;id&gt;.tf.output.subnet_id</code> and <code>dep.&lt;id&gt;.packer.image.id</code>, where <code>&lt;id&gt;</code> is the ID of the build configuration it depends on. See <a href="../projects/bc-dependencies.html">Dependencies</a>.</td></tr>
+    <tr><td>A cloud profile</td><td>A profile can take its image from a Packer build configuration, last successful. The Image tab of the build has a <strong>Use this image</strong> link that opens the profile with the image filled in.</td></tr>
+  </tbody>
+</table>
+
+<h2>Example</h2>
+<p>The build <em>network-eu · Plan and apply</em> (ID <code>network-eu-apply</code>) applies the network. A second step with the action <strong>Outputs to parameters</strong> sets <code>tf.output.subnet_id</code>. The build <em>Bake Windows UE5 image</em> depends on it, and its Packer step has the variable <code>subnet_id = %dep.network-eu-apply.tf.output.subnet_id%</code>. When it ends, <code>packer.image.id</code> holds the image ID, and the weekly profile uses it.</p>
+
+<h2>What you see</h2>
+<ul>
+  <li>On the build's <strong>Parameters</strong> view, the parameters with their values.</li>
+  <li>On the <strong>Image</strong> tab of a Packer build, the box <strong>Parameters set by this build</strong>. When the build made no image: <em>No image, so no parameters.</em></li>
+  <li>In the log: <em>Set the parameters ...</em> for outputs, and <em>1 image built. Parameters set: ...</em> for Packer.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>A <code>tf.output.*</code> parameter is missing.</td><td>The output is sensitive, or the step action was not <strong>Outputs to parameters</strong>. Add that step.</td></tr>
+    <tr><td><code>packer.image.id</code> is missing.</td><td>The build made no image, or Packer failed before it. A <code>null</code> builder makes no image.</td></tr>
+    <tr><td><code>packer.image.region</code> is missing.</td><td>The cloud does not put a region in the image ID (Google Cloud, OpenStack, Docker).</td></tr>
+    <tr><td>The <code>dep.&lt;id&gt;...</code> name does not work.</td><td>Use the ID shown on the dependency, not the display name. See <a href="../projects/project-ids.html">IDs</a>.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="../build-steps/terraform-opentofu.html"><h3>OpenTofu / Terraform step</h3><p>The Outputs to parameters action.</p></a>
+  <a class="card" href="../build-steps/packer.html"><h3>Packer step</h3><p>The image parameters.</p></a>
+  <a class="card" href="build-values.html"><h3>Build values</h3><p>Other parameters of a build.</p></a>
+</div>
+</main>
+</body>
+</html>

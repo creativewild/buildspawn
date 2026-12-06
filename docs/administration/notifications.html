@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="administration/notifications">
+<main class="doc">
+<h1>Notifications</h1>
+<p class="lead">Buildspawn tells people in Microsoft Teams about builds, approvals, agents and more, so nobody has to watch a web page. You set up a connection once, then write rules that say who hears what.</p>
+
+<h2>When to use it</h2>
+<p>Use it when a team should hear about a broken build, a waiting approval or an agent that went offline without opening Buildspawn. It needs no Azure account for channel messages. It works with Microsoft Teams only. Email notifications of a build configuration are a separate feature (see <a href="../projects/feature-notifications.html">Email notifications</a>).</p>
+
+<h2>How it fits together</h2>
+<table>
+  <thead><tr><th>Part</th><th>What it is</th><th>Page</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Connection</strong></td><td>The way Buildspawn reaches Teams. A <em>Teams Workflows link</em> posts to one channel or chat. A <em>Teams bot</em> posts to any channel of your teams, writes to people, and can put Approve and Reject buttons in the card.</td><td><a href="teams-workflows-link.html">Teams Workflows link</a>, <a href="teams-bot.html">Teams bot</a></td></tr>
+    <tr><td><strong>Rule</strong></td><td>Which events go where. A rule has events, a filter, one or more targets and optional quiet hours.</td><td>This page</td></tr>
+    <tr><td><strong>Event</strong></td><td>Something that happened: a build failed, an agent went offline, an approval is waiting.</td><td><a href="../reference/notification-events.html">Notification events</a></td></tr>
+    <tr><td><strong>Card</strong></td><td>The message in Teams. It shows what happened, the facts and buttons that open Buildspawn.</td><td><a href="../reference/notification-events.html">Notification events</a></td></tr>
+    <tr><td><strong>Log</strong></td><td>The last 500 sends with their result.</td><td>This page</td></tr>
+  </tbody>
+</table>
+
+<h2>How to open the page</h2>
+<ol class="steps">
+  <li>Click <strong>Settings</strong> in the top bar.</li>
+  <li>Under <strong>System configuration</strong>, click <strong>Notifications</strong>.</li>
+  <li>The tabs are <strong>Connections</strong>, <strong>Rules</strong> and <strong>Log</strong>. Each tab shows how many items it holds.</li>
+</ol>
+<p>You need the permission <em>Manage notification connections, server rules and the send log</em>. Administrators have it.</p>
+
+<h2>The Connections tab</h2>
+<p>Before you add a connection, the page says <em>Connect Buildspawn to Microsoft Teams</em>. Click <strong>Add Teams Workflows link</strong> or <strong>Add Teams bot</strong>.</p>
+<figure class="shot"><img src="../../assets/shots/administration/notifications-connections-empty.png" alt="The Connections tab before the first connection, with the two Add buttons."><figcaption>The Connections tab before the first connection.</figcaption></figure>
+<p>Each connection is a card. The cards show:</p>
+<table>
+  <thead><tr><th>Item</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Link</strong> (Workflows link)</td><td>The name of the credential that holds the link. The link itself is never shown.</td></tr>
+    <tr><td><strong>Tenant</strong>, <strong>App ID</strong>, <strong>Secret</strong> (bot)</td><td>The Microsoft Entra values and the name of the credential that holds the client secret.</td></tr>
+    <tr><td><strong>Buttons in Teams</strong> (bot)</td><td>The public address, when you set one.</td></tr>
+    <tr><td><strong>Last send</strong></td><td>The result of the last send, with the time.</td></tr>
+    <tr><td><strong>Used by</strong></td><td>How many rules send to this connection.</td></tr>
+    <tr><td><strong>Last 7 days</strong></td><td>How many messages went out, and how many failed.</td></tr>
+  </tbody>
+</table>
+<p>The buttons on a card:</p>
+<ul>
+  <li><strong>Test send</strong> (Workflows link): posts a test card to the channel.</li>
+  <li><strong>Check setup</strong> (bot): runs the checks. See <a href="teams-bot.html">Teams bot</a>.</li>
+  <li><strong>Download Teams app package</strong> (bot): the zip for the Teams admin center.</li>
+  <li><strong>Edit</strong> and <strong>Delete</strong>.</li>
+</ul>
+<figure class="shot"><img src="../../assets/shots/administration/notifications-connections.png" alt="The Connections tab with two Workflows links and a Teams bot."><figcaption>The Connections tab with two Workflows links and a Teams bot.</figcaption></figure>
+<div class="callout note"><p>The link and the client secret are kept as credentials. They are never shown in a page, in a log or in a build log.</p></div>
+
+<h2 id="the-rules-tab">The Rules tab</h2>
+<p>Server rules apply everywhere. Projects and people add their own rules. A target gets <strong>one</strong> message per event, even when several rules match.</p>
+<figure class="shot"><img src="../../assets/shots/administration/notifications-rules.png" alt="The Rules tab with two server rules."><figcaption>The Rules tab. The switch on each row turns a rule on or off.</figcaption></figure>
+<p>Click <strong>New rule</strong>, or <strong>Edit</strong> on a row. The rule editor has these sections.</p>
+<figure class="shot"><img src="../../assets/shots/administration/notifications-rule-editor.png" alt="The New rule editor with the Rule, Events, Filter, Sends to and Quiet hours sections."><figcaption>The rule editor with all its sections.</figcaption></figure>
+
+<h3>Rule</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>Shown in the list and in the log.</td><td>Empty</td><td><code>Game builds</code></td></tr>
+    <tr><td><strong>This rule is on</strong></td><td>Turn it off to keep the rule without sending.</td><td>On</td><td>On</td></tr>
+  </tbody>
+</table>
+
+<h3>Events</h3>
+<p>Tick the events the rule sends. They are grouped as Builds, Approvals, Agents, Cloud, Infrastructure, Queue and Server. A new rule starts with the default events ticked. See <a href="../reference/notification-events.html">Notification events</a> for every event.</p>
+<p>Click <strong>Preview cards</strong> to see how each card looks in Teams, in the light and the dark theme.</p>
+<figure class="shot"><img src="../../assets/shots/administration/notifications-card-preview.png" alt="The Preview dialog of the rule editor with the Build failed card in the light and dark Teams theme."><figcaption>How the card looks in Teams. Buildspawn draws these previews from sample data. Teams may show the card a little differently.</figcaption></figure>
+
+<h3>Filter</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Projects and build configurations</strong></td><td>Full names, separated by commas. Empty means everything.</td><td>Empty</td><td><code>Game, Engine/Core Tests</code></td></tr>
+    <tr><td><strong>Include everything below</strong></td><td>Also match the build configurations and projects inside the ones named.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Agents or pools</strong></td><td>For agent events: pool labels or single agents. Empty means all agents.</td><td>Empty</td><td><code>linux, win-build-01</code></td></tr>
+    <tr><td><strong>Branch or stream pattern</strong></td><td>A glob pattern. <code>*</code> matches any text.</td><td>Empty</td><td><code>//Game/main</code></td></tr>
+    <tr><td><strong>Build result</strong></td><td><em>Any</em>, <em>Failed only</em> or <em>Unstable and failed</em>.</td><td>Any</td><td>Failed only</td></tr>
+  </tbody>
+</table>
+
+<h3>Sends to</h3>
+<p>Add one or more targets:</p>
+<ul>
+  <li><strong>Add connection</strong>: a Workflows link. The message goes to its channel or chat.</li>
+  <li><strong>Add channel...</strong>: pick a Teams bot, a team and a channel. The lists are read from Teams.</li>
+  <li><strong>Add person...</strong>: pick a Teams bot and then <em>The user who started the build</em>, <em>The committers of the build</em> or one Buildspawn user.</li>
+</ul>
+<p>Tick <strong>Mention the starter in channel messages</strong> to @mention the person who started the build. It needs the Teams bot. It is off by default.</p>
+
+<h3>Quiet hours</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>From</strong>, <strong>To</strong></td><td>The quiet period, as hours and minutes.</td><td>Empty (no quiet hours)</td><td><code>22:00</code> to <code>07:00</code></td></tr>
+    <tr><td><strong>Time zone</strong></td><td>Shown, not edited. Server and project rules use the server time zone.</td><td>The server's</td><td>Europe/London</td></tr>
+    <tr><td><strong>Days</strong></td><td>The days the quiet hours apply.</td><td>Every day</td><td>Mon to Fri</td></tr>
+  </tbody>
+</table>
+<p>During quiet hours the rule only collects events. When they end, Buildspawn sends one digest card with up to 20 events. It adds <em>and N more</em> when there are more.</p>
+
+<h2>Rules at three levels</h2>
+<table>
+  <thead><tr><th>Level</th><th>Where</th><th>Who</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Server</strong></td><td>Settings › Notifications › Rules</td><td>Administrators</td></tr>
+    <tr><td><strong>Project</strong></td><td>The project's Settings › Notifications. See <a href="../projects/notifications-tab.html">The Notifications tab</a>.</td><td>People with Configure permission</td></tr>
+    <tr><td><strong>Personal</strong></td><td>Your profile › Notifications. See <a href="my-notifications.html">My notifications</a>.</td><td>Every user, for themselves</td></tr>
+  </tbody>
+</table>
+<p>All levels apply together. Rules of a project reach its sub-projects and build configurations.</p>
+
+<h2>What keeps it quiet</h2>
+<ul>
+  <li>An agent that goes offline and comes back inside the grace period (5 minutes) sends nothing.</li>
+  <li>The same event for the same subject and the same target is not sent again within 10 minutes.</li>
+  <li><em>Still failing</em> is off by default.</li>
+  <li>Sending never slows a build. A Teams outage never fails a build, unless a <a href="../build-steps/teams-notification.html">build step</a> asks for it.</li>
+</ul>
+
+<h2>The Log tab</h2>
+<p>The log lists the last 500 sends: time, event, title, target and result. It keeps titles only, never the message text. Filter with <strong>All</strong>, <strong>Sent</strong> and <strong>Failed</strong>.</p>
+<p>A failed send says why under the title. Buildspawn tries again up to 3 times when the cause may pass (a busy Teams, a timeout). It stops at once for a dead link or a refused sign-in. Use <strong>Send again</strong> on a failed row to send it by hand. After a server restart the row stays, but <strong>Send again</strong> is gone, because message text is not kept.</p>
+<figure class="shot"><img src="../../assets/shots/administration/notifications-log.png" alt="The Log tab with the last sends."><figcaption>The Log tab.</figcaption></figure>
+
+<h2>Health alerts</h2>
+<p>When a connection fails 5 times in a row, an alert appears at the top of the Notifications page. It says what to do, for example <em>This Workflows link no longer exists. Create it again in Teams and update the connection.</em> Click <strong>Open connection</strong> to fix it, or <strong>Dismiss</strong>. See <a href="notifications-troubleshooting.html">Notifications troubleshooting</a>.</p>
+
+<h2>Example</h2>
+<p>You want the build farm channel to hear about agents.</p>
+<ol class="steps">
+  <li>Add a Workflows link named <code>Build farm</code> (see <a href="teams-workflows-link.html">Teams Workflows link</a>).</li>
+  <li>On the <strong>Rules</strong> tab click <strong>New rule</strong>. Name it <code>Agents offline</code>.</li>
+  <li>Under <strong>Events</strong> keep <em>Agent offline</em> and <em>Agent back online</em>. Under <strong>Sends to</strong> click <strong>Add connection</strong> and pick <code>Build farm</code>.</li>
+  <li>Click <strong>Save</strong>. Stop an agent. After 5 minutes the channel shows a red card. When the agent returns, a green one follows.</li>
+</ol>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>No Notifications entry in Settings</td><td>You lack the permission. Ask an administrator.</td></tr>
+    <tr><td>Nothing arrives, the log is empty</td><td>No rule matches. Check the events and the filter, and that the rule is on.</td></tr>
+    <tr><td>Nothing arrives, the log says Failed</td><td>See <a href="notifications-troubleshooting.html">Notifications troubleshooting</a>.</td></tr>
+    <tr><td>A card shows a relative or missing link</td><td>Set the <strong>Buildspawn URL</strong> in <a href="system-settings.html#location">System settings</a>. Teams does not accept links without a full address.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="teams-workflows-link.html">Teams Workflows link</a></li>
+  <li><a href="teams-bot.html">Teams bot</a></li>
+  <li><a href="../projects/notifications-tab.html">The Notifications tab of a project</a></li>
+  <li><a href="my-notifications.html">My notifications</a></li>
+  <li><a href="../build-steps/teams-notification.html">MS Teams notification step</a></li>
+  <li><a href="../reference/notification-events.html">Notification events</a></li>
+  <li><a href="notifications-troubleshooting.html">Notifications troubleshooting</a></li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Notifications tab · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="projects/notifications-tab">
+<main class="doc">
+<h1>The Notifications tab</h1>
+<p class="lead">The Notifications tab of a project sets who is told in Microsoft Teams about the builds of that project and everything below it.</p>
+
+<h2>When to use it</h2>
+<p>Use it when one team should hear about its own builds, for example the Game team in <code>#game-builds</code>. Server rules set by an administrator apply too. The tab adds rules for this project only.</p>
+<div class="callout note"><p>This is not the build feature <a href="feature-notifications.html">Email notifications</a>, which sends email from one build configuration.</p></div>
+
+<h2>How to open it</h2>
+<ol class="steps">
+  <li>Open the project and click <strong>Settings</strong>.</li>
+  <li>Click <strong>Notifications</strong>. It comes after <strong>Variable sets</strong>.</li>
+</ol>
+<p>The tab shows how many rules the project has. Everyone who can see the project can read the page. You need the <strong>Configure</strong> permission to add or change rules. The root project has no Notifications tab; use the server rules on <a href="../administration/notifications.html">Settings › Notifications</a>.</p>
+<figure class="shot"><img src="../../assets/shots/projects/notifications-tab.png" alt="The Notifications tab of the project Game with one own rule and two inherited rules."><figcaption>The Notifications tab of a project, with its own rule and the locked rules from the server.</figcaption></figure>
+
+<h2>What the page shows</h2>
+<table>
+  <thead><tr><th>Part</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Rules of this project</strong></td><td>The rules of the project, each with a switch, its events, filter and targets. Click <strong>Edit</strong> to change one.</td></tr>
+    <tr><td><strong>Inherited rules</strong></td><td>Rules from the server (<em>From server rules</em>) and from parent projects. They are locked and marked <em>Read only</em>. Change them where they are defined.</td></tr>
+    <tr><td><strong>New rule</strong></td><td>Adds a rule to this project.</td></tr>
+  </tbody>
+</table>
+
+<h2>How to add a rule</h2>
+<ol class="steps">
+  <li>Click <strong>New rule</strong>.</li>
+  <li>Type a name. Tick the events. A new rule starts with the default events (see <a href="../reference/notification-events.html">Notification events</a>).</li>
+  <li>The filter already points at this project and everything below it. Narrow it with a branch pattern or a build result if you need.</li>
+  <li>Under <strong>Sends to</strong> add a connection, a channel or a person. The connections are the ones an administrator made.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/projects/notifications-tab-rule-editor.png" alt="The rule editor of the project Game with Sends to showing the Teams bot, team and channel pickers."><figcaption>The rule editor of a project. Add channel shows the bot, the team and the channel to choose.</figcaption></figure>
+<p>All fields are the same as in the server rule editor. See <a href="../administration/notifications.html#the-rules-tab">Notifications: the Rules tab</a>.</p>
+
+<h2>How rules combine</h2>
+<ul>
+  <li>All rules that match apply: server, parents and this project.</li>
+  <li>A target gets one message per event, even when two rules match.</li>
+  <li>Rules of a project reach its sub-projects and build configurations.</li>
+</ul>
+
+<h2>Example</h2>
+<p>The project <code>Games</code> has the rule <em>Games failed or fixed</em>. It sends <em>Build failed</em>, <em>Build fixed</em> and <em>Approval waiting</em> of <code>Games</code> and below to <code>#Builds in Engineering</code>. The server rule <em>Agents offline</em> shows below it, locked. A build in <code>Games/Build</code> fails. The channel gets one card.</p>
+
+<h2>What you see when it runs</h2>
+<p>Cards arrive in the channel. The send is in the <strong>Log</strong> tab of <strong>Settings › Notifications</strong> with the title and the target.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>No <strong>New rule</strong> button</td><td>You lack the Configure permission on the project.</td></tr>
+    <tr><td>The channel list is empty when you add a channel</td><td>No Teams bot exists yet, or it cannot read teams. Ask an administrator to run <strong>Check setup</strong>.</td></tr>
+    <tr><td>Nothing arrives</td><td>See <a href="../administration/notifications-troubleshooting.html">Notifications troubleshooting</a>.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="../administration/notifications.html">Notifications</a></li>
+  <li><a href="../reference/notification-events.html">Notification events</a></li>
+  <li><a href="feature-notifications.html">Email notifications (build feature)</a></li>
+  <li><a href="../how-to/notify-agent-offline-teams.html">Tell a channel when an agent goes offline</a></li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Infrastructure tab · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="projects/infrastructure-tab">
+<main class="doc">
+<h1>The Infrastructure tab</h1>
+<p class="lead">One place in a project for the infrastructure it manages: workspaces, inventories, runs and the plans that wait for approval.</p>
+
+<h2>What it is</h2>
+<p>Every project has an <strong>Infrastructure</strong> tab, after <strong>Build History</strong>. It gathers what the <a href="../build-steps/terraform-opentofu.html">OpenTofu / Terraform</a>, <a href="../build-steps/ansible.html">Ansible</a> and <a href="../build-steps/packer.html">Packer</a> steps use. Everything on it belongs to this project and the projects inside it.</p>
+<figure class="shot"><img src="../../assets/shots/projects/infrastructure-tab.png" alt="A project page with the Infrastructure tab selected, showing the Workspaces page."><figcaption>The Infrastructure tab of a project, on the Workspaces page.</figcaption></figure>
+
+<h2>The menu</h2>
+<p>A menu on the left of the tab has these pages. A number next to a name counts what is on it.</p>
+<table>
+  <thead><tr><th>Page</th><th>What it holds</th><th>Read more</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Workspaces</strong></td><td>One card for each infrastructure configuration, with its state, drift and lock.</td><td><a href="infra-workspaces.html">Workspaces</a></td></tr>
+    <tr><td><strong>Inventories</strong></td><td>The machine lists Ansible steps use.</td><td><a href="infra-inventories.html">Inventories</a></td></tr>
+    <tr><td><strong>Runs</strong></td><td>Every plan, apply, drift check, playbook and image build of the project.</td><td><a href="infra-runs.html">Runs</a></td></tr>
+    <tr><td><strong>Approvals</strong></td><td>Plans that wait for a decision, and decisions of the last 7 days.</td><td><a href="infra-approvals.html">Plan approvals</a></td></tr>
+  </tbody>
+</table>
+<p><strong>Variable sets</strong> are not in this menu. They are in the project's <strong>Settings</strong>, next to <strong>Connections</strong>. See <a href="infra-variable-sets.html">Variable sets</a>.</p>
+
+<h2>Who can do what</h2>
+<p>You see the tab when you can read the project. What you may do on it depends on the four <strong>Infrastructure</strong> permissions:</p>
+<table>
+  <thead><tr><th>Permission</th><th>What it allows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>View plans</strong></td><td>See the plan of builds and the plan and state of workspaces.</td></tr>
+    <tr><td><strong>Approve</strong></td><td>Approve or reject plans that wait for approval.</td></tr>
+    <tr><td><strong>Configure</strong></td><td>Create and change workspaces and variable sets.</td></tr>
+    <tr><td><strong>Manage state</strong></td><td>Unlock the state of a workspace.</td></tr>
+  </tbody>
+</table>
+<p>See <a href="../administration/users-and-permissions.html#infra-permissions">Users and permissions</a> for who has them by default.</p>
+
+<h2>Set it up</h2>
+<ol class="steps">
+  <li>Open the project and click <strong>Infrastructure</strong>.</li>
+  <li>On <strong>Workspaces</strong>, click <strong>New workspace</strong>. See <a href="infra-workspaces.html">Workspaces</a>.</li>
+  <li>Add a cloud connection on <strong>Settings › Connections</strong> of the project if the configuration needs cloud credentials.</li>
+  <li>Add variable sets on <strong>Settings › Variable sets</strong> if several steps share variables.</li>
+</ol>
+
+<h2>Example</h2>
+<p>The project <em>Build infrastructure</em> has the workspace <em>network-eu</em> (OpenTofu, S3 state), the inventory <em>Windows builders</em> and the variable set <em>console-sdk</em>. The build configurations of games live in other projects. They read the outputs of <em>network-eu</em> as parameters, and use the inventory in an Ansible step only if they sit inside <em>Build infrastructure</em>: inventories are per project.</p>
+
+<h2>What you see</h2>
+<ul>
+  <li>A card for each workspace, and chips above them: how many workspaces, how many have <em>drift found</em>, how many are <em>state locked</em> and how many <em>approvals waiting</em>.</li>
+  <li>The same pending plans also show on the <a href="../running-builds/queue.html">Build Queue</a> page, in the card <strong>Waiting for approval</strong>.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>There is no <strong>New workspace</strong> button.</td><td>You need the <strong>Infrastructure › Configure</strong> permission on the project, or <strong>Configure</strong> of the project itself.</td></tr>
+    <tr><td>A build configuration cannot find an inventory or a workspace.</td><td>They are per project. Move the build configuration into the project, or into a project below it, or make the item in a project above it.</td></tr>
+    <tr><td>The tab is missing.</td><td>The infrastructure plugin is not installed on the server. Check <strong>Settings › Plugins</strong>.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="infra-workspaces.html"><h3>Workspaces</h3><p>The first thing to set up.</p></a>
+  <a class="card" href="infra-runs.html"><h3>Runs</h3><p>The history of infrastructure work.</p></a>
+  <a class="card" href="infra-approvals.html"><h3>Plan approvals</h3><p>Decide on plans.</p></a>
+  <a class="card" href="build-approval.html"><h3>Build approval</h3><p>The same idea for any build.</p></a>
+</div>
+</main>
+</body>
+</html>

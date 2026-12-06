@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first Google Cloud pool · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/cloud-first-gcp-pool">
+<main class="doc">
+<h1>Your first Google Cloud pool</h1>
+<p class="lead">Connect a Google Cloud project, make a cloud and a profile, link a pool, and watch a build start a Compute Engine machine.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>A Google Cloud project and a region such as <code>europe-west1</code>.</li>
+  <li>The Compute Engine API turned on, and a network where machines can reach this Buildspawn server.</li>
+  <li>An image from your project or from a public image project.</li>
+  <li>A pool in Buildspawn to serve (see <a href="../agents/pools.html">Pools</a>).</li>
+</ul>
+<h2>Steps</h2>
+<ol class="steps">
+  <li>In IAM, make a service account for Buildspawn. Give it <code>roles/compute.instanceAdmin.v1</code> on the project, and <code>roles/iam.serviceAccountUser</code> on the service account the machines will use.</li>
+  <li>Make a JSON key for the service account. If this server runs on Compute Engine, you can use its attached service account instead and skip the key.</li>
+  <li>In Buildspawn open <strong>Settings › Root project › Credentials</strong> and add a <strong>Google service account key</strong>: paste the whole JSON.</li>
+  <li>Open <strong>Connections</strong> and add a <strong>Google Cloud project</strong>: <strong>Project ID</strong>, <strong>Region</strong> <code>europe-west1</code>, and the credentials.</li>
+  <li>Click <strong>Test connection</strong>. Wait for <em>The account has every right Cloud Agents needs.</em></li>
+  <li>Open <strong>Agents › Clouds › New cloud</strong>. Pick <strong>Google Cloud</strong>, the connection, a name such as <code>gcp-test</code>, the region and a machine cap of <code>3</code>.</li>
+  <li>First profile <code>linux-small</code>: Linux, size <code>e2-standard-2</code>, On-demand, your image. In <strong>Network</strong> type the network and subnet. Fill in <strong>Network tags</strong> if your firewall rules use tags.</li>
+  <li>Pick your pool, set <strong>Maximum</strong> <code>2</code> and <strong>Idle timeout</strong> <code>5</code>. Tick <strong>Start one machine now to test the profile</strong>.</li>
+  <li>Click <strong>Create cloud</strong> and watch the Machines tab.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-connection-gcp.png" alt="The Google Cloud connection form."><figcaption>The Google Cloud connection: project ID, region and credentials.</figcaption></figure><figure class="shot"><img src="../../assets/shots/agents/cloud-profile-network-gcp.png" alt="The Network section of a Google Cloud profile."><figcaption>The Network section of a Google Cloud profile.</figcaption></figure>
+<h2>Fields you used</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Project ID</strong></td><td>Your project.</td><td>Empty</td><td><code>my-studio-ci</code></td></tr>
+    <tr><td><strong>Service account (profile)</strong></td><td>The account the machines run as. <em>default</em> is the Compute Engine default account, with identity tokens only. A named account gets full API scope, so its roles decide.</td><td>Empty</td><td><code>builder@my-studio-ci.iam.gserviceaccount.com</code></td></tr>
+    <tr><td><strong>Network tags (profile)</strong></td><td>Tags for firewall rules.</td><td>Empty</td><td><code>buildspawn-agents</code></td></tr>
+    <tr><td><strong>Instance template (profile)</strong></td><td>An instance template to start from.</td><td>Empty</td><td><code>build-template</code></td></tr>
+    <tr><td><strong>Sizes</strong></td><td>Machine types, in order.</td><td>Empty</td><td><code>e2-standard-2</code></td></tr>
+  </tbody>
+</table>
+<h2>Example</h2>
+<p>A build waits. Buildspawn starts <code>e2-standard-2</code> in a zone of <code>europe-west1</code> that is up. The machine has no external address unless you tick <strong>Public address</strong>. On stop it is deleted with its boot disk; cache disks stay.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>On the pool card the status goes <em>Ready</em>, then <em>Scaling up (1 starting)</em> when a build waits.</li>
+  <li>On the Machines tab the machine goes <em>Creating</em>, <em>Starting</em>, <em>Connecting</em>, <em>Idle</em>, then <em>Running build</em>.</li>
+  <li>After the idle timeout the machine goes <em>Stopping</em> and <em>Stopped</em>. It then appears under <strong>Show history</strong>.</li>
+  <li>The Overview tab shows the estimated spend for the period.</li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>signs in, but cannot start machines. Missing rights: ...</em></strong></td><td>Grant the two roles named in the message.</td></tr>
+    <tr><td><strong><em>Rights not checked: ...</em></strong></td><td>The Resource Manager API is off. Machines may still work; start one to test.</td></tr>
+    <tr><td><strong><em>No image matches X in project Y.</em></strong></td><td>Check the image name and project.</td></tr>
+    <tr><td><strong><em>Cloud quota reached</em></strong></td><td>Raise the CPU quota of the region.</td></tr>
+  </tbody>
+</table><p>More on <a href="../agents/cloud-troubleshooting.html">Cloud troubleshooting</a>.</p>
+</main>
+</body>
+</html>

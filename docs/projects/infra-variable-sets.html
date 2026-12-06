@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variable sets · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="projects/infra-variable-sets">
+<main class="doc">
+<h1>Variable sets</h1>
+<p class="lead">A variable set is a named list of variables that workspaces and steps share, with secret values kept safe and masked in logs.</p>
+
+<h2>What a variable set is</h2>
+<p>Use a variable set when several workspaces or steps need the same values, such as the region, a network ID or a password. You write them once and tick the set where it is needed. The variable sets of a project can be used by that project and the projects below it.</p>
+<p>Where a set is used:</p>
+<ul>
+  <li>A <a href="infra-workspaces.html">workspace</a>: ticked under <strong>Cloud and variables</strong>. <strong>Tool variables</strong> reach OpenTofu or Terraform as <code>TF_VAR_</code> variables. <strong>Environment variables</strong> reach it as they are.</li>
+  <li>An <a href="../build-steps/ansible.html">Ansible step</a>: its variables are passed as extra variables.</li>
+  <li>A <a href="../build-steps/packer.html">Packer step</a>: tool variables reach Packer as <code>PKR_VAR_</code> variables, environment variables as they are.</li>
+</ul>
+<p>Values never go on a command line.</p>
+<figure class="shot"><img src="../../assets/shots/projects/infra-variable-sets.png" alt="The Variable sets page with two set cards, one with a sensitive variable."><figcaption>Two variable sets; the second one holds a credential and a sensitive variable.</figcaption></figure>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open the project and click <strong>Settings</strong>, then <strong>Variable sets</strong> (next to <strong>Connections</strong>).</li>
+  <li>Click <strong>New variable set</strong>. You need the <strong>Infrastructure › Configure</strong> permission.</li>
+  <li>Type a <strong>Name</strong> and a <strong>Description</strong>.</li>
+  <li>Click <strong>Add variable</strong> for each variable and fill in its row (below).</li>
+  <li>Click <strong>Save</strong>.</li>
+  <li>Tick the set on a workspace, or type its ID in an Ansible step, or add it with the <strong>Add</strong> list of a Packer step.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/projects/infra-variable-set-dialog.png" alt="The variable set dialog with a tool variable, an environment variable and a credential."><figcaption>The variable set dialog with its rows.</figcaption></figure>
+
+<h2>Every field</h2>
+<h3>The set</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Name</strong></td><td>At most 80 characters.</td><td>None</td><td><code>network-vars</code></td></tr>
+    <tr><td><strong>Description</strong></td><td>Free text.</td><td>Empty</td><td><code>Values for the Ireland network</code></td></tr>
+  </tbody>
+</table>
+<h3>A variable (one row)</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Kind</strong></td><td><strong>Tool variable</strong>: a variable of the configuration or template. <strong>Environment variable</strong>: set in the environment as it is.</td><td>Tool variable</td><td>Tool variable</td></tr>
+    <tr><td><strong>Name</strong></td><td>Letters, digits and underscores, starting with a letter.</td><td>None</td><td><code>region</code></td></tr>
+    <tr><td><strong>Type</strong></td><td><strong>Text</strong>, <strong>HCL</strong> (a list or a map written as OpenTofu or Terraform reads it) or <strong>Credential</strong> (a secret read when the build runs).</td><td>Text</td><td>HCL</td></tr>
+    <tr><td><strong>Value or credential ID</strong></td><td>The value, or for a credential the ID of a secret text credential.</td><td>Empty</td><td><code>eu-west-1</code></td></tr>
+    <tr><td><strong>Sensitive</strong></td><td>The value is never shown again after it is saved, and is masked in logs. A saved sensitive text value is kept encrypted.</td><td>Off</td><td>On for a password</td></tr>
+  </tbody>
+</table>
+<p>To change a sensitive text variable and keep its value, leave the value box empty.</p>
+
+<h2>Example</h2>
+<p>The set <em>network-vars</em> holds:</p>
+<table>
+  <thead><tr><th>Kind</th><th>Name</th><th>Type</th><th>Value</th><th>Sensitive</th></tr></thead>
+  <tbody>
+    <tr><td>Tool variable</td><td><code>region</code></td><td>Text</td><td><code>eu-west-1</code></td><td>No</td></tr>
+    <tr><td>Tool variable</td><td><code>subnets</code></td><td>HCL</td><td><code>["10.0.1.0/24", "10.0.2.0/24"]</code></td><td>No</td></tr>
+    <tr><td>Tool variable</td><td><code>db_password</code></td><td>Credential</td><td><code>prod-db-pass</code></td><td>Yes</td></tr>
+    <tr><td>Environment variable</td><td><code>TF_LOG_PATH</code></td><td>Text</td><td><code>tf.log</code></td><td>No</td></tr>
+  </tbody>
+</table>
+
+<h2>What you see</h2>
+<ul>
+  <li>Each set is a card with its variables in a table: <strong>Name</strong>, <strong>Kind</strong>, <strong>Value</strong>, <strong>Type</strong>, <strong>Sensitive</strong>. A sensitive value is shown as hidden.</li>
+  <li>A chip says <strong>Not used</strong> or <strong>Used by</strong> and the workspaces.</li>
+  <li>In build logs the values of sensitive variables are masked.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>The set is used by ... Remove it from those workspaces first.</em></td><td>Untick the set on those workspaces, then delete it.</td></tr>
+    <tr><td><em>"..." cannot be a variable name: use letters, digits and underscores, starting with a letter.</em></td><td>Rename the variable.</td></tr>
+    <tr><td><em>A variable set needs a name of at most 80 characters.</em></td><td>Shorten the name.</td></tr>
+    <tr><td><em>The variable set ... is not in this project or a project above it.</em> (Packer)</td><td>Variable sets are per project and below. Make the set in the project of the build configuration, or above.</td></tr>
+    <tr><td>There is no <strong>New variable set</strong> button.</td><td>You need the <strong>Infrastructure › Configure</strong> permission.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="infra-workspaces.html"><h3>Workspaces</h3><p>Tick a set on a workspace.</p></a>
+  <a class="card" href="../build-steps/packer.html"><h3>Packer step</h3><p>Variable sets as PKR_VAR_ variables.</p></a>
+  <a class="card" href="../build-steps/ansible.html"><h3>Ansible playbook step</h3><p>Variable sets as extra variables.</p></a>
+</div>
+</main>
+</body>
+</html>

@@ -17,8 +17,8 @@
 
 <h2>Read the queue</h2>
 <figure class="shot">
-  <img src="../../assets/shots/running-builds/queue.png" alt="The Build Queue page with one queued build, Engine » Linux Server Build, with its wait reason, a Why is it waiting? link and a Move to top button">
-  <figcaption>The Build Queue. The build waits for an executor on a Linux agent.</figcaption>
+  <img src="../../assets/shots/running-builds/queue.png" alt="The Build Queue page with the pools on the left and one queued build, Engine » Linux Server Build, with its wait reason, a Why is it waiting? link and a Move to top button">
+  <figcaption>The Build Queue. The build waits because its Linux agent is offline.</figcaption>
 </figure>
 <p>Each row is one waiting build:</p>
 <table>
@@ -37,6 +37,8 @@
 
 <p>The card title shows how many builds wait. On its right it shows how many builds run and how many executors are free, for example <em>No builds running &middot; 3 of 3 executors free</em>. When the queue is empty, the page says <em>No builds in the queue</em> and shows the free capacity. When the server is shutting down, it says no further builds will be performed.</p>
 <p>A build whose position you set by hand shows a marker: <em>Placed by hand: keeps this position until it starts</em>. A build configuration with a build priority shows <em>Priority N</em>. Side builds of a Parallel block wait in the queue like any other build, and show as <em>Side build of #N</em> under their main build.</p>
+
+<p>A build that waits for a person to approve it shows <em>Waiting for approval</em> and an <strong>Approve or reject</strong> link in place of <em>Why is it waiting?</em>. Above the list, a card <strong>Waiting for approval</strong> lists these builds, together with plans of infrastructure steps. See <a href="../projects/build-approval.html">Build approval</a>.</p>
 
 <h2>The order</h2>
 <p>Builds start in this order:</p>

@@ -38,7 +38,7 @@
   <li>The parent starts one <em>batch</em> build per batch. Each batch fetches the sources on its own agent, works out its share of the test classes and runs your steps.</li>
   <li>The parent waits, adds up the test counts and the durations, and ends with the worst result of the batches.</li>
 </ol>
-<p>Notifications, such as email, run once on the parent with the merged result.</p><h2>A worked example</h2>
+<p>Notifications, such as email, run once on the parent with the merged result.</p><h2>Example</h2>
 <p><strong>Unit Tests</strong> has a Maven step. The studio sets <strong>Number of batches</strong> to <code>4</code>. Maven gets <code>-Dtest=</code> with the classes of its batch. For a step that runs a game test runner, the script reads the include file:</p><pre><code>$classes = Get-Content $env:BUILDSPAWN_PARALLEL_INCLUDE_FILE
 .\RunTests.exe --classes ($classes -join ",")</code></pre>
 <h2>What you see when it runs</h2>

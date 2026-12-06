@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The whole chain: network, image, pool, nightly build · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/infra-whole-chain">
+<main class="doc">
+<h1>The whole chain: network, image, pool, nightly build</h1>
+<p class="lead">Put the infrastructure features together: OpenTofu makes the network, Packer bakes the image, a cloud pool starts machines from it, and the nightly build finds them ready.</p>
+
+<h2>The picture</h2>
+<ol>
+  <li>A workspace makes the <strong>network</strong> and gives out its IDs as parameters.</li>
+  <li>A Packer build configuration bakes a <strong>Windows image</strong> in that network, once a week.</li>
+  <li>A cloud <strong>profile</strong> uses the newest successful image.</li>
+  <li>A <strong>pool</strong> scales machines of that profile up and down.</li>
+  <li>An optional <strong>Ansible</strong> playbook does small changes on the machines.</li>
+  <li>The <strong>nightly build</strong> at 02:00 finds machines warm and connected.</li>
+</ol>
+<p>Each part is its own page. This page shows how they connect. Do them in this order, and test each one before the next.</p>
+<figure class="shot"><img src="../../assets/shots/projects/infrastructure-tab.png" alt="The project Build infrastructure with the Infrastructure tab and its build configurations in the tree."><figcaption>The project Build infrastructure: the Infrastructure tab and the build configurations in the tree.</figcaption></figure>
+
+<h2>Steps</h2>
+<ol class="steps">
+  <li><strong>The network.</strong> In a project <em>Build infrastructure</em>, make the workspace <em>network</em> (OpenTofu, Buildspawn state or S3). Plan and apply makes the VPC or network, subnets, security groups and buckets. The security group allows egress to your server only, and ports 22 and 5986 from the setup subnet if you use Ansible. Run <strong>Outputs to parameters</strong> so <code>subnet_id</code> and <code>sg_id</code> become <code>tf.output.subnet_id</code> and <code>tf.output.sg_id</code>. See <a href="infra-network-with-opentofu.html">Build a network with OpenTofu</a>.</li>
+  <li><strong>The image.</strong> Make the build configuration <em>Bake Windows UE5 image</em> with a <strong>Packer</strong> step. Give the template its <code>subnet_id</code> from the network build. Add the network build as a dependency, so its parameters arrive as <code>dep.&lt;id&gt;.tf.output.subnet_id</code>, and pass them in <strong>Variables</strong> (<code>subnet_id = %dep.&lt;id&gt;.tf.output.subnet_id%</code>). Add a weekly schedule trigger. See <a href="infra-bake-windows-image-packer.html">Bake a Windows image with Packer</a>.</li>
+  <li><strong>The profile.</strong> On the <strong>Clouds</strong> tab of the <strong>Agents</strong> section, open the Profiles page and make a profile <em>win-ue5</em>. Set its <strong>Image</strong> to the image of the bake build configuration, last successful. Take the subnet and the security group from the workspace outputs. Tick <strong>Buildspawn agent already in this image</strong>. Add a cache disk if your build keeps a large cache.</li>
+  <li><strong>The pool.</strong> On the pool <em>Windows builders</em>, open the <strong>Cloud agents</strong> card and link the profile <em>win-ue5</em>. Set machines warm 0, a maximum such as 12, a schedule such as Monday to Friday 01:30 to 03:00 with 6 warm, an idle time such as 15 minutes and a monthly budget. See <a href="../agents/clouds.html">Clouds</a>.</li>
+  <li><strong>Ansible (optional).</strong> Make the inventory <em>Windows builders</em> of kind <strong>Buildspawn machines</strong> for the pool. Use a playbook for small changes, either as the profile's setup playbook or in a weekly build configuration. See <a href="infra-configure-machines-ansible.html">Configure machines with Ansible</a>.</li>
+  <li><strong>The nightly build.</strong> A build configuration with a schedule at 02:00 and an agent requirement for the pool. The six warm machines are connected and builds start at once. More machines start as builds wait. Machines stop when idle for the time you set.</li>
+</ol>
+
+<h2>Example</h2>
+<table>
+  <thead><tr><th>Part</th><th>Name</th><th>Key settings</th></tr></thead>
+  <tbody>
+    <tr><td>Workspace</td><td><code>network</code></td><td>OpenTofu, Buildspawn state, 1 approval by <code>infra-leads</code></td></tr>
+    <tr><td>Build configuration</td><td><code>Bake Windows UE5 image</code></td><td>Packer step, template <code>packer/aws-windows.pkr.hcl</code>, weekly</td></tr>
+    <tr><td>Profile</td><td><code>win-ue5</code></td><td>Image from the bake build configuration, agent already in image</td></tr>
+    <tr><td>Pool</td><td><code>Windows builders</code></td><td>Warm 0, maximum 12, Monday to Friday 01:30 to 03:00 warm 6, idle 15 minutes</td></tr>
+    <tr><td>Inventory</td><td><code>Windows builders</code></td><td>Buildspawn machines</td></tr>
+    <tr><td>Build configuration</td><td><code>Nightly</code></td><td>Schedule 02:00, runs on the pool</td></tr>
+  </tbody>
+</table>
+
+<h2>What you see</h2>
+<ul>
+  <li>After the network apply, the workspace card shows the outputs. After the weekly bake, the <strong>Image</strong> tab shows the new image, and the profile uses it for the next machine that starts.</li>
+  <li>At 01:30 the pool starts six machines from the image. At 02:00 the nightly build starts without waiting.</li>
+  <li>After the last build, machines stop when idle for the set time.</li>
+  <li>The drift check of the <em>network</em> workspace tells you if someone changed the network by hand.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The Packer step has no <code>subnet_id</code>.</td><td>The dependency parameter name has the ID of the dependency in it. Check it on the <strong>Dependencies</strong> and <strong>Parameters</strong> tabs.</td></tr>
+    <tr><td>Machines start but the agent does not join.</td><td>Check that the security group lets the machine reach your server, and that <strong>agent already in this image</strong> is ticked.</td></tr>
+    <tr><td>The pool uses an old image.</td><td>The profile takes the last <em>successful</em> bake. Check that the latest bake build succeeded.</td></tr>
+    <tr><td>A plan waits and the chain stops.</td><td>An approver has not decided. See <a href="../projects/infra-approvals.html">Plan approvals</a>.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="infra-network-with-opentofu.html"><h3>Build a network with OpenTofu</h3><p>Step 1.</p></a>
+  <a class="card" href="infra-bake-windows-image-packer.html"><h3>Bake a Windows image with Packer</h3><p>Step 2.</p></a>
+  <a class="card" href="infra-configure-machines-ansible.html"><h3>Configure machines with Ansible</h3><p>Step 5.</p></a>
+  <a class="card" href="../reference/infra-parameters.html"><h3>Infrastructure parameters</h3><p>How values pass between builds.</p></a>
+</div>
+</main>
+</body>
+</html>

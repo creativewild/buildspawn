@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Godot report · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="game-builds/godot-report">
+<main class="doc">
+<h1>The Godot report</h1>
+<p class="lead">Every build with a <a href="godot.html">Godot step</a> gets a Godot card on its Overview and a Godot report tab: one verdict, each preset's result and size, the change against the build before, and the time each part took.</p>
+
+<h2>When to use it</h2>
+<p>Read the card first when a Godot build fails. It says which preset failed and why, with the first error of that run, so you seldom need the whole log. Use the report tab to see which files an export wrote and which part of the step got slower.</p>
+
+<h2>The Godot card</h2>
+<p>Open a build. The <strong>Godot</strong> card is the first card of the <strong>Overview</strong>, above <strong>Build steps</strong>. A build with two Godot steps has one card per step.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-card.png" alt="The Godot card: 1 of 3 presets failed: Linux, with Windows Desktop and Android ok and the Linux error about missing export templates"><figcaption>Two presets exported, one failed.</figcaption></figure>
+<table>
+  <thead><tr><th>Part</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td>Verdict</td><td>One line that says how the step ended, with the time. Under it, links to the <strong>Godot report</strong> tab and to <strong>Open the end of the log</strong>, where the step lists its runs and its errors again.</td></tr>
+    <tr><td>Figures</td><td>The <strong>Godot</strong> version, the <strong>Output</strong> size of all exports, and the time of <strong>Import</strong>, <strong>C# build</strong> and <strong>Export</strong>.</td></tr>
+    <tr><td>Presets</td><td>One row per preset: <strong>Preset</strong> and its mode, <strong>Result</strong> (ok or failed), <strong>Output</strong>, <strong>Size</strong>, <strong>Change vs #N</strong> against the last build with a report, <strong>Pack</strong> (the <code>.pck</code> beside an executable) and <strong>Time</strong>.</td></tr>
+    <tr><td>First error</td><td>For each failed run, its first error, with the file and line when Godot gave one. <em>The other N presets were still exported</em> says the step went on.</td></tr>
+    <tr><td>Templates note</td><td>When only some platforms have no export templates, a line under the table says so, with <strong>Add the templates on Tools</strong>.</td></tr>
+  </tbody>
+</table>
+
+<h3>The verdicts</h3>
+<table>
+  <thead><tr><th>Verdict</th><th>What happened</th></tr></thead>
+  <tbody>
+    <tr><td><strong>N presets exported</strong></td><td>Every ticked preset exported and passed the checks, with the export time.</td></tr>
+    <tr><td><strong>N of M presets failed:</strong> <em>names</em></td><td>Some presets failed. The others still exported, unless <strong>Stop at the first failed preset</strong> is on.</td></tr>
+    <tr><td><strong>Export templates for Godot 4.7.2 are missing on</strong> <em>agent</em></td><td>Nothing was exported because the templates of that exact version are not on the agent. See below.</td></tr>
+    <tr><td><strong>C# build failed</strong></td><td>The C# code did not compile. The first compiler error is shown with its file, line and column.</td></tr>
+    <tr><td><strong>Check scripts failed</strong></td><td>A GDScript file has a parse error. The script and line are shown.</td></tr>
+    <tr><td><strong>Tests passed</strong></td><td>Run tests: every test passed.</td></tr>
+    <tr><td><strong>Some tests failed: the Test Result tab lists them</strong></td><td>Run tests: the add-on reported failed tests. The build is unstable.</td></tr>
+    <tr><td><strong>Import done</strong>, <strong>Scripts checked</strong>, <em>script</em> <strong>done</strong></td><td>Import only, Check scripts and Run a script finished.</td></tr>
+  </tbody>
+</table>
+
+<h3>Missing export templates</h3>
+<p>When no preset could export because the templates are missing, the card shows where Godot looked and what to do.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-card-templates.png" alt="The Godot card: Export templates for Godot 4.7.2 are missing on win-build-01, with the folder Godot looked in and the button Add the templates on Tools"><figcaption>The templates of the version are not on the agent.</figcaption></figure>
+<p>Click <strong>Add the templates on Tools</strong>, open the version and click <strong>Add templates</strong>. Every agent unpacks them on its next build.</p>
+
+<h3>A C# error</h3>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-card-csharp.png" alt="The Godot card: C# build failed, with the compiler error CS0029 in Player.cs at line 15"><figcaption>The compiler's first error, with its file and line.</figcaption></figure>
+
+<h3>Packs and patches</h3>
+<p>When the step makes a patch, the card compares it with the full pack: the <strong>Full pack</strong> size, the <strong>Patch</strong> size and its share of the full pack, and <strong>Patch against</strong>, the build and file it was made against. A bar per preset shows the sizes side by side. When nothing changed since the packs, Godot writes no patch: the run is done and its row says <em>No changes since the base</em>.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-card-patch.png" alt="The Godot card: 2 presets exported, a full pack of 1.6 MB and a patch of 7.1 KB, 0.4 % of the full pack, made against build 1"><figcaption>A 7.1 KB patch against a 1.6 MB pack.</figcaption></figure>
+
+<h2>The Godot report tab</h2>
+<p>Click <strong>Godot report</strong> on the card, or the <strong>Godot report</strong> tab of the build.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-report-tab.png" alt="The Godot report tab with the preset picker, the Linux failure, the files of Windows Desktop and the times compared with the last 10 builds"><figcaption>The Godot report tab.</figcaption></figure>
+<table>
+  <thead><tr><th>Part</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td>Heading</td><td>The Godot version and the build it is compared with.</td></tr>
+    <tr><td>Preset picker</td><td>One button per preset. A red dot marks a failed one. Pick a preset to see its files.</td></tr>
+    <tr><td>Failures</td><td>Each failed run with its error.</td></tr>
+    <tr><td><strong>Files</strong></td><td>The files the picked preset wrote: <strong>File</strong>, <strong>What it is</strong> (Game executable, Pack, Console wrapper, C# runtime, Android package, WebAssembly, Web page and so on), <strong>Size</strong>, <strong>Change vs #N</strong>, and the <strong>Total</strong>. <strong>Open in artifacts</strong> opens the build's artifacts.</td></tr>
+    <tr><td><strong>Times</strong></td><td>Each part of the step (Import, Check scripts, C# build, each export) with <strong>This build</strong>, <strong>Usual</strong> (the average of the last 10 builds) and the <strong>Change</strong>. <strong>Open in log</strong> opens the Console Output.</td></tr>
+  </tbody>
+</table>
+
+<h2>Statistics</h2>
+<p>The build configuration's <strong>Statistics</strong> tab has two Godot charts, so you can follow the size of the game and the time of each part across builds: <strong>Godot export size</strong> (All exports, Pack and Patch) and <strong>Godot times</strong> (Import, Check scripts, C# build and Export). They are drawn from these values, which the step records for each build:</p>
+<table>
+  <thead><tr><th>Value</th><th>What it is</th></tr></thead>
+  <tbody>
+    <tr><td><code>godot.size.total</code></td><td>The size of every file the exports wrote, in bytes.</td></tr>
+    <tr><td><code>godot.size.pack</code></td><td>The size of the packs (Pack mode).</td></tr>
+    <tr><td><code>godot.size.patch</code></td><td>The size of the patches (Patch mode).</td></tr>
+    <tr><td><code>godot.time.import</code></td><td>The time of the Import block, in milliseconds.</td></tr>
+    <tr><td><code>godot.time.check</code></td><td>The time of Check scripts.</td></tr>
+    <tr><td><code>godot.time.csharp</code></td><td>The time of the C# build.</td></tr>
+    <tr><td><code>godot.time.export</code></td><td>The time of all exports.</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-statistics.png" alt="The Statistics tab of a build configuration with the Godot export size and Godot times charts"><figcaption>The Godot charts of the Statistics tab.</figcaption></figure>
+
+<h2>Test results</h2>
+<p>With <strong>Run tests</strong>, the add-on's JUnit report is recorded as the build's test results. When tests fail, the build is unstable and the card says <strong>Some tests failed: the Test Result tab lists them</strong>.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-card-tests.png" alt="The Godot card of a test run: Some tests failed: the Test Result tab lists them"><figcaption>A test run with one failed test.</figcaption></figure>
+<p>Open the <strong>Test Result</strong> tab of the build to see each test.</p>
+<figure class="shot"><img src="../../assets/shots/game-builds/godot-tests-result.png" alt="The test results of a GUT run with one failed and three passed tests"><figcaption>GUT results of the build.</figcaption></figure>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The build has no Godot card.</td><td>The card is added when the Godot step ends, also when it fails. A build that stopped before the Godot step has none.</td></tr>
+    <tr><td><strong>Change vs</strong> shows a dash.</td><td>There is no earlier build with a Godot report, or the preset did not export in it.</td></tr>
+    <tr><td><strong>Usual</strong> shows a dash.</td><td>The part did not run in the last 10 builds.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="godot.html"><h3>Godot step</h3><p>Every field of the step.</p></a>
+  <a class="card" href="godot-tools.html"><h3>Godot versions and agents</h3><p>Install versions and templates, and the agent's Godot tab.</p></a>
+  <a class="card" href="unity-report.html"><h3>The Unity report</h3><p>The same idea for Unity builds.</p></a>
+</div>
+</main>
+</body>
+</html>

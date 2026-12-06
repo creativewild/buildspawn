@@ -11,12 +11,12 @@
 <body data-page="parameters/parameters">
 <main class="doc">
 <h1>Parameters</h1>
-<p class="lead">Parameters are named values your steps can use. You set them once on a build configuration or a project, and you can change them each time you run a build.</p>
+<p class="lead">Parameters are named values your steps can use. You set them once on a build configuration, a template, a project or the Root project, and you can change them each time you run a build.</p>
 
 <p>A parameter has a <strong>name</strong>, a <strong>value</strong>, a <strong>kind</strong> and a <strong>value type</strong>. The kind decides where the value goes: into <code>%name%</code> references, into the environment of every step, or to your build tools. The value type decides what people can type in the <a href="../running-builds/run-dialog.html">Run dialog</a>: free text, a checkbox, a list or a password.</p>
 
 <h2>The Parameters tab</h2>
-<p>Every build configuration has its parameters on <strong>Settings › Parameters</strong>. Projects have the same page in their settings, and what a project defines passes down to everything inside it.</p>
+<p>Every build configuration has its parameters on <strong>Settings › Parameters</strong>. A template, a project and the Root project have the same table, the same filters and the same <strong>Add parameter</strong> dialog on their <strong>Build settings</strong> page. What they define passes down to the build configurations below them (see <a href="#where">Parameters on templates, projects and the Root project</a>).</p>
 <figure class="shot">
   <img src="../../assets/shots/parameters/parameters-tab.png" alt="The Parameters tab of the Windows Build: filter chips All, Configuration, Environment and System, and a table with CONFIG, CLEAN, system.pool.priority and a masked STEAM_UPLOAD_KEY">
   <figcaption>The Parameters tab. Each row shows the value, the kind, where the parameter is defined and when it is set.</figcaption>
@@ -28,23 +28,39 @@
     <tr><td><strong>Name</strong></td><td>The name, with its prefix (<code>env.</code> or <code>system.</code>) if it has one.</td></tr>
     <tr><td><strong>Value</strong></td><td>The default value. Passwords always show as dots.</td></tr>
     <tr><td><strong>Kind</strong></td><td>Configuration, Environment or System. See <a href="#kinds">The three kinds</a>.</td></tr>
-    <tr><td><strong>Defined in</strong></td><td><em>This job</em>, or the project it comes from.</td></tr>
+    <tr><td><strong>Defined in</strong></td><td>Where the parameter comes from. On a build configuration: <em>This build configuration</em>, or the template or project it comes from. On a template, a project or the Root project, its own parameters say <strong>Template</strong>, <strong>Project</strong> or <strong>Root</strong>, followed by the name.</td></tr>
     <tr><td><strong>When it is set</strong></td><td><em>Asked when the build runs</em> (people can change it in the Run dialog) or <em>Fixed value</em>, and the value type.</td></tr>
   </tbody>
 </table>
 <p>Use the chips <strong>All</strong>, <strong>Configuration</strong>, <strong>Environment</strong> and <strong>System</strong> to filter the list, or type in <strong>Search parameters</strong>. Press <kbd>/</kbd> to jump to the search box.</p>
-<div class="callout note"><p>The Parameters tab saves as you work. There is no Save button: when you close the parameter dialog with <strong>Save</strong>, the change is stored.</p></div>
+<div class="callout note"><p>The Parameters table saves as you work. When you confirm the <strong>Add parameter</strong> dialog, the change is stored at once. The Parameters page of a build configuration has no Summary card: the table uses the full width of the page.</p></div>
 
 <h2 id="kinds">The three kinds</h2>
 <p>The kind is part of the name. You pick it in the dialog, and Buildspawn adds the prefix for you.</p>
 <table>
   <thead><tr><th>Kind</th><th>Name</th><th>Where the value goes</th></tr></thead>
   <tbody>
-    <tr><td><strong>Configuration</strong></td><td><code>NAME</code></td><td>Read in steps and runner fields as <code>%NAME%</code>.</td></tr>
+    <tr><td><strong>Configuration</strong></td><td><code>NAME</code></td><td>Read in steps and runner fields as <code>%NAME%</code>. Not put in the process environment.</td></tr>
     <tr><td><strong>Environment</strong></td><td><code>env.NAME</code></td><td>Passed to the process of every step as the environment variable <code>NAME</code>. A step can override it for itself.</td></tr>
     <tr><td><strong>System</strong></td><td><code>system.NAME</code></td><td>Passed to build tools, for example to Maven as <code>-DNAME=value</code>. Not put in the process environment.</td></tr>
   </tbody>
 </table>
+
+<h3 id="not-defined">Used but not defined</h3>
+<p>When a step, a runner field or a parameter value uses <code>%NAME%</code> and nothing defines <code>NAME</code>, the table shows it at the top as a red row: the name, <em>&lt;value is required&gt;</em>, and where it is used, such as <em>Used in step 1 (Warm the shader cache)</em>. Builds of the build configuration wait in the queue until it is defined. Click <strong>Define</strong> on the row: the Add parameter dialog opens with the name and kind filled in. Save it, with a value or empty, and the row becomes a normal parameter. For <code>%dep.&lt;ID&gt;.NAME%</code> the row says to define <code>NAME</code> in that dependency instead. Nothing is added on its own: a misspelt name stays red until you fix the step or define it. Red rows count like other rows: in the number next to <strong>Parameters</strong>, in the kind filters and in the <em>Showing 1 of 1 parameter</em> line, and the search finds them. Batch and Shell steps are not checked: <code>%BUILD_NUMBER%</code> or <code>%COMPUTERNAME%</code> in them is the script's own environment variable.</p>
+<figure class="shot">
+  <img src="../../assets/shots/parameters/not-defined-row.png" alt="The Parameters tab of Shader Warmup: a red row TargetPlatform with value is required, Not defined, Nowhere, Used in step 1 (Warm the shader cache) and a Define button; the page header says builds will wait">
+  <figcaption>A name the step uses that nothing defines. The page header says builds will wait until it is defined.</figcaption>
+</figure>
+<p>The <strong>Run custom build</strong> dialog lists the same names, with where each is used and a link to the Parameters page, so you know before you start the build that it would wait.</p>
+<figure class="shot">
+  <img src="../../assets/shots/parameters/define-dialog.png" alt="The Add parameter dialog opened by Define: Configuration parameter chosen, Name TargetPlatform filled in, an empty Value, and the Result line">
+  <figcaption>Define opens Add parameter with the name filled in. Saved with an empty value, the row becomes a normal parameter.</figcaption>
+</figure>
+<figure class="shot">
+  <img src="../../assets/shots/parameters/run-dialog-not-defined.png" alt="The Run custom build dialog of Shader Warmup with a warning: this parameter is not defined, so the build will wait in the queue until it is; %TargetPlatform% (used in step 1 (Warm the shader cache)) and a link to the Parameters page">
+  <figcaption>The Run custom build dialog warns before the build is started.</figcaption>
+</figure>
 
 <h3>Configuration parameters</h3>
 <p>A configuration parameter is the everyday kind. Write <code>%CONFIG%</code> in a runner field or in a script, and Buildspawn puts the value there when the build runs. For example, the Windows Build passes its build type to a script like this:</p>
@@ -64,13 +80,23 @@ echo "SDK is in $UE_SDK_ROOT"</code></pre>
 
 <h2>Add or edit a parameter</h2>
 <ol class="steps">
-  <li>Open the build configuration and go to <strong>Settings › Parameters</strong>.</li>
-  <li>Click <strong>Add parameter</strong>, or <strong>Edit</strong> on a row.</li>
-  <li>Type the <strong>Name</strong>. Don't type the prefix: choose the <strong>Kind</strong> instead. Names must be unique in a build configuration.</li>
-  <li>Choose the <strong>Value type</strong> and fill in the value (see below).</li>
-  <li>Optional: open <strong>Customize the run dialog</strong> to set the label, description and display.</li>
-  <li>Click <strong>Save</strong>.</li>
+  <li>Open the page that should own the parameter: a build configuration (<strong>Settings › Parameters</strong>), or the <strong>Build settings</strong> page of a template, a project or the Root project.</li>
+  <li>Click <strong>Add parameter</strong>, or <strong>Edit</strong> on one of the page's own rows. The <strong>Add parameter</strong> dialog opens.</li>
+  <li>Under <strong>Kind</strong>, choose <strong>Configuration parameter</strong>, <strong>Environment variable (env.)</strong> or <strong>System property (system.)</strong>.</li>
+  <li>Type the <strong>Name</strong>. Don't type the prefix: the kind adds it. A name can be used once on the page.</li>
+  <li>Choose the <strong>Type</strong> and <strong>Value is</strong> (a fixed value, or asked when the build runs), then fill in the value (see below).</li>
+  <li>Read the <strong>Result</strong> line. It says who gets the parameter: this build configuration, this template, this project or the Root project.</li>
+  <li>Click <strong>Add parameter</strong> in the dialog. To leave without saving, click <strong>Cancel</strong> or press <kbd>Esc</kbd>.</li>
 </ol>
+<figure class="shot">
+  <img src="../../assets/shots/parameters/add-parameter-dialog.png" alt="The Add parameter dialog over the Parameters page of Windows Build: the three kinds, Name, Type, Value is, Value, Description and the Result line">
+  <figcaption>The Add parameter dialog on a build configuration.</figcaption>
+</figure>
+<p>The dialog is the same everywhere. Only the <strong>Result</strong> text changes. On a template, for example, it says that every build configuration that uses the template gets the parameter, and that a build configuration can override it.</p>
+<figure class="shot">
+  <img src="../../assets/shots/parameters/add-parameter-dialog-template.png" alt="The Add parameter dialog over the Build settings page of the template HT1 Platform build; the Result line says every build configuration that uses this template gets it">
+  <figcaption>The same dialog on a template.</figcaption>
+</figure>
 
 <h3>Value types</h3>
 <table>
@@ -107,7 +133,7 @@ Debug build =&gt; Debug</code></pre>
   <tbody>
     <tr><td><a href="param-typed.html">Parameter with a value type</a></td><td>The Add parameter form and all its value types.</td></tr>
     <tr><td><a href="param-string.html">String</a>, <a href="param-multiline.html">Multi-line string</a></td><td>Text values.</td></tr>
-    <tr><td><a href="param-boolean.html">Boolean</a>, <a href="param-choice.html">Choice</a></td><td>A checkbox and a list.</td></tr>
+    <tr><td><a href="param-boolean.html">Checkbox</a>, <a href="param-choice.html">Select</a></td><td>A checkbox and a list.</td></tr>
     <tr><td><a href="param-password.html">Password</a>, <a href="param-credentials.html">Credentials</a></td><td>Secrets and stored logins.</td></tr>
     <tr><td><a href="param-file.html">File</a>, <a href="param-run.html">Run</a></td><td>An uploaded file and a pick of a build.</td></tr>
     <tr><td><a href="param-prompt.html">Asked parameters</a></td><td>Display, label, read-only and prompt.</td></tr>
@@ -117,16 +143,36 @@ Debug build =&gt; Debug</code></pre>
   </tbody>
 </table>
 
-<h2 id="inheritance">Inheritance</h2>
-<p>Parameters pass down. A parameter defined on a project reaches every project and build configuration inside it. Parameters on the <strong>Root project</strong> reach the whole server. See <a href="../projects/projects.html">Projects</a>.</p>
-<p>An inherited row shows its project in <strong>Defined in</strong>, and its menu offers:</p>
+<h2 id="where">Parameters on templates, projects and the Root project</h2>
+<p>A template, a project and the Root project show the same Parameters table as a build configuration. Use them to set a value once for many build configurations.</p>
 <ul>
-  <li><strong>Override</strong>: give this build configuration its own default value and description. The name stays the same. The row then says <em>Own, overrides &lt;project&gt;</em>.</li>
-  <li><strong>Disable</strong>: this build configuration does not get the parameter. The row says <em>Disabled in this job</em>.</li>
-  <li><strong>Reset</strong>: drop your override or your disable and take the parameter back as the project defines it.</li>
+  <li><strong>Template:</strong> open the template, click <strong>Settings</strong>, then <strong>Build settings</strong>. Every build configuration that uses the template gets its parameters.</li>
+  <li><strong>Project:</strong> open the project, then its <strong>Build settings</strong> tab. Every build configuration below it gets them.</li>
+  <li><strong>Root project:</strong> open <strong>Manage › Root project</strong>, then <strong>Build settings</strong>. Every build configuration on the server gets them.</li>
 </ul>
-<p>If two levels define the same name, the nearest one wins: the build configuration beats its project, and a project beats its parent.</p>
-<div class="callout tip"><p>Put values that many build configurations share on the project: the SDK version, the store branch, the Perforce stream. Then you change them in one place.</p></div>
+<figure class="shot">
+  <img src="../../assets/shots/parameters/template-parameters.png" alt="The Parameters table of the template HT1 Platform build: PLATFORM and CONFIG defined in the template with Edit, STUDIO_NAME and env.DROP_SHARE from the project HT1 Shared with Override and Disable">
+  <figcaption>A template's Parameters. Its own rows say Template and have Edit. Rows from the project above have Override and Disable.</figcaption>
+</figure>
+<figure class="shot">
+  <img src="../../assets/shots/parameters/project-parameters.png" alt="The Parameters table of the project HT1 Shared with STUDIO_NAME and env.DROP_SHARE, the Project properties card and the preview of how a build configuration shows them">
+  <figcaption>A project's Parameters, with its Project properties card and a preview of what a build configuration below it sees.</figcaption>
+</figure>
+<figure class="shot">
+  <img src="../../assets/shots/parameters/root-parameters.png" alt="The Parameters table of the Root project, empty, with the Add parameter button">
+  <figcaption>The Root project's Parameters. Whatever you add here reaches every build configuration on the server.</figcaption>
+</figure>
+
+<h2 id="inheritance">Inheritance</h2>
+<p>Parameters pass down: from the Root project to a project, to its subprojects, and to the build configurations inside. A build configuration also gets the parameters of the templates it uses. See <a href="../projects/projects.html">Projects</a> and <a href="../projects/templates.html">Templates</a>.</p>
+<p>A row from a level above shows where it comes from in <strong>Defined in</strong>: <strong>Template</strong>, <strong>Project</strong> or <strong>Root</strong>, with the name. Every page that has inherited rows offers these buttons on them:</p>
+<ul>
+  <li><strong>Override</strong>: give this page its own default value and description. The name stays the same. The row then says <em>overridden here</em>, and <strong>Edit</strong> and <strong>Reset</strong> replace the buttons.</li>
+  <li><strong>Disable</strong>: this page and everything below it does not get the parameter. The row moves to the list <strong>Disabled parameters</strong>.</li>
+  <li><strong>Reset</strong>: drop your override or your disable and take the parameter back as the level above defines it. Reset is also on each row of <strong>Disabled parameters</strong>.</li>
+</ul>
+<p>If two levels define the same name, the nearest one wins: the build configuration beats its templates, the templates beat the project, and a project beats its parent.</p>
+<div class="callout tip"><p>Put values that many build configurations share on the project or a template: the SDK version, the store branch, the Perforce stream. Then you change them in one place.</p></div>
 
 <h2>Built-in parameters</h2>
 <p>Buildspawn also gives every build parameters you don't need to define, such as <code>%build.number%</code>. Every value is listed in <a href="../reference/build-values.html">Build values</a>. Values about the checked-out code, such as <code>%build.vcs.number%</code>, are also in <a href="../version-control/vcs-parameters.html">Version control parameters</a>. Tools have <code>%tool.&lt;id&gt;%</code>, the path of a tool on the agent.</p>

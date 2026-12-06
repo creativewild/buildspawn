@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud machines · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="agents/cloud-machines">
+<main class="doc">
+<h1>Cloud machines</h1>
+<p class="lead">The Machines tab lists the virtual machines your clouds run. Each machine has a page with its timeline, cost and last error.</p>
+
+<h2>When to use it</h2>
+<p>Open it to watch a machine start, to see what a machine costs, to keep a failed machine for debugging, or to stop one by hand.</p>
+
+<h2>How to open it</h2>
+<ol class="steps">
+  <li>Open <strong>Agents › Clouds</strong> and the <strong>Machines</strong> tab.</li>
+  <li>Use the chips <strong>All</strong>, <strong>Starting</strong>, <strong>Idle</strong>, <strong>Running</strong>, <strong>Ending</strong> and <strong>Kept</strong> to filter. Type in <strong>Search machines</strong> to find one.</li>
+  <li>Click <strong>Show history</strong> to include machines that have finished.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-machines-empty.png" alt="The Machines tab of Clouds with no machines."><figcaption>The Machines tab before any machine has started. Kept and unknown machines show here with filter chips.</figcaption></figure>
+<h2>The table</h2>
+<table>
+  <thead><tr><th>Column</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>State</strong></td><td>The state words below.</td></tr>
+    <tr><td><strong>Machine and profile</strong></td><td>The agent name and its profile and cloud.</td></tr>
+    <tr><td><strong>Pool</strong></td><td>The pool the machine serves.</td></tr>
+    <tr><td><strong>Size and zone</strong></td><td>For example <code>c6i.4xlarge</code> in <code>eu-west-1a</code>.</td></tr>
+    <tr><td><strong>Capacity</strong></td><td>On-demand or Spot.</td></tr>
+    <tr><td><strong>Current build</strong></td><td>The build it runs, for example <em>Running #214</em>.</td></tr>
+    <tr><td><strong>Age</strong></td><td>How long it has existed: <em>under a minute</em>, <em>12 min</em>, <em>3 h 20 min</em>, <em>2 days</em>.</td></tr>
+    <tr><td><strong>Est. cost</strong></td><td>The estimated cost so far, from the price frozen at launch.</td></tr>
+  </tbody>
+</table>
+<h2>The states</h2>
+<table>
+  <thead><tr><th>Shown as</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Requested</strong></td><td>Buildspawn decided to start it.</td></tr>
+    <tr><td><strong>Creating</strong></td><td>The cloud is making it.</td></tr>
+    <tr><td><strong>Starting</strong></td><td>The machine is booting.</td></tr>
+    <tr><td><strong>Running setup</strong></td><td>A setup playbook is running before the agent starts.</td></tr>
+    <tr><td><strong>Connecting</strong></td><td>The agent is starting and joining the server.</td></tr>
+    <tr><td><strong>Idle</strong></td><td>Connected and waiting for a build.</td></tr>
+    <tr><td><strong>Running build</strong></td><td>Running a build.</td></tr>
+    <tr><td><strong>Finishing</strong></td><td>It takes no new builds. A running build finishes first.</td></tr>
+    <tr><td><strong>Stopping</strong></td><td>The cloud is deleting it.</td></tr>
+    <tr><td><strong>Stopped</strong></td><td>Gone. Shown in the history.</td></tr>
+    <tr><td><strong>Did not connect</strong></td><td>It started but its agent never joined.</td></tr>
+    <tr><td><strong>Kept for debugging</strong></td><td>Held on purpose. See below.</td></tr>
+    <tr><td><strong>Reclaimed by the cloud</strong></td><td>The cloud took a Spot machine back.</td></tr>
+    <tr><td><strong>Lost</strong></td><td>The cloud no longer has it.</td></tr>
+    <tr><td><strong>Unknown machine</strong></td><td>It carries this server's tag but Buildspawn has no record of it.</td></tr>
+  </tbody>
+</table>
+<h2>Actions</h2>
+<table>
+  <thead><tr><th>Button</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Keep for debugging</strong></td><td>Keeps a machine for 1 to 168 hours (the form suggests 2). It takes no builds and is not stopped until the time ends or you release it.</td></tr>
+    <tr><td><strong>Release</strong></td><td>Puts a kept machine back under the normal rules: it is stopped when idle.</td></tr>
+    <tr><td><strong>Stop now</strong></td><td>Finishes the running build, then stops the machine.</td></tr>
+    <tr><td><strong>Delete</strong></td><td>For an unknown machine: stops it now.</td></tr>
+    <tr><td><strong>Keep</strong></td><td>For an unknown machine: keeps it.</td></tr>
+    <tr><td><strong>Open agent page</strong></td><td>Opens the agent page with its <strong>Cloud</strong> tab.</td></tr>
+  </tbody>
+</table><div class="callout note"><p>An unknown machine is stopped 30 minutes after it is found unless you press <strong>Keep</strong>. It says <em>Not started by this server. Stopped in N min unless kept.</em> Machines that do not carry this server's tag are never touched.</p></div>
+<h2>The Cloud tab of an agent</h2>
+<p>Click a machine, or open the agent and then its <strong>Cloud</strong> tab. It shows:</p>
+<table>
+  <thead><tr><th>Part</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>State and buttons</strong></td><td>The state, and <strong>Keep for debugging</strong> (with <strong>Keep for</strong> N <strong>hours</strong>), <strong>Stop now</strong> or <strong>Release</strong>.</td></tr>
+    <tr><td><strong>Timeline</strong></td><td>Every state change with its time and note, for example <em>Connected</em> or <em>Did not connect within 20 minutes</em>.</td></tr>
+    <tr><td><strong>Machine</strong></td><td>Provider id, cloud, profile, pool, size, zone, capacity, image and cache disks.</td></tr>
+    <tr><td><strong>Cost</strong></td><td><strong>Price</strong> (<em>an hour, frozen at launch</em>, or <em>No price in the price book</em>) and <strong>So far</strong>.</td></tr>
+    <tr><td><strong>Last error</strong></td><td>The cloud's message, or <em>None. This machine has no errors.</em></td></tr>
+    <tr><td><strong>Console excerpt</strong></td><td>The machine's console text, fetched when a machine fails to connect.</td></tr>
+  </tbody>
+</table><!-- SHOT: The Cloud tab of a machine agent: timeline, machine, cost and last error --><p>After a machine has stopped, the tab says <em>This machine is no longer running.</em> Its record is in the history of the Machines tab.</p>
+
+<h2>The Statistics tab</h2>
+<p>Charts fill in as machines finish. Pick a cloud or <strong>All clouds</strong> and a range.</p>
+<ul>
+  <li><strong>Time to ready</strong>: from start request to connected.</li>
+  <li><strong>Cost per machine</strong>: estimated.</li>
+  <li><strong>Machine lifetime</strong>: from start to stop.</li>
+  <li><strong>Builds per machine</strong>.</li>
+  <li><strong>Busy and idle time</strong>.</li>
+  <li><strong>Interruptions and failed starts</strong>: Spot interruptions, failed starts and kept machines.</li>
+</ul>
+<h2>Example</h2>
+<ol class="steps">
+  <li>A profile's machines show <em>Did not connect</em> twice.</li>
+  <li>Tick <strong>Keep machines that fail to start, for debugging</strong> on the pool link (see <a href="cloud-autoscaling.html">Cloud autoscaling</a>).</li>
+  <li>The next failed machine shows <em>Kept for debugging</em>. Open its Cloud tab and read the <strong>Console excerpt</strong>.</li>
+  <li>Fix the cause. Click <strong>Release</strong> (or <strong>Stop now</strong>).</li>
+</ol>
+<h2>What you see when it runs</h2>
+<p>With no machines the tab says <em>No machines run now. Machines start when builds wait in a pool linked to a profile.</em> When machines run, rows appear and change state about every 10 seconds.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>Unknown machine</em> rows</strong></td><td>Someone made a machine with this server's tag by hand, or Buildspawn lost its record. Press <strong>Keep</strong> if it is yours, <strong>Delete</strong> if not.</td></tr>
+    <tr><td><strong><em>Did not connect</em></strong></td><td>Read the console excerpt. See <a href="cloud-troubleshooting.html">Cloud troubleshooting</a>.</td></tr>
+    <tr><td><strong><em>Lost</em></strong></td><td>The machine was deleted in the cloud console. Its build is stopped and, if allowed, run again.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

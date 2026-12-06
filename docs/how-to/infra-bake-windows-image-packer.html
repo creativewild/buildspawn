@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bake a Windows image with Packer · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/infra-bake-windows-image-packer">
+<main class="doc">
+<h1>Bake a Windows image with Packer</h1>
+<p class="lead">Make a Windows Server image with the Buildspawn agent inside, on Amazon, Azure, Google Cloud or OpenStack, so cloud machines start ready to build.</p>
+
+<h2>Why bake an image</h2>
+<p>A cloud machine that installs everything on every boot costs minutes of money before it builds anything. A baked image holds the slow part already. You bake it once a week, and machines start from it. Packer makes the image: it starts a temporary machine, runs your installers, turns the machine into an image and deletes the machine.</p>
+<div class="callout note"><p>Packer is under the Business Source License 1.1 (BUSL-1.1) and is not shipped with Buildspawn. An administrator adds it on the Tools page and accepts the licence there. See <a href="../administration/tools.html#packer">Tools: Packer</a>. This guide gives no legal advice.</p></div>
+
+<h2>Steps</h2>
+<ol class="steps">
+  <li>Ask an administrator to add a Packer version on <strong>Settings › Tools</strong>.</li>
+  <li>Make a cloud connection for your cloud on the project's <strong>Settings › Connections</strong>. It needs the right to create and delete machines and images.</li>
+  <li>Pick the template for your cloud below and commit it in your repository, for example as <code>packer/windows.pkr.hcl</code>. The Amazon and OpenStack templates also need <code>bootstrap-winrm.ps1</code> next to them.</li>
+  <li>Open the build configuration, go to <strong>Settings › Build steps</strong>, click <strong>Add build step</strong> and pick <strong>Packer</strong>.</li>
+  <li>Set <strong>Template</strong> to your file, add the <strong>Variables</strong> the template asks for, and add the connection under <strong>Cloud connections</strong>. See <a href="../build-steps/packer.html">Packer step</a>.</li>
+  <li>Leave <strong>Give the template the agent zips</strong> on. The step then gives the template the path of the agent zip of this server.</li>
+  <li>Click <strong>Save</strong> and <strong>Run</strong>. A Windows bake takes 20 to 40 minutes.</li>
+  <li>Open the <strong>Image</strong> tab of the build and copy the image ID, or use <strong>Use this image</strong>.</li>
+  <li>Add a schedule trigger, for example weekly, on the <strong>Triggers</strong> tab.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/build-steps/packer-step-form.png" alt="The Packer step form."><figcaption>The Packer step of the build configuration Bake Windows image.</figcaption></figure>
+
+<h2>What every template has in common</h2>
+<ul>
+  <li><strong>WinRM over HTTPS.</strong> Packer talks to the build machine over WinRM with <code>winrm_use_ssl = true</code>, <code>winrm_insecure = true</code> (the machine's certificate is self-made) and <code>winrm_timeout = "30m"</code>.</li>
+  <li><strong>The agent.</strong> A variable <code>buildspawn_agent_zip_windows</code> is declared and the step fills it. A <code>file</code> provisioner copies the zip, and a PowerShell step unpacks it to <code>C:\buildspawn-agent</code> and checks that <code>agent.jar</code> is there. Nothing else is configured: the machine writes its own settings and starts the agent when it boots.</li>
+  <li><strong>Generalise.</strong> The last step makes the image generic, so each machine gets its own name and passwords. Each cloud does this its own way (below).</li>
+</ul>
+<pre><code>variable "buildspawn_agent_zip_windows" {
+  type        = string
+  description = "Filled in by the Packer step: the agent zip of this server."
+}
+
+provisioner "file" {
+  source      = var.buildspawn_agent_zip_windows
+  destination = "C:\\Windows\\Temp\\buildspawn-agent.zip"
+}
+
+provisioner "powershell" {
+  inline = [
+    "$ErrorActionPreference = 'Stop'",
+    "Expand-Archive -Force -Path C:\\Windows\\Temp\\buildspawn-agent.zip -DestinationPath C:\\",
+    "Remove-Item -Force C:\\Windows\\Temp\\buildspawn-agent.zip",
+    "if (-not (Test-Path C:\\buildspawn-agent\\agent.jar)) { throw 'the agent is not in C:\\buildspawn-agent' }"
+  ]
+}</code></pre>
+<p>Then tick <strong>Buildspawn agent already in this image</strong> on the cloud profile that uses the image. See the Cloud profiles page.</p>
+
+<h2>Amazon</h2>
+<p>Needs the plugin <code>github.com/hashicorp/amazon</code> (<code>&gt;= 1.3.0</code>). The sign-in comes from the connection.</p>
+<pre><code>source "amazon-ebs" "windows" {
+  region                      = var.region
+  instance_type               = "t3.xlarge"
+  subnet_id                   = var.subnet_id
+  associate_public_ip_address = true
+  ami_name                    = "${var.image_name}-${formatdate("YYYYMMDD-hhmm", timestamp())}"
+  communicator                = "winrm"
+  winrm_username              = "Administrator"
+  winrm_use_ssl               = true
+  winrm_insecure              = true
+  winrm_timeout               = "30m"
+  user_data_file              = "${path.root}/bootstrap-winrm.ps1"
+  source_ami_filter {
+    filters = {
+      name                = "Windows_Server-2022-English-Full-Base-*"
+      root-device-type    = "ebs"
+      virtualization-type = "hvm"
+    }
+    owners      = ["amazon"]
+    most_recent = true
+  }
+}</code></pre>
+<p>Generalise with EC2Launch v2. It resets itself and shuts the machine down, and Packer takes the image after that:</p>
+<pre><code>provisioner "powershell" {
+  inline = [
+    "&amp; 'C:\\Program Files\\Amazon\\EC2Launch\\ec2launch.exe' reset --block",
+    "&amp; 'C:\\Program Files\\Amazon\\EC2Launch\\ec2launch.exe' sysprep --shutdown --block"
+  ]
+}</code></pre>
+<p>For older Windows Server versions (2016 and 2019), use the EC2Launch script that Amazon documents instead.</p>
+<p><code>bootstrap-winrm.ps1</code> is the user data: it starts WinRM, makes a self-signed certificate, opens the HTTPS listener on port 5986 and the firewall.</p>
+
+<h2>Azure</h2>
+<p>Needs the plugin <code>github.com/hashicorp/azure</code> (<code>&gt;= 2.0.0</code>). The sign-in comes from <code>ARM_CLIENT_ID</code>, <code>ARM_CLIENT_SECRET</code> and <code>ARM_TENANT_ID</code>, which the connection gives. The resource group must exist.</p>
+<pre><code>source "azure-arm" "windows" {
+  subscription_id                   = var.subscription_id
+  location                          = var.location
+  managed_image_resource_group_name = var.resource_group
+  managed_image_name                = "${var.image_name}-${formatdate("YYYYMMDD-hhmm", timestamp())}"
+  os_type                           = "Windows"
+  image_publisher                   = "MicrosoftWindowsServer"
+  image_offer                       = "WindowsServer"
+  image_sku                         = "2022-datacenter-g2"
+  vm_size                           = "Standard_D4s_v5"
+  communicator                      = "winrm"
+  winrm_use_ssl                     = true
+  winrm_insecure                    = true
+  winrm_timeout                     = "30m"
+  winrm_username                    = "packer"
+}</code></pre>
+<p>Generalise with Sysprep, then wait until Windows says it is ready:</p>
+<pre><code>provisioner "powershell" {
+  inline = [
+    "while ((Get-Service RdAgent).Status -ne 'Running') { Start-Sleep -s 5 }",
+    "while ((Get-Service WindowsAzureGuestAgent).Status -ne 'Running') { Start-Sleep -s 5 }",
+    "&amp; $env:SystemRoot\\System32\\Sysprep\\Sysprep.exe /oobe /generalize /quiet /quit /mode:vm",
+    "while ($true) { $s = Get-ItemProperty HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Setup\\State; if ($s.ImageState -ne 'IMAGE_STATE_GENERALIZE_RESEAL_TO_OOBE') { Start-Sleep -s 10 } else { break } }"
+  ]
+}</code></pre>
+
+<h2>Google Cloud</h2>
+<p>Needs the plugin <code>github.com/hashicorp/googlecompute</code>. The sign-in comes from <code>GOOGLE_APPLICATION_CREDENTIALS</code>, which the step sets from the connection.</p>
+<pre><code>source "googlecompute" "windows" {
+  project_id              = var.project_id
+  zone                    = var.zone
+  source_image_family     = "windows-2022"
+  source_image_project_id = ["windows-cloud"]
+  machine_type            = "n2-standard-4"
+  disk_size               = 80
+  communicator            = "winrm"
+  winrm_username          = "packer_user"
+  winrm_use_ssl           = true
+  winrm_insecure          = true
+  winrm_timeout           = "30m"
+  metadata = {
+    windows-startup-script-cmd = "winrm quickconfig -quiet &amp; net user /add packer_user &amp; net localgroup administrators packer_user /add &amp; winrm set winrm/config/service/auth @{Basic=\"true\"}"
+  }
+  image_name   = "${var.image_name}-${formatdate("YYYYMMDD-hhmm", timestamp())}"
+  image_family = var.image_name
+}</code></pre>
+<p>Generalise with Google's own tool. The machine is generalised on shutdown:</p>
+<pre><code>provisioner "powershell" {
+  inline = ["GCESysprep -NoShutdown"]
+}</code></pre>
+
+<h2>OpenStack</h2>
+<p>Needs the plugin <code>github.com/hashicorp/openstack</code> (<code>&gt;= 1.1.0</code>). The sign-in comes from the connection's <code>OS_*</code> variables.</p>
+<p>Microsoft does not publish a Windows image for OpenStack. Make one once from the evaluation ISO with the Cloudbase Solutions scripts, with <strong>Cloudbase-Init</strong> and WinRM on, and give its ID in the variable <code>source_image</code>.</p>
+<pre><code>source "openstack" "windows" {
+  image_name       = "${var.image_name}-${formatdate("YYYYMMDD-hhmm", timestamp())}"
+  source_image     = var.source_image
+  flavor           = var.flavor
+  networks         = [var.network_id]
+  floating_ip_pool = var.floating_ip_pool
+  communicator     = "winrm"
+  winrm_username   = "Admin"
+  winrm_use_ssl    = true
+  winrm_insecure   = true
+  winrm_timeout    = "30m"
+  user_data_file   = "${path.root}/bootstrap-winrm.ps1"
+}</code></pre>
+<p>Generalise with Cloudbase-Init:</p>
+<pre><code>provisioner "powershell" {
+  inline = ["&amp; 'C:\\Program Files\\Cloudbase Solutions\\Cloudbase-Init\\bin\\SetSetupComplete.cmd'"]
+}</code></pre>
+<div class="callout note"><p>If you cannot keep the OpenStack Packer plugin, you can bake without it: create a server, run an Ansible playbook on it, and take a snapshot with a script step. The cloud profile then uses the snapshot as its image.</p></div>
+
+<h2>Example</h2>
+<p>A studio bakes <code>win-ue5</code> for Amazon. The step has <strong>Template</strong> <code>packer/aws-windows.pkr.hcl</code>, <strong>Variables</strong> <code>region = eu-west-1</code> and <code>subnet_id = subnet-0abc</code> (the second one from the network workspace, see <a href="infra-whole-chain.html">The whole chain</a>), and <strong>Cloud connections</strong> <code>aws-prod</code>. A weekly trigger runs it every Sunday at 03:00.</p>
+
+<h2>What you see</h2>
+<ul>
+  <li>The log runs <code>packer init</code>, <code>validate</code> and <code>build</code>. Packer's own lines appear as they come, including the WinRM connection and the provisioners.</li>
+  <li>The end: <em>1 image built. Parameters set: packer.image.id, packer.image.windows.amazon-ebs.windows.id</em> and <code>packer.image.region</code> for Amazon.</li>
+  <li>The <strong>Image</strong> tab lists the image ID, cloud, region and the time it took.</li>
+</ul>
+<!-- SHOT: the Image tab after an Amazon Windows bake -->
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Packer waits for WinRM and times out.</td><td>Check the security rule: the machine running Packer must reach port 5986 of the build machine, and the machine needs a public address or a route. Raise <code>winrm_timeout</code> for slow regions.</td></tr>
+    <tr><td>A build fails and a machine is left in the cloud.</td><td>The step is set to <strong>Abort and keep the machine</strong>. Delete it in the cloud, or switch <strong>On error</strong> back to <strong>Clean up</strong>.</td></tr>
+    <tr><td>The Azure image never gets ready.</td><td>The Sysprep wait loop waits for <code>ImageState</code>. Check that both guest agent services run before Sysprep starts.</td></tr>
+    <tr><td><em>This server has no agent zip ..., so the template cannot get one.</em></td><td>The server lacks the Windows agent zip. Check the server's download folder.</td></tr>
+    <tr><td>Machines from the image do not join.</td><td>Tick <strong>Buildspawn agent already in this image</strong> on the cloud profile, or the machine installs a second agent.</td></tr>
+  </tbody>
+</table>
+<p>The templates were written from the clouds' own documents and tested against local fakes only. Try each once on a real account before you rely on it.</p>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="../build-steps/packer.html"><h3>Packer step</h3><p>Every field.</p></a>
+  <a class="card" href="infra-whole-chain.html"><h3>The whole chain</h3><p>From network to nightly build.</p></a>
+  <a class="card" href="../reference/infra-parameters.html"><h3>Infrastructure parameters</h3><p>packer.image.* explained.</p></a>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message me when my build breaks · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/notify-me-when-my-build-breaks">
+<main class="doc">
+<h1>Message me when my build breaks</h1>
+<p class="lead">Get a personal message in Microsoft Teams when a build you started, or one with your changes, fails or is fixed.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>An administrator has set up a <a href="../administration/teams-bot.html">Teams bot</a> and its app is uploaded.</li>
+  <li>Your Buildspawn email address is the one you use in Teams. If you sign in with Entra ID, this is found by your account.</li>
+</ul>
+
+<h2>Steps</h2>
+<ol class="steps">
+  <li>Click your initial at the right of the top bar and open your profile. Click <strong>Notifications</strong>.</li>
+  <li>Look at the <strong>Teams account</strong> card. It should say <em>Linked as</em> and your address.</li>
+  <li>Click <strong>Send me a test</strong>. A message arrives in your chat with Buildspawn in Teams.</li>
+  <li>Under <strong>My rules</strong> check that <strong>Builds I started or changed</strong> is on. It sends <em>Build failed</em> and <em>Build fixed</em>.</li>
+  <li>Optional: set <strong>Quiet from</strong> and <strong>Until</strong> so that messages wait overnight.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/administration/my-notifications.png" alt="The Notifications page of a profile with the Teams account, two rules and quiet hours."><figcaption>The Notifications page of your profile.</figcaption></figure>
+
+<h2>Fields you used</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Builds I started or changed</strong></td><td>Personal rule for <em>Build failed</em> and <em>Build fixed</em>.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Quiet from</strong>, <strong>Until</strong></td><td>Messages wait and arrive as one summary.</td><td>Empty</td><td><code>20:00</code>, <code>08:00</code></td></tr>
+  </tbody>
+</table>
+<p>See <a href="../administration/my-notifications.html">My notifications</a> for every field.</p>
+
+<h2>Example</h2>
+<p>Dana submits a change. The build <strong>Game / Windows Build</strong> fails with a shader error. A card arrives in Teams: <em>Game › Windows Build #142 failed</em>, with the changes, the failed step, the first error line and the buttons <strong>Open build</strong>, <strong>Console</strong> and <strong>Changes</strong>. Sam fixes it. Dana gets <em>Windows Build #143 is fixed</em>.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>A card in your chat with the Buildspawn app. The card is yours only.</li>
+  <li>Someone else's failed build does not reach you, unless a server or project rule sends it to you.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>Not found in Teams</em></td><td>Your email address or user name does not match your Teams account. Fix your Account page, or ask an administrator.</td></tr>
+    <tr><td>You get an email instead of a Teams message</td><td>Same cause. The email is the fallback when Teams does not know you.</td></tr>
+    <tr><td><em>No Teams bot is set up yet</em></td><td>Ask an administrator to set up the bot.</td></tr>
+  </tbody>
+</table>
+<p>More on <a href="../administration/notifications-troubleshooting.html">Notifications troubleshooting</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud autoscaling · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="agents/cloud-autoscaling">
+<main class="doc">
+<h1>Cloud autoscaling</h1>
+<p class="lead">The Cloud agents card of a pool says when machines start and stop: how many stay warm, how many at most, how long a build waits, and when to be ready early.</p>
+
+<h2>When to use it</h2>
+<p>Every pool that uses a cloud has one set of rules. Start simple: minimum warm <code>0</code>, a maximum, and an idle timeout near the length of a typical build. Add schedules when you know when the team works.</p>
+
+<h2>How it decides</h2>
+<ul>
+  <li>A build waits in the queue and no agent of the pool can take it. If it is still waiting after <strong>Scale up after a build waits</strong>, a machine starts. At 0 seconds a machine starts at once.</li>
+  <li>Machines are started up to <strong>Maximum</strong>, the profile's own maximum and the cloud's machine cap. At most <strong>Start at most per minute</strong> start in one minute.</li>
+  <li>If the pool may borrow agents from another pool and one is free, Buildspawn waits one scheduler cycle before it starts a machine.</li>
+  <li>The first profile in the list is used while it can start machines. When it cannot (no capacity, quota, budget, errors) the next one is tried.</li>
+  <li>An idle machine is stopped after the <strong>Idle timeout</strong>, as long as the warm count stays met. The most expensive and oldest idle machines go first. A machine that runs a build is never stopped.</li>
+</ul>
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open the pool on <strong>Agents › Pools</strong>. Find the <strong>Cloud agents</strong> card.</li>
+  <li>Click <strong>Start machines in a cloud</strong>, or <strong>Edit</strong> if the card shows a link already. The page title is <em>Cloud agents of pool NAME</em>.</li>
+  <li>Under <strong>Profiles, in order</strong>, click <strong>Add profile</strong> and pick one or more profiles.</li>
+  <li>Set <strong>When to start and stop</strong>.</li>
+  <li>Add <strong>Schedules</strong> if needed (see below).</li>
+  <li>Set <strong>When something goes wrong</strong> and click <strong>Save</strong>.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-pool-card.png" alt="The Cloud agents card of a pool: status line, counts, profiles and the facts."><figcaption>The Cloud agents card of the Windows pool, here with demo credentials, so the status line says Paused (sign-in failed).</figcaption></figure><figure class="shot"><img src="../../assets/shots/agents/cloud-pool-edit.png" alt="The Cloud agents page of a pool with the start and stop settings."><figcaption>The page Cloud agents of pool Windows: When to start and stop, then Schedules and the rest.</figcaption></figure>
+<h2>Every field</h2>
+
+<h3>Profiles, in order</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Profile</strong></td><td>A profile of any cloud. The first one is used while it can start machines; when it cannot, the next one is tried.</td><td>None</td><td><code>studio-aws/win-ue5</code></td></tr>
+  </tbody>
+</table>
+<h3>When to start and stop</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Minimum warm</strong></td><td>Idle machines always kept ready.</td><td>0</td><td><code>2</code></td></tr>
+    <tr><td><strong>Maximum</strong></td><td>Machines of this pool at once, from all profiles.</td><td>10</td><td><code>8</code></td></tr>
+    <tr><td><strong>Scale up after a build waits</strong></td><td>Seconds. How long the oldest waiting build must wait before a machine starts.</td><td>30</td><td><code>60</code></td></tr>
+    <tr><td><strong>Start at most per minute</strong></td><td>Burst limit. It protects the cloud's request limit.</td><td>5</td><td><code>3</code></td></tr>
+    <tr><td><strong>Idle timeout</strong></td><td>Minutes. About the length of a typical build.</td><td>10</td><td><code>20</code></td></tr>
+    <tr><td><strong>Builds per machine</strong></td><td>Unlimited, or 1 (single-use): a machine runs one build and is then stopped.</td><td>Unlimited</td><td>1 (single-use)</td></tr>
+    <tr><td><strong>Maximum lifetime</strong></td><td>Hours. A machine is stopped after its build when it is older. 0 for no limit.</td><td>0</td><td><code>12</code></td></tr>
+    <tr><td><strong>Budget share</strong></td><td>The most this pool may spend per budget period of the cloud. Empty for no share of its own.</td><td>Empty</td><td><code>500</code></td></tr>
+  </tbody>
+</table>
+<h3>Schedules</h3>
+<p>In a window, the warm count and maximum of the window apply instead of the pool's. Times are in the zone of the pool scheduler, shown on the page as <em>Times are in the zone ...</em>.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Days</strong></td><td>Mon to Sun checkboxes.</td><td>Mon to Fri on</td><td>Mon to Fri</td></tr>
+    <tr><td><strong>From</strong></td><td>HH:mm.</td><td>07:00</td><td><code>07:30</code></td></tr>
+    <tr><td><strong>To</strong></td><td>HH:mm. A time before From means over midnight.</td><td>19:00</td><td><code>19:00</code></td></tr>
+    <tr><td><strong>Warm</strong></td><td>Idle machines kept ready in the window.</td><td>0</td><td><code>4</code></td></tr>
+    <tr><td><strong>Maximum</strong></td><td>-1 keeps the pool's maximum.</td><td>-1</td><td><code>12</code></td></tr>
+    <tr><td><strong>On</strong></td><td>Turns the window on or off.</td><td>On</td><td>On</td></tr>
+  </tbody>
+</table><p>Click <strong>Add window</strong> to add a window and <strong>Remove window</strong> to remove one.</p>
+
+<h3>Warm before a build</h3>
+<p>Machines start early so they are ready when a scheduled build begins. The build configuration's time is read from its schedule trigger, so a changed time follows automatically.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Build configuration</strong></td><td>The build configuration whose schedule trigger sets the time.</td><td>None</td><td>Nightly Windows build</td></tr>
+    <tr><td><strong>Machines</strong></td><td>How many machines to have ready.</td><td>1</td><td><code>4</code></td></tr>
+    <tr><td><strong>Minutes early</strong></td><td>How many minutes before the build.</td><td>15</td><td><code>20</code></td></tr>
+    <tr><td><strong>On</strong></td><td>Turns the rule on or off.</td><td>On</td><td>On</td></tr>
+  </tbody>
+</table><p>Click <strong>Add build configuration</strong> to add a rule. See <a href="../how-to/cloud-warm-before-nightly.html">Warm machines before the nightly build</a>.</p>
+
+<h3>When something goes wrong</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Run a build again when the cloud takes its machine back</strong></td><td>When Spot capacity is reclaimed during a build, the build runs once more on another machine.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Back to on-demand for</strong></td><td>Minutes on-demand after Spot was taken back 3 times in 30 minutes. See <a href="cloud-spot.html">Spot machines</a>.</td><td>30</td><td><code>60</code></td></tr>
+    <tr><td><strong>Keep machines that fail to start, for debugging</strong></td><td>A machine that never connects is kept instead of stopped.</td><td>Off</td><td>On</td></tr>
+    <tr><td><strong>Keep them for</strong></td><td>Hours.</td><td>2</td><td><code>4</code></td></tr>
+    <tr><td><strong>Keep at most</strong></td><td>How many failed machines to keep.</td><td>2</td><td><code>2</code></td></tr>
+  </tbody>
+</table>
+<h2>The pool card buttons</h2>
+<table>
+  <thead><tr><th>Button</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Edit</strong></td><td>Opens the page above.</td></tr>
+    <tr><td><strong>Pause / Resume</strong></td><td>Pauses new machines for this pool, then resumes. Running machines are not touched. The status shows <em>Paused (by user)</em>.</td></tr>
+  </tbody>
+</table>
+<h2>Example</h2>
+<p>A weekday team of 10 builds Windows all day, and a nightly build starts at 02:00.</p>
+<ol class="steps">
+  <li>Profile list: <code>studio-aws/win-ue5</code>.</li>
+  <li>Minimum warm <code>0</code>, maximum <code>8</code>, scale up after <code>30</code> seconds, idle timeout <code>20</code> minutes.</li>
+  <li>Window: Mon to Fri, 08:00 to 18:00, warm <code>2</code>, maximum <code>8</code>.</li>
+  <li>Warm before a build: <em>Nightly Windows build</em>, <code>6</code> machines, <code>20</code> minutes early.</li>
+  <li>Save.</li>
+</ol>
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The status line: <em>Ready</em>, <em>Scaling up (N starting)</em>, <em>Warm (N idle)</em>, <em>Waiting for borrowed agent</em>, <em>Budget reached</em>, <em>Quota reached</em>, <em>Paused (by user)</em>, <em>Paused (sign-in failed)</em> or <em>Backing off (until hh:mm)</em>. Every line is explained on <a href="cloud-troubleshooting.html">Cloud troubleshooting</a>.</li>
+  <li>Under it: <strong>N running</strong>, <strong>N idle</strong>, <strong>N starting</strong>, <strong>N ending</strong> and <strong>Spend today</strong>.</li>
+  <li>Each profile in the list shows its own status chip.</li>
+  <li>When a window or a warm-before rule is the reason machines are kept, the machine shows <em>Kept warm: warm before NAME</em>.</li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>No machine starts and the status is <em>At the maximum of N machines</em>.</strong></td><td>Raise <strong>Maximum</strong>, or the profile's limit, or the cloud's cap. The detail says which one is reached.</td></tr>
+    <tr><td><strong><em>Starting at most N machines per minute</em></strong></td><td>Raise <strong>Start at most per minute</strong> if your cloud allows it.</td></tr>
+    <tr><td><strong><em>No profiles</em></strong></td><td>Add a profile to the pool link.</td></tr>
+    <tr><td><strong><em>The cloud of this profile is gone</em></strong></td><td>Remove the profile from the list, or make the cloud again.</td></tr>
+    <tr><td><strong>Times are off</strong></td><td>Window times use the pool scheduler's time zone.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

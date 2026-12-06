@@ -175,6 +175,27 @@
   </tbody>
 </table>
 <p>Commands that show or change a login (<code>passwd</code>, tickets, <code>trust</code>, <code>set</code>, <code>login -p</code>) are always refused. A password or ticket in the output is replaced by <code>********</code> in the log.</p>
+<p>An Administrator connection step is checked again when the build runs: the user the build runs as, or else the person who started it, needs the Perforce permission <strong>Use administrator connection</strong>. A build started by a timer, a commit or another build has no such person, so its Administrator connection step is refused. These steps always run on the Buildspawn server, never on an agent or a personal machine, in an empty folder that is deleted afterwards; <code>print -o</code>, <code>zip</code> and <code>unzip</code> are refused for them.</p>
+
+<h2 id="perforce-pages">Perforce pages</h2>
+<p>The depot browser, the changelist pages and the diffs of a build configuration show only files inside its Perforce view. A path outside the view answers <em>Not found</em>, a changelist with no files in the view is not shown, and a changelist with some shows only those.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Allow browsing outside a build configuration's view</strong></td><td>On: the Perforce pages show every path the Perforce root's user can read, as before 1.9.5. Only administrators can change it.</td><td>Off</td><td>Off</td></tr>
+  </tbody>
+</table>
+
+<h2 id="vault-gcp">Vault (secrets server): GCP sign-in with the Google identity</h2>
+<p>A Vault connection can sign in with the Google identity of the Buildspawn server or agent, without a key. Only connections defined at the Root project can do that, and only to the addresses, role and service account set here. Until all three are set, no such sign-in is made. See <a href="global-connections.html">Global connections</a>.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Allowed Vault addresses</strong></td><td>One address per line. The sign-in is sent only to these.</td><td>Empty</td><td><code>https://vault.example.com:8200</code></td></tr>
+    <tr><td><strong>Role</strong></td><td>The only Vault role such a sign-in may use.</td><td>Empty</td><td><code>buildspawn</code></td></tr>
+    <tr><td><strong>Service account</strong></td><td>The only Google service account such a sign-in may use.</td><td>Empty</td><td><code>builds@my-project.iam.gserviceaccount.com</code></td></tr>
+  </tbody>
+</table>
 
 <h2 id="agent-environment">Agent environment variables</h2>
 <p><strong>Variables to show</strong> lists environment variables, one name per line. Each one shows as <code>env.NAME</code> in the parameters of every agent, and a build configuration's requirements can use it. Nothing shows unless you list it. Names that look like secrets (password, secret, token, key, credential) are refused. Details are in <a href="../agents/agent-labels-requirements.html">Agent labels and requirements</a>.</p>

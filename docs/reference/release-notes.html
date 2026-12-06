@@ -11,13 +11,29 @@
 <body data-page="reference/release-notes">
 <main class="doc">
 <h1>Release notes</h1>
-<p class="lead">What each version of Buildspawn added or fixed, from 1.0 to 1.9.3, newest first.</p>
+<p class="lead">What each version of Buildspawn added or fixed, from 1.0 to 1.13.3, newest first.</p>
 
 <p>Installing a newer version over an older one always keeps your settings and data. Back up the data folder first. See <a href="../administration/backups.html">Backups and upgrades</a>. Every release includes everything in the older ones. Java 21 (Eclipse Temurin 21.0.13.1) is included in every server package and agent download since 1.4.</p>
 
 <table>
   <thead><tr><th>Version</th><th>Build</th><th>Main theme</th></tr></thead>
   <tbody>
+    <tr><td><a href="#v1-13-3">1.13.3</a></td><td>2.589-buildspawn.38</td><td>Artifact dependencies work for builds started by a person and on separate machines, matrix axis names no longer make a build wait, and fixes to the queue API, triggers in config.xml and the Teams step</td></tr>
+    <tr><td><a href="#v1-13-2">1.13.2</a></td><td>2.589-buildspawn.37</td><td>Cloud agents: a quota error is tried again after a minute, a Spot build on AWS with a short reclaim notice runs again instead of failing, and sizes with no price are asked again every hour</td></tr>
+    <tr><td><a href="#v1-13-1">1.13.1</a></td><td>2.589-buildspawn.36</td><td>Plan approvals of the Infrastructure tab in Teams with Approve and Reject, approval cards that show the count as it changes, an Approve or reject link in the queue, and a step editor index that lists the sections of the step</td></tr>
+    <tr><td><a href="#v1-13">1.13</a></td><td>2.589-buildspawn.35</td><td>Notifications for Microsoft Teams (Workflows link or bot, rules per server, project and user, delivery log, Approve and Reject in Teams, a build step and a pipeline step), the per-job mail feature is called Email notifications</td></tr>
+    <tr><td><a href="#v1-12">1.12</a></td><td>2.589-buildspawn.33</td><td>Cloud agents on AWS, Azure, Google Cloud and OpenStack (autoscaling, budgets, Spot, cache disks, Windows), infrastructure with OpenTofu, Terraform, Ansible and Packer, build approval in the queue</td></tr>
+    <tr><td><a href="#v1-11">1.11</a></td><td>2.589-buildspawn.32</td><td>Godot support (step, versions on the Tools page, a Godot report), an Unreal report on every Unreal build, faster pages on servers with Perforce and many build configurations</td></tr>
+    <tr><td><a href="#v1-10-4">1.10.4</a></td><td>2.589-buildspawn.31</td><td>A Unity report on every Unity build, the visual editor reads scripted pipelines, one Perforce tab, Settings button and menu in the page header, Docker images</td></tr>
+    <tr><td><a href="#v1-10-3">1.10.3</a></td><td>2.589-buildspawn.30</td><td>Steam Check build and Set branch live no longer make the build wait; the Parameters page counts names not defined</td></tr>
+    <tr><td><a href="#v1-10-2">1.10.2</a></td><td>2.589-buildspawn.29</td><td>Batch and Shell steps keep their own %VARIABLES%: they no longer make the build wait</td></tr>
+    <tr><td><a href="#v1-10-1">1.10.1</a></td><td>2.589-buildspawn.28</td><td>Names the steps use that nothing defines show on the Parameters page with Define; the Run dialog warns that the build will wait</td></tr>
+    <tr><td><a href="#v1-10">1.10</a></td><td>2.589-buildspawn.27</td><td>%name% references work as in the reference build server: filled in all the way down, undefined names make the build wait, reverse.dep resolved by the receiver</td></tr>
+    <tr><td><a href="#v1-9-8">1.9.8</a></td><td>2.589-buildspawn.26</td><td>References reach every plugin field, and % suggestions as you type</td></tr>
+    <tr><td><a href="#v1-9-7">1.9.7</a></td><td>2.589-buildspawn.25</td><td>Every field of a step reads %name% references, as scripts do</td></tr>
+    <tr><td><a href="#v1-9-6">1.9.6</a></td><td>2.589-buildspawn.24</td><td>Templates serve their whole top-level project, New Item explains the Template choice, reverse.dep.* parameters</td></tr>
+    <tr><td><a href="#v1-9-5">1.9.5</a></td><td>2.589-buildspawn.23</td><td>Security and data-safety fixes, Select parameters with labels, parameters as at the end of the build</td></tr>
+    <tr><td><a href="#v1-9-4">1.9.4</a></td><td>2.589-buildspawn.22</td><td>The same Parameters page on templates and the Root project, Projects directory fixes</td></tr>
     <tr><td><a href="#v1-9-3">1.9.3</a></td><td>2.589-buildspawn.21</td><td>Fix: Resume from a step works with Perforce</td></tr>
     <tr><td><a href="#v1-9-2">1.9.2</a></td><td>2.589-buildspawn.20</td><td>Two security fixes, agent tray app and terminal screen with a Certificates view, Windows service files</td></tr>
     <tr><td><a href="#v1-9-1">1.9.1</a></td><td>2.589-buildspawn.19</td><td>Statistics charts fit their cards and redraw</td></tr>
@@ -33,6 +49,207 @@
     <tr><td><a href="#v1-0">1.0</a></td><td>2.589-buildspawn.5 to .7</td><td>The first release: projects, build configurations, Perforce, agents, Windows setup</td></tr>
   </tbody>
 </table>
+
+<h2 id="v1-13-3">1.13.3</h2>
+<p>Build 2.589-buildspawn.38. Install it over 1.13.2, 1.13.1, 1.13, 1.12, 1.11, 1.10.4, 1.10.3, 1.10.2, 1.10.1, 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10.</p>
+<ul>
+  <li><strong>Fixed, artifact dependencies started by a person:</strong> a build that a person started failed to take its artifact dependencies with <em>… may not see the artifacts of …</em>, even with full rights, because the separate Artifacts permission is off by default and was checked anyway. Now the Read permission on the source build configuration is enough while the Artifacts permission is off. When the server switches it on, an administrator always has it. See <a href="../parameters/dependencies.html">Snapshot and artifact dependencies</a>.</li>
+  <li><strong>Fixed, separate machines with an artifact dependency:</strong> when the build configuration had an artifact dependency from the same chain, every side of a Parallel block on separate machines failed after a moment with no log. Each side build now gets the same files as its main build, from the same build. See <a href="../build-steps/parallel-blocks.html">Parallel blocks</a>.</li>
+  <li><strong>Fixed, matrix axis names:</strong> a step inside a Parallel block in Matrix mode that used <code>%platform%</code> for its axis made the build wait for a parameter called <code>platform</code>. See <a href="../build-steps/matrix-mode.html">Matrix mode</a>.</li>
+  <li><strong>Fixed, queue API:</strong> <code>/queue/api/json</code> answered with error 500 while a step of a Parallel block on separate machines waited for its slot. It now lists the waiting step.</li>
+  <li><strong>Fixed, triggers in config.xml:</strong> a trigger without a schedule, such as the Perforce trigger, written into a config.xml was dropped when the build configuration loaded.</li>
+  <li><strong>Fixed, refused XML:</strong> when creating an item from XML was refused, the new folder kept its config.xml open and could not be deleted until the server restarted.</li>
+  <li><strong>Fixed, MS Teams build step in config.xml:</strong> a step written by hand without its settings, facts or buttons failed with <em>spec is null</em>. Missing settings now get their defaults.</li>
+  <li><strong>Known limits:</strong> the limits of 1.13.2 still apply.</li>
+</ul>
+
+<h2 id="v1-13-2">1.13.2</h2>
+<p>Build 2.589-buildspawn.37. Install it over 1.13.1, 1.13, 1.12, 1.11, 1.10.4, 1.10.3, 1.10.2, 1.10.1, 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10.</p>
+<ul>
+  <li><strong>Fixed, quota errors:</strong> after the cloud refused a machine for its quota, the profile waited 10 minutes before it tried again, and queued builds waited with it. Now it tries again after 1 minute, then after 2, 5 and 10 minutes while the quota is still reached. A machine that starts resets this. See <a href="../agents/cloud-troubleshooting.html">Cloud troubleshooting</a>.</li>
+  <li><strong>Fixed, Spot reclaim with a short notice:</strong> when the cloud gave a reclaim notice of only a few seconds (seen on AWS), the machine could be gone before its build was stopped, so the build failed instead of running again. The build is now stopped 5 seconds before the deadline however short the notice is, and runs again on another machine when re-run is on. See <a href="../agents/cloud-spot.html">Spot machines</a>.</li>
+  <li><strong>Fixed, prices:</strong> when a cloud's price list could not be read, the size stayed at <em>no price yet</em> for a whole day (seen on Google Cloud). A size with no price is now asked again every hour, on every cloud. See <a href="../agents/cloud-budget.html">Cloud budget and prices</a>.</li>
+  <li><strong>Known limits:</strong> the limits of 1.13.1 still apply. These fixes are tested against a local emulator of AWS, Azure and Google Cloud, not yet against the real clouds.</li>
+</ul>
+
+<h2 id="v1-13-1">1.13.1</h2>
+<p>Build 2.589-buildspawn.36. Install it over 1.13, 1.12, 1.11, 1.10.4, 1.10.3, 1.10.2, 1.10.1, 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10.</p>
+<ul>
+  <li><strong>Plan approvals in Teams:</strong> a plan of the Infrastructure tab that waits for approval is sent to Teams like a build approval. Through the Teams bot the card has <strong>Approve</strong> and <strong>Reject</strong>. A click counts as the person mapped to that Teams user and follows the same rules as the plan page: the Infrastructure Approve permission, the approver list, the starter rule and the number of approvals needed. The decision is recorded with the comment <em>Approved in Teams</em> or <em>Rejected in Teams</em>, and the card changes in place. Workflows links, and a bot the server cannot be reached from, get a <strong>Review</strong> link. A rule for <strong>Approval waiting</strong> covers builds and plans. See <a href="../projects/infra-approvals.html">Plan approvals</a> and <a href="../how-to/approve-builds-from-teams.html">Approve builds from Teams</a>.</li>
+  <li><strong>Approval cards show the count as it changes:</strong> when one of several approvals comes in, from the web page, the Queue page or Teams, every Teams card of that approval changes in place to the new count (for example 1 of 2) and lists who approved so far. No new message is posted. When the approval is decided, every card of it shows the result and loses its buttons, including the personal cards.</li>
+  <li><strong>Approving twice in Teams</strong> now answers <em>Already approved</em> instead of <em>No permission</em>.</li>
+  <li><strong>Fixed, Queue page:</strong> a build waiting for approval links to <strong>Approve or reject</strong> instead of <em>Why is it waiting?</em>. The same goes for the queue card. See <a href="../projects/build-approval.html">Build approval</a>.</li>
+  <li><strong>Fixed, step editor:</strong> <strong>On this page</strong> lists the sections of the step itself (for example Send to, Message and When of the MS Teams notification step) and jumps to them. Before, it listed only the step's name.</li>
+  <li><strong>Known limits:</strong> the limits of 1.13 still apply, except the one about plan approvals. Teams is tested against a fake Teams service, not yet against a live Microsoft 365 tenant.</li>
+</ul>
+
+<h2 id="v1-13">1.13</h2>
+<p>Build 2.589-buildspawn.35. Install it over 1.12, 1.11, 1.10.4, 1.10.3, 1.10.2, 1.10.1, 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10.</p>
+<ul>
+  <li><strong>Notifications for Microsoft Teams:</strong> a bundled plugin sends messages to Teams for builds, approvals, agents, cloud, infrastructure, the queue and server alerts. Connect with a Teams Workflows link (one channel) or a Teams bot (channels and people). See <a href="../administration/notifications.html">Notifications</a>, <a href="../administration/teams-workflows-link.html">Teams Workflows link</a> and <a href="../administration/teams-bot.html">Teams bot</a>.</li>
+  <li><strong>Rules:</strong> server rules, project rules on the project's <a href="../projects/notifications-tab.html">Notifications tab</a>, and personal rules on <a href="../administration/my-notifications.html">My notifications</a>. A rule has events, a filter, a place to send and quiet hours. See <a href="notification-events.html">Notification events</a>.</li>
+  <li><strong>Noise control and delivery:</strong> the same event to the same place is sent once in 10 minutes, quiet hours collect a digest, and short failures are tried again. A log lists every message with <strong>Send again</strong>, and a banner tells administrators when a connection fails. See <a href="../administration/notifications-troubleshooting.html">Notifications troubleshooting</a>.</li>
+  <li><strong>Approve and Reject in Teams:</strong> a build waiting for approval arrives as a card with buttons. See <a href="../how-to/approve-builds-from-teams.html">Approve builds from Teams</a>.</li>
+  <li><strong>Build step and pipeline step:</strong> the <strong>MS Teams notification</strong> step (new <strong>Notifications</strong> step group) and <code>teamsNotify</code> send a message from a build. See <a href="../build-steps/teams-notification.html">MS Teams notification step</a> and <a href="../how-to/post-release-note-to-teams.html">Post a release note to Teams</a>.</li>
+  <li><strong>Email notifications:</strong> the per-job mail feature has this name now. Nothing else about it changes.</li>
+  <li><strong>Known limits:</strong> Teams was tested against a fake Teams service, not yet a live Microsoft 365 tenant. Office 365 connector links are not accepted (Microsoft retired them in May 2026); use a Workflows link with the Anyone trigger. Bot clouds are commercial and GCC. Approve and Reject in a card need the server to be reachable from Teams; if not, the buttons open the approval page. The bot needs six Graph application permissions with admin consent.</li>
+</ul>
+
+<h2 id="v1-12">1.12</h2>
+<p>Build 2.589-buildspawn.33. Install it over 1.11, 1.10.4, 1.10.3, 1.10.2, 1.10.1, 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10.</p>
+<ul>
+  <li><strong>Cloud agents:</strong> Buildspawn starts build machines in <strong>AWS, Azure, Google Cloud or OpenStack</strong> when builds wait and deletes them when they are idle. A cloud connection holds the sign-in, a profile says what machine to start, and a pool's <strong>Cloud agents</strong> card sets warm machines, the maximum, schedules and how long a build may wait. See <a href="../agents/clouds.html">Clouds</a>, <a href="../agents/cloud-connections.html">connections</a>, <a href="../agents/cloud-profiles.html">profiles</a>, <a href="../agents/cloud-autoscaling.html">autoscaling</a> and <a href="../agents/cloud-machines.html">machines</a>.</li>
+  <li><strong>Budgets, Spot, cache disks, Windows:</strong> machines that would pass a budget are not started. Spot machines are re-run once when the cloud takes them back. A cache disk moves from machine to machine so big caches survive. Windows machines start from your image with the cloud's own start script. See <a href="../agents/cloud-budget.html">Budget</a>, <a href="../agents/cloud-spot.html">Spot</a>, <a href="../agents/cloud-cache-disks.html">Cache disks</a>, <a href="../agents/cloud-windows.html">Windows machines</a> and <a href="../agents/cloud-troubleshooting.html">Troubleshooting</a>.</li>
+  <li><strong>Infrastructure tab:</strong> a project holds workspaces, inventories, runs, variable sets and the plans that wait for approval. See <a href="../projects/infrastructure-tab.html">Infrastructure tab</a>, <a href="../projects/infra-workspaces.html">Workspaces</a>, <a href="../projects/infra-runs.html">Runs</a>, <a href="../projects/infra-inventories.html">Inventories</a> and <a href="../projects/infra-variable-sets.html">Variable sets</a>.</li>
+  <li><strong>OpenTofu and Terraform:</strong> plan, review, approve and apply, drift checks, outputs into parameters, unlock, and a Buildspawn state backend with locking. OpenTofu is the default; Terraform is added on Administration &rsaquo; Tools only when an admin chooses it. See <a href="../build-steps/terraform-opentofu.html">OpenTofu and Terraform step</a> and <a href="../projects/infra-approvals.html">Plan approvals</a>.</li>
+  <li><strong>Ansible and Packer:</strong> an Ansible step runs a playbook in a container with vault passwords kept off the command line, and a profile can run a playbook on a new machine. A Packer step builds machine images and shows them on an Image tab. Packer is added only when an admin chooses it. See <a href="../build-steps/ansible.html">Ansible step</a> and <a href="../build-steps/packer.html">Packer step</a>.</li>
+  <li><strong>Build approval:</strong> a build feature holds a queued build until N people approve it, with a <strong>Waiting for approval</strong> card on the Queue page. See <a href="../projects/build-approval.html">Build approval</a>.</li>
+  <li><strong>Known limits:</strong> the cloud providers were tested against emulators and DevStack, not yet against live AWS, Azure or Google Cloud accounts. Terraform and Packer are under the BUSL-1.1 licence and are only added by an admin.</li>
+</ul>
+
+<h2 id="v1-11">1.11</h2>
+<p>Build 2.589-buildspawn.32. Install it over 1.10.4, 1.10.3, 1.10.2, 1.10.1, 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10. If you build Unreal projects, read the ensure change below.</p>
+<ul>
+  <li><strong>Godot step:</strong> export a Godot 4 or Godot 3 project (GDScript or C#) for every preset you ship, in Release or Debug, as a pack or as a patch against an earlier build's pack. The step can also only import, run a script, check scripts or run GUT or GdUnit4 tests. Signing keys and passwords come from credentials and are masked in the log. A failed preset doesn't stop the others. See <a href="../game-builds/godot.html">Godot step</a>.</li>
+  <li><strong>Godot versions:</strong> on <strong>Administration &rsaquo; Tools</strong>, a Godot card adds an exact version, downloaded once from the official release page and checked against its published checksums, or uploaded for closed networks. Agents unpack it on first use. The agent's <strong>Godot</strong> tab lists what each agent has, and agent parameters such as <code>godot.4.7.2</code> keep a build where its Godot is. See <a href="../game-builds/godot-tools.html">Godot versions and agents</a>.</li>
+  <li><strong>Godot report:</strong> a <strong>Godot</strong> card on the Overview (one verdict, each preset's result, size and change), a <strong>Godot report</strong> tab and size and time charts on Statistics. See <a href="../game-builds/godot-report.html">The Godot report</a>.</li>
+  <li><strong>Unreal report:</strong> every build with an Unreal Engine step gets an <strong>Unreal Engine</strong> card on the Overview (a verdict, the stages and their times, grouped compile, cook and crash errors), an <strong>Unreal report</strong> tab (stages, compile, cook, shaders, derived data cache, package size, tests, crash) and charts on Statistics. New step options: <strong>Package growth warning</strong> and <strong>limit</strong>, and <strong>Record an Insights trace</strong>. See <a href="../game-builds/unreal-report.html">The Unreal report</a>.</li>
+  <li><strong>Unreal ensures:</strong> an ensure is now a warning and no longer fails the build. Turn on <strong>Fail on ensure</strong> on the step to keep the old behaviour. See <a href="../game-builds/unreal.html">Unreal Engine step</a>.</li>
+  <li><strong>Faster pages:</strong> a Perforce credential field remembers a successful check for 60 seconds, so Settings pages no longer log in to Perforce several times each time they open. The project tree, the queue and the tab bar keep what they work out until a build configuration changes, instead of working it out again on every page.</li>
+  <li><strong>Fixes:</strong> the Unity card reads &ldquo;Build succeeded in 6.6 s&rdquo; again (the space was missing). A build made before its build configuration used Perforce no longer adds a changelog warning to the server log.</li>
+</ul>
+
+<h2 id="v1-10-4">1.10.4</h2>
+<p>Build 2.589-buildspawn.31. Install it over 1.10.3, 1.10.2, 1.10.1, 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10.</p>
+<ul>
+  <li><strong>Page header:</strong> a build configuration's header is <strong>Run</strong> (with its run options), the <strong>&hellip;</strong> menu and <strong>Settings</strong>. <strong>Rename&hellip;</strong>, <strong>Move&hellip;</strong> and <strong>Pause</strong> (or <strong>Resume</strong>) are in the menu. The <strong>Move</strong> tab is gone; the <strong>Settings</strong> tab stays. The page of a build has a <strong>Settings</strong> button too, and its menu holds the build's own entries, a group named after the build configuration, and <strong>Delete build</strong>. Permissions are as before. See <a href="../projects/type-build-configuration.html#header">The page header</a>.</li>
+  <li><strong>Perforce tab:</strong> on build configurations that use Perforce, one <strong>Perforce</strong> tab after <strong>Workspace</strong> replaces the separate tabs. A second row lists <strong>Submitted Changes</strong>, <strong>Pending Changes</strong>, <strong>Build Review</strong>, <strong>Depot</strong>, <strong>Labels</strong> and <strong>Jobs</strong>. Old links still work. See <a href="../version-control/perforce.html#the-workbench-pages">Perforce</a>.</li>
+  <li><strong>Visual editor and scripted pipelines:</strong> a <code>node { }</code> script shows as blocks: frames for <code>node</code> and <code>stage</code>, dashed frames for wrappers, <strong>Branch on condition</strong> for <code>if</code>, and <strong>Groovy code</strong> for the rest, with a data wire from a <code>def</code> value to where it is used. The side panel edits steps, wrappers and values, and saving rewrites only the changed lines. <strong>Save &#9662; &rsaquo; Review changes</strong> shows each change as a diff, and a <strong>Visual | Code</strong> switch opens a code view. The pages and the interface say <em>pipeline script</em> instead of the old file name. See <a href="../visual-editor/scripted-pipelines.html">Scripted pipelines</a>.</li>
+  <li><strong>Unity report:</strong> every build with a Unity step gets a <strong>Unity</strong> card on the Overview (verdict, version, target, size and its change, grouped errors and warnings), a <strong>Unity report</strong> tab (size by type, slowest work, largest 15 assets) and two charts on the Statistics tab. The Statistics tab also draws stacked bars. See <a href="../game-builds/unity-report.html">The Unity report</a>.</li>
+  <li><strong>Unity step, Manual mode:</strong> <strong>Unity Editor path</strong> takes the installation folder, its Editor folder or <code>Unity.exe</code>. The version is not needed. Errors name the path and every path tried, and an unreadable folder gives the account and an <code>icacls</code> command. Auto mode with a full version such as <code>6000.3.5f2</code> now matches agents. See <a href="../game-builds/unity.html#manual">Manual mode</a>.</li>
+  <li><strong>Perforce changelog:</strong> changelogs are written safely, and a broken one is read once and logged once as a warning with the reason, not as a severe line on every page view. See <a href="../version-control/perforce.html#problems-and-fixes">Problems and fixes</a>.</li>
+  <li><strong>Docker:</strong> the server image <code>buildspawn/server</code> comes as <code>buildspawn-server-&lt;version&gt;.tar</code>, and there is a Linux agent image <code>buildspawn/agent</code>. See <a href="../get-started/install-docker.html">Install with Docker</a>.</li>
+</ul>
+
+<h2 id="v1-10-3">1.10.3</h2>
+<p>Build 2.589-buildspawn.30. Install it over 1.10.2, 1.10.1, 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10. If you upload to Steam and run 1.10, 1.10.1 or 1.10.2, install this one.</p>
+<ul>
+  <li><strong>Steam Build ID:</strong> Check build and Set branch live had <code>%BUILD_ID%</code> as their Build ID, so since 1.10 a build with a Steam upload followed by one of them waited in the queue unless a <code>BUILD_ID</code> parameter was added. The Build ID is now empty by default: empty is the build ID the Steam upload step of the same build gives. Steps saved with <code>%BUILD_ID%</code> load with an empty Build ID; nothing has to be changed.</li>
+  <li><strong>Parameters page:</strong> names used but not defined count in the totals and the filters (<em>Showing 1 of 1 parameter</em>, not <em>Showing 0 of 0 parameters</em>), and the search finds them.</li>
+  <li><strong>Run dialog:</strong> with one name not defined the link says <em>Define it on the Parameters page</em>.</li>
+</ul>
+
+<h2 id="v1-10-2">1.10.2</h2>
+<p>Build 2.589-buildspawn.29. Install it over 1.10.1, 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10. If you run 1.10 or 1.10.1, install this one.</p>
+<ul>
+  <li><strong>Batch and Shell steps:</strong> in 1.10 and 1.10.1, a Batch or Shell step with a name or settings of its own treated its <code>%BUILD_NUMBER%</code>, <code>%NODE_NAME%</code>, <code>%COMPUTERNAME%</code> and other variables as parameters, so the build waited in the queue for an agent that defines them. These steps are no longer checked for <code>%name%</code> references, as plain Batch and Shell steps already were: the script reads its own environment variables.</li>
+  <li><strong>Where it is used:</strong> a name that is not defined now gives the step by its own name, such as <em>Used in step 1 (Warm the shader cache)</em>.</li>
+</ul>
+
+<h2 id="v1-10-1">1.10.1</h2>
+<p>Build 2.589-buildspawn.28. Install it over 1.10 or older back to 1.8. Coming from 1.9.8 or older, read <a href="#v1-10-upgrade">Before you upgrade</a> of 1.10.</p>
+<ul>
+  <li><strong>Used but not defined:</strong> a <code>%name%</code> that a step or a parameter value uses and that nothing defines shows on the build configuration's Parameters page as a row with <em>&lt;value is required&gt;</em>, where it is used, and <strong>Define</strong>. Define opens Add parameter with the name and kind filled in; saving it, even with an empty value, removes the row. A <code>%dep.&lt;ID&gt;.&lt;name&gt;%</code> says to define the name in that dependency. See <a href="../parameters/parameters.html#not-defined">Used but not defined</a>.</li>
+  <li><strong>Run dialog:</strong> Run with options lists those names and links to the Parameters page, because the build would wait in the queue.</li>
+  <li><strong>Texts:</strong> the Parameters page and Add parameter say that a configuration parameter is read as <code>%NAME%</code> and is not in the process environment (name it <code>env.NAME</code> for that).</li>
+</ul>
+
+<h2 id="v1-10">1.10</h2>
+<p>Build 2.589-buildspawn.27. Install it over 1.9.8 or older back to 1.8. Coming from 1.9.4 or older, read <a href="#v1-9-5-upgrade">Before you upgrade</a> of 1.9.5.</p>
+<h3 id="v1-10-upgrade">Before you upgrade</h3>
+<ul>
+  <li><strong>A value a step sets must be a parameter.</strong> A name a step sets with <code>setParameter</code> and that a later step or build reads must also be a parameter of the build configuration that sets it; an empty value is fine. Otherwise the reader waits in the queue.</li>
+  <li><strong>Only <code>env.</code> parameters are environment variables.</strong> A script that reads <code>$env:NAME</code> for a plain parameter <code>NAME</code> gets nothing: rename it <code>env.NAME</code>, or write <code>%NAME%</code>. Classic Batch and Shell steps still get every parameter.</li>
+</ul>
+<ul>
+  <li><strong>Filled in all the way down:</strong> a value that holds <code>%other%</code> is resolved, <code>env.</code> parameters included, so <code>env.UnityProjectPath</code> = <code>%env.RootPath%\UnityProject</code> reaches the process with the folder. A reference that leads back to itself stays as written; <code>%%</code> is one <code>%</code>. See <a href="../parameters/param-references.html">Parameter references</a>.</li>
+  <li><strong>Undefined names make the build wait:</strong> a <code>%X%</code> that nothing defines keeps the build in the queue with <em>parameter %X% is not defined</em> and where it is used, until an agent defines <code>X</code>. Names are case-sensitive.</li>
+  <li><strong>Values set by steps</strong> are filled in when set, and parameters derived from a changed value are recalculated for later steps.</li>
+  <li><strong><code>%dep.&lt;ID&gt;.&lt;name&gt;%</code></strong> of a parameter that holds references gives its value in that build.</li>
+  <li><strong><code>reverse.dep.</code> values</strong> are sent as written and filled in by the build that receives them. See <a href="../parameters/build-chains.html">Build chains</a>.</li>
+  <li><strong>The Parameters page</strong> of a build shows values filled in, with the value as written underneath.</li>
+  <li><strong>Script editors</strong> show one <code>%</code> suggestion list, not two.</li>
+</ul>
+
+<h2 id="v1-9-8">1.9.8</h2>
+<p>Build 2.589-buildspawn.26. Install it over 1.9.7 or older back to 1.8. Coming from 1.9.4 or older, read <a href="#v1-9-5-upgrade">Before you upgrade</a> of 1.9.5.</p>
+<ul>
+  <li><strong>References in every plugin field:</strong> a plugin step that expands its fields with the build&#39;s environment now reads <code>%name%</code>, <code>%env.NAME%</code>, Root parameters, <code>%dep.&lt;ID&gt;.&lt;name&gt;%</code> and <code>%build.number%</code> as scripts do. See <a href="../parameters/param-references.html#fields">References in every field</a>.</li>
+  <li><strong>Suggestions as you type:</strong> typing <code>%</code> in a text field of a build configuration lists the parameters and values you can use. See <a href="../parameters/param-references.html#suggestions">Suggestions as you type</a>.</li>
+  <li><strong>Snapshot dependency by ID:</strong> a dependency can be given by its build configuration ID, such as <code>Ultima_Utils_GenerateFriendlyName</code>. Before, an ID inside projects found nothing, so the chain ran without that build and <code>%dep.…%</code> stayed as written.</li>
+  <li><strong>Unity arguments</strong> are written as on a command line: <code>-buildName %BuildName%</code> on one line now reaches Unity as two arguments. Before, each line was one argument.</li>
+  <li><strong>MSTest and VSTest steps</strong> no longer fail at once with a missing class (Commons Lang 2).</li>
+  <li><strong>Access denied:</strong> a refusal that signing in cannot change, such as an item type not allowed in a project, shows its reason instead of the sign-in page.</li>
+  <li><strong>Trusted certificates dialogs</strong> keep their width on narrow windows.</li>
+</ul>
+
+<h2 id="v1-9-7">1.9.7</h2>
+<p>Build 2.589-buildspawn.25. Install it over 1.9.6 or older back to 1.8. Coming from 1.9.4 or older, read <a href="#v1-9-5-upgrade">Before you upgrade</a> of 1.9.5.</p>
+<ul>
+  <li><strong>Every field reads references:</strong> <code>%env.NAME%</code>, <code>%system.name%</code>, Root and project parameters, <code>%dep.&lt;ID&gt;.&lt;name&gt;%</code>, <code>%build.number%</code> and <code>%build.vcs.number%</code> now work in the fields of every step, such as the Unity and Unreal arguments, Steam and Epic Games Store fields, artifact paths and working folders. Before, these fields only read plain parameter names and <code>${NAME}</code>. See <a href="../parameters/param-references.html#fields">References in every field</a>.</li>
+  <li><strong>Perforce roots</strong> read <code>%name%</code> and <code>%env.NAME%</code> in the stream, view and pin.</li>
+  <li><strong>MSBuild, MSTest and VSTest</strong> fields read the same references.</li>
+</ul>
+
+<h2 id="v1-9-6">1.9.6</h2>
+<p>Build 2.589-buildspawn.24. Install it over 1.9.5 or older back to 1.8. Coming from 1.9.4 or older, read <a href="#v1-9-5-upgrade">Before you upgrade</a> of 1.9.5.</p>
+<ul>
+  <li><strong>A template serves its whole top-level project:</strong> keep templates in a project of their own, such as <em>Ultima › Templates</em>, and use them in every project of Ultima. Root templates are still offered everywhere. See <a href="../projects/templates.html">Templates</a>.</li>
+  <li><strong>New Item</strong> always shows <strong>Start from › Template</strong>. With nothing to offer it says why, and changing the location no longer hides the choice.</li>
+  <li><strong><code>reverse.dep.*.NAME</code></strong> parameters, which send a value to every dependency of the chain, can be added in the Parameters dialog.</li>
+</ul>
+
+<h2 id="v1-9-5">1.9.5</h2>
+<p>Build 2.589-buildspawn.23. Install it over 1.9.4, 1.9.3, 1.9.2, 1.9.1, 1.9 or 1.8. Read <a href="#v1-9-5-upgrade">Before you upgrade</a> first.</p>
+<h3>Security</h3>
+<ul>
+  <li><strong>Versioned settings</strong> refuse links (symbolic links, junctions) in the repository and keep every file inside the settings folder. Before, someone who could configure a project could use a link to copy out the key that protects every saved password.</li>
+  <li><strong>Versioned settings run as a person</strong>, never as the system: automatic loads and commits as whoever last saved the page, the buttons as whoever presses them. A load no longer takes permission grants from the repository, and a commit writes only what that person may read. A <code>file://</code> location is for administrators only. See <a href="../version-control/versioned-settings.html">Versioned settings</a>.</li>
+  <li><strong>Values typed into the Run dialog</strong> can no longer set parameters through a <code>##buildspawn[setParameter]</code> line, unless the person may configure the build configuration. A value a step set is written into script text only if it is plain. See <a href="../parameters/set-from-build.html">Set a value from a build</a>.</li>
+  <li><strong>Build chains</strong> are planned and read as the person who started them: starting a dependency needs Build on it, an artifact dependency needs Read and Artifacts, and <code>reverse.dep.</code> cannot set protected environment variables of another build configuration. See <a href="../parameters/build-chains.html#permissions">Build chains</a>.</li>
+  <li><strong>Perforce pages</strong> (depot browser, changelists, diffs) show only files inside the build configuration's view. <strong>Administrator connection</strong> steps are checked when the build runs and run only on the server. See <a href="../administration/system-settings.html#perforce-pages">System settings</a>.</li>
+  <li><strong>Vault (secrets server)</strong>: keyless GCP sign-in is only for connections defined at the Root project, to the addresses, role and service account an administrator sets. See <a href="../administration/system-settings.html#vault-gcp">System settings</a>.</li>
+  <li><strong>The miniOrange SAML plugin is no longer included</strong>, because of a security problem. A server that has it shows a notice with <strong>Disable it</strong>. See <a href="../administration/saml.html">SAML</a>.</li>
+</ul>
+<h3>Data safety</h3>
+<ul>
+  <li>A settings file that cannot be read when Buildspawn starts is kept as it is, copied, and never saved over; a notice offers <strong>Retry loading</strong> or <strong>Overwrite</strong>. Before, the next change could replace it with empty settings. See <a href="../administration/backups.html#unreadable-settings">Backups and upgrades</a>.</li>
+  <li>A build configuration keeps each template's path next to its ID and links to it again by itself. A template that cannot be found fails the build with <em>Template not found</em> instead of building without it. See <a href="../projects/templates.html#template-not-found">Templates</a>.</li>
+</ul>
+<h3>Parameters</h3>
+<ul>
+  <li><strong>Select parameters with labels</strong> (<code>label =&gt; value</code>) can be saved: the default can be picked, typed as the value or the label, or left empty for the first item. Editing one keeps its labels. The types are now called <strong>Select</strong> and <strong>Checkbox</strong> everywhere.</li>
+  <li>A build's <strong>Parameters</strong> page and summary show the values at the <strong>end</strong> of the build: what a step changed or added with <code>setParameter</code>, and which step did it. The build log confirms each value and says how later builds read it.</li>
+</ul>
+<h3>Fixes</h3>
+<ul>
+  <li>Agent status works for agents that run Pipeline <code>node</code> blocks.</li>
+  <li>The settings field <strong>Interval (seconds)</strong> of <em>Refresh Perforce lists on a custom interval</em> no longer breaks the build configuration settings page.</li>
+</ul>
+<h3 id="v1-9-5-upgrade">Before you upgrade</h3>
+<ul>
+  <li>Projects with versioned settings: after the upgrade, open each Versioned Settings page and click <strong>Save</strong> once, or their automatic loads and commits stay paused.</li>
+  <li>Build chains: people who start a chain need Build on every dependency it starts.</li>
+  <li>Perforce Administrator connection steps no longer run in builds started by a timer, a commit or another build.</li>
+  <li>Steps whose scripts use <code>%name%</code> for a value an earlier step set with spaces or quotes now stop with a message: read it from the environment (<code>env.</code> names) instead.</li>
+</ul>
+
+<h2 id="v1-9-4">1.9.4</h2>
+<p>Build 2.589-buildspawn.22. Install it over 1.9.3, 1.9.2, 1.9.1, 1.9 or 1.8.</p>
+<h3>Parameters</h3>
+<ul>
+  <li>Templates and the Root project use the same Parameters page as projects and build configurations: the same table, filters and <strong>Add parameter</strong> dialog, with <strong>Edit</strong>, <strong>Override</strong>, <strong>Disable</strong> and <strong>Reset</strong> on each row, and a list of <strong>Disabled parameters</strong>. The old page of parameter-type tiles is gone, and old links to it open the Parameters page.</li>
+  <li>The <strong>Result</strong> text of the dialog names who gets the parameter. On a template it says that every build configuration that uses the template gets it, and can override it.</li>
+  <li><strong>Defined in</strong> shows Template, Root or Project for a page's own parameters. A project's own parameters used to show "Folder".</li>
+  <li>The name hint and the duplicate-name error no longer say "build configuration" on template, project and Root pages.</li>
+  <li>The Parameters page of a build configuration has no Summary card, so the list uses the full width.</li>
+  <li>The On this page list of template and Root settings shows <strong>Post-build actions</strong> once, not twice.</li>
+</ul>
+<h3>Fixes</h3>
+<ul>
+  <li><strong>Projects directory:</strong> names are never cut short to make room for descriptions, and the columns fit the table's own width.</li>
+  <li><strong>Version Control page:</strong> a warning written to the server log each time the page opened is gone.</li>
+</ul>
 
 <h2 id="v1-9-3">1.9.3</h2>
 <p>Build 2.589-buildspawn.21. Install it over 1.9.2, 1.9.1, 1.9 or 1.8.</p>

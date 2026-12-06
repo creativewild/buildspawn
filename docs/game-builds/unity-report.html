@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Unity report · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="game-builds/unity-report">
+<main class="doc">
+<h1>The Unity report</h1>
+<p class="lead">Read what happened in a Unity build without opening the log: a verdict, the build size and how it changed, the grouped errors and warnings, and the slowest work.</p>
+
+<h2>When to use it</h2>
+<p>A Unity log can be hundreds of thousands of lines long. When a build fails, the real cause is often one line in the middle. When it succeeds, you still want to know if the game got bigger or if importing got slower. Buildspawn reads the Unity Editor log when the <a href="unity.html">Unity step</a> ends and keeps a report with the build. You do not set anything up: every build that has a Unity step gets it.</p>
+
+<h2>Where to find it</h2>
+<ol class="steps">
+  <li>Open a build of a build configuration that has a Unity step, for example <em>Game / Windows Build #42</em>.</li>
+  <li>On the <strong>Overview</strong> tab, the <strong>Unity</strong> card is at the top. A build with several Unity steps has one section for each step.</li>
+  <li>Click <strong>Unity report</strong> on the card, or the <strong>Unity report</strong> tab of the build, for the full report.</li>
+  <li>Open the <strong>Statistics</strong> tab of the build configuration for the charts over many builds.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/game-builds/unity-report-card.png" alt="The Overview of a Unity build: the Unity card above Build steps with the verdict Build succeeded, the Unity version, target and scene, the build size with its change, and the counts of errors and warnings"><figcaption>The Unity card on the Overview.</figcaption></figure>
+
+<h2>The Unity card</h2>
+<table>
+  <thead><tr><th>Part</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td>Verdict</td><td>One line that says how the step ended, with an <strong>Open in log</strong> link to the log line that decided it. See the table below.</td></tr>
+    <tr><td>Unity version, target and scene</td><td>For example <em>Unity 6000.3.5f2 &middot; StandaloneWindows64</em>, and the scene Unity was in.</td></tr>
+    <tr><td>Build size</td><td>The size of the player, and its change against the previous build that has a report, for example <em>+33.0 MB vs #41</em>.</td></tr>
+    <tr><td>Errors and warnings</td><td>The numbers, and how many are different, for example <em>103 errors (4 different)</em>. Identical messages are grouped. See below.</td></tr>
+  </tbody>
+</table>
+<h3>The verdicts</h3>
+<table>
+  <thead><tr><th>Verdict</th><th>What happened</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Build succeeded</strong></td><td>Unity finished, with the build time.</td></tr>
+    <tr><td><strong>Crashed in scene</strong> <em>name</em></td><td>The Editor crashed. The text says what crashed: the graphics driver, IL2CPP, the engine, or a plugin, with the file when the log names it.</td></tr>
+    <tr><td><strong>Stopped while importing</strong> <em>asset</em></td><td>The log ends in the middle of importing this asset.</td></tr>
+    <tr><td><strong>Out of memory</strong></td><td>Unity ran out of memory, with the scene when known.</td></tr>
+    <tr><td><strong>Graphics device removed</strong></td><td>The graphics driver reset or removed the device.</td></tr>
+    <tr><td><strong>Disk full</strong></td><td>No space was left on the drive Unity writes to.</td></tr>
+    <tr><td><strong>License failure</strong></td><td>Unity could not get a valid license. See <a href="unity-license.html">Unity build settings</a>.</td></tr>
+    <tr><td><strong>Package Manager failure</strong></td><td>A package could not be resolved or downloaded.</td></tr>
+    <tr><td><strong>Gradle failure</strong></td><td>The Android Gradle build failed.</td></tr>
+    <tr><td><strong>Script compilation failed</strong></td><td>With the number of compiler errors.</td></tr>
+    <tr><td><strong>Build failed: N errors</strong></td><td>Any other failure, with the number of errors and the first one.</td></tr>
+  </tbody>
+</table>
+<h3>Grouped errors and warnings</h3>
+<p>Each different message appears once, with a <strong>count</strong>, the <strong>first file and line</strong> it was reported at, and a <strong>first at log line N</strong> link that opens the Console Output at that line. So 103 errors that are all the same missing reference show as one row with a count of 103.</p>
+
+<h2>The Unity report tab</h2>
+<p>The <strong>Unity report</strong> tab of the build holds the details.</p>
+<table>
+  <thead><tr><th>Section</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Build size by type</strong></td><td>Textures, meshes, sounds, animations, included DLLs and other: the size, the share of the total, the size in the previous build and the change. A line says when the build grew, and what grew most.</td></tr>
+    <tr><td><strong>Slowest work</strong></td><td>Script compilations, domain reloads (Unity restarts its scripts) and asset imports: how long each took, the usual time, and the change. A time is marked <em>slower than usual</em> when it is more than 1.5 times the median of the last 10 builds that have a report. With fewer than 3 earlier builds nothing is marked, because there is not enough to compare. Each row links to its log line.</td></tr>
+    <tr><td><strong>Largest assets</strong></td><td>The 15 largest assets that went into the build, by size, with their share and change. A new or bigger asset shows what it was in the previous build.</td></tr>
+  </tbody>
+</table>
+<figure class="shot"><img src="../../assets/shots/game-builds/unity-report-tab.png" alt="The Unity report tab: Build size by type with the change against the previous build, Slowest work with slower than usual marks, and the largest assets"><figcaption>The Unity report tab.</figcaption></figure>
+
+<h2>The Statistics charts</h2>
+<p>On a build configuration with a Unity step, the <a href="../build-results/statistics.html">Statistics</a> tab has two more charts.</p>
+<table>
+  <thead><tr><th>Chart</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Build size</strong></td><td>Stacked bars: the size by type for each of the last builds. The newest bar says how much it grew.</td></tr>
+    <tr><td><strong>Import and reload time</strong></td><td>Lines for script compilation, domain reloads and the slowest asset import. Builds that were slower than usual are marked.</td></tr>
+  </tbody>
+</table>
+<p>The Unity step writes about 15 <code>##buildspawn[buildStatisticValue ...]</code> lines at its end, with keys such as <code>unity.size.textures</code>, <code>unity.size.meshes</code>, <code>unity.compile.total</code>, <code>unity.reload.total</code> and <code>unity.import.slowest</code>. They are the same lines a script can print for its own charts. See <a href="../reference/service-messages.html">Service messages</a>. You can plot any of them in a custom chart.</p>
+
+<h2>Example</h2>
+<p>Skyforge builds a Windows player every night. On Tuesday build #42 fails. The card shows <strong>Crashed in scene Forest_Main</strong> and the graphics driver. The log's last lines are the driver's. The team updates the driver on the agent and runs again: <strong>Build succeeded</strong>, size 1.84 GB, <em>+33.0 MB vs #41</em>. The <strong>Unity report</strong> tab shows that textures grew by 31 MB, and that script compilation took 52 s against a usual 30 s, marked <em>slower than usual</em>. The artist whose texture is first in <strong>Largest assets</strong> compresses it.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>While the step runs, the card is not there. It appears when the step ends.</li>
+  <li>A failed step still gets its card, with the verdict in the failure colour. The failed step and the last log lines stay on the Overview as before.</li>
+  <li>The first build of a configuration shows no changes. Changes show from the second build on.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>There is no Unity card.</td><td>The build has no Unity step, or it ran on a build made before the report existed.</td></tr>
+    <tr><td>No size, only a verdict.</td><td>The build failed before Unity wrote its build report, or the project is not built as a player (a test or method run).</td></tr>
+    <tr><td>Nothing is marked <em>slower than usual</em>.</td><td>There are fewer than 3 earlier builds with a report, or no time is more than 1.5 times the median of the last 10.</td></tr>
+    <tr><td>The charts are missing on Statistics.</td><td>The build configuration has no Unity step, or no build has finished with one yet.</td></tr>
+  </tbody>
+</table>
+<div class="callout note"><p>The report reads the Editor log only. It does not read <code>Player.log</code> of test runs, and it does not fail or warn when the size grows by a set amount.</p></div>
+<p>The ideas for the log reading come from the open-source project comte-log-analyzer (MIT and Apache License 2.0). No code of it is used.</p>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="unity.html"><h3>Unity step</h3><p>Run Unity in batch mode.</p></a>
+  <a class="card" href="../build-results/statistics.html"><h3>The Statistics tab</h3><p>Charts over many builds.</p></a>
+  <a class="card" href="../build-results/build-page.html"><h3>The build page</h3><p>The tabs of a build.</p></a>
+  <a class="card" href="../reference/service-messages.html"><h3>Service messages</h3><p>Report numbers to chart.</p></a>
+</div>
+</main>
+</body>
+</html>

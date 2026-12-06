@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot machines · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="agents/cloud-spot">
+<main class="doc">
+<h1>Spot machines</h1>
+<p class="lead">Spot machines use spare cloud capacity and cost much less than on-demand machines. The cloud can take them back, so Buildspawn watches for that and runs the build again.</p>
+
+<h2>When to use it</h2>
+<p>Use Spot for builds that can be run again: compiles, cooks and tests. Use on-demand for builds that must not be interrupted, such as a release upload.</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open the profile (<strong>Agents › Clouds › Profiles</strong>).</li>
+  <li>In the <strong>Machine</strong> section, set <strong>Capacity</strong> to <strong>Spot</strong> or <strong>Spot, fall back to on-demand</strong>.</li>
+  <li>Add several sizes. More sizes mean a better chance of finding capacity.</li>
+  <li>On the pool link, check <strong>Run a build again when the cloud takes its machine back</strong> (on by default) and <strong>Back to on-demand for</strong>.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-profile-capacity.png" alt="The Capacity selector of a profile with three choices."><figcaption>Capacity: On-demand, Spot, or Spot with a fall back to on-demand.</figcaption></figure>
+<h2>The three capacity choices</h2>
+<table>
+  <thead><tr><th>Choice</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>On-demand</strong></td><td>Machines are never reclaimed. Full price.</td></tr>
+    <tr><td><strong>Spot</strong></td><td>Machines use spare capacity. They can be reclaimed at any time.</td></tr>
+    <tr><td><strong>Spot, fall back to on-demand</strong></td><td>As Spot. After 3 interruptions in 30 minutes, the profile runs on-demand for the time set on the pool (<strong>Back to on-demand for</strong>, 30 minutes by default). Clouds advise against failing over to on-demand to cover Spot shortage, so this is opt-in.</td></tr>
+  </tbody>
+</table><p>Clouds with no Spot show no choice. OpenStack has no Spot in its API, so on OpenStack profiles the capacity is always on-demand. The profile says <em>OpenStack offers no Spot machines, so this profile always runs on-demand.</em></p>
+
+<h2>What each cloud does</h2>
+<table>
+  <thead><tr><th>Cloud</th><th>How Spot machines are started</th><th>How the warning arrives</th></tr></thead>
+  <tbody>
+    <tr><td><strong>AWS</strong></td><td>Spot uses an instant fleet request across all your sizes and subnets. On-demand uses a normal start. No maximum price is set.</td><td>The agent reads the instance-action notice every 5 seconds, and the rebalance recommendation.</td></tr>
+    <tr><td><strong>Azure</strong></td><td>Spot priority with eviction policy <em>Delete</em>, so no disks are left behind. No maximum price (-1).</td><td>The agent reads Scheduled Events every second. <em>Preempt</em> and <em>Terminate</em> are a reclaim; a rebalance recommendation only drains.</td></tr>
+    <tr><td><strong>Google Cloud</strong></td><td>Spot provisioning model with termination action <em>Delete</em>.</td><td>The agent waits on the preemption notice from the metadata server.</td></tr>
+  </tbody>
+</table>
+<h2>What happens when a machine is reclaimed</h2>
+<ol class="steps">
+  <li>The agent tells the server. The machine goes to <em>Finishing</em> and takes no new builds.</li>
+  <li>The running build gets a log line that the machine is being reclaimed by the cloud, and it runs until the cloud's deadline.</li>
+  <li>If it is still running 5 seconds before the deadline, it stops with a reclaim cause, also when the notice is shorter than usual. The machine shows <em>Reclaimed by the cloud</em>.</li>
+  <li>If <strong>Run a build again when the cloud takes its machine back</strong> is on, the build starts again from the beginning on another machine. A build that is reclaimed a second time is not run again.</li>
+</ol><div class="callout note"><p>A rebalance recommendation (AWS) or <em>SpotRebalanceRecommendation</em> (Azure) only drains the machine. The build is not stopped.</p></div>
+<h2>Example</h2>
+<ol class="steps">
+  <li>Profile <code>win-ue5</code>: capacity <strong>Spot, fall back to on-demand</strong>, sizes <code>c6i.4xlarge</code>, <code>c6a.4xlarge</code>, <code>m6i.4xlarge</code>.</li>
+  <li>Pool link: <strong>Back to on-demand for</strong> <code>30</code>, re-run on.</li>
+  <li>A busy day: the cloud takes three machines in 20 minutes. The profile switches to on-demand for 30 minutes, then goes back to Spot.</li>
+</ol>
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The machine row says <strong>Spot</strong> in the Capacity column.</li>
+  <li>A reclaimed machine shows <em>Reclaimed by the cloud</em>, with <em>Reclaimed by the cloud</em> as its stop reason.</li>
+  <li>The Statistics tab counts <strong>Spot interruptions</strong>.</li>
+  <li>While the fallback is on, new machines are on-demand and show <strong>On-demand</strong>.</li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>AWS could not start a Spot machine in any of the sizes and subnets of the profile.</em></strong></td><td>Add more sizes and subnets, or use the fall back choice.</td></tr>
+    <tr><td><strong><em>Cloud quota reached</em> for Spot</strong></td><td>Raise the Spot vCPU quota in the cloud, or lower <strong>Maximum</strong>.</td></tr>
+    <tr><td><strong>Builds restart often</strong></td><td>Add sizes and zones, or set capacity to on-demand for long builds.</td></tr>
+    <tr><td><strong><em>Azure evicted this Spot machine.</em></strong></td><td>Expected. The build runs again if re-run is on.</td></tr>
+  </tbody>
+</table>
+</main>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build approval · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="projects/build-approval">
+<main class="doc">
+<h1>Build approval</h1>
+<p class="lead">Make a build wait in the queue until enough people approve it. One rejection, or running out of time, cancels it.</p>
+
+<h2>When to use it</h2>
+<p>Use <strong>Build approval</strong> on a build configuration that does something you want a person to agree to first: a release, a deploy, or a <a href="infra-workspaces.html">Destroy</a> of infrastructure. The build is queued as usual. It does not start until the approvals are in.</p>
+<p>It works for any build configuration, with any steps. It is a build feature, so you add it on the <strong>Build Features</strong> tab. For OpenTofu and Terraform plans there is a second, separate approval after the plan, so the approvers see what will change. See <a href="infra-approvals.html">Plan approvals</a>.</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Open the build configuration and click <strong>Settings</strong>, then <strong>Build Features</strong>. See <a href="bc-build-features.html">Build Features</a>.</li>
+  <li>Click <strong>Add build feature</strong> and pick <strong>Build approval</strong>.</li>
+  <li>Set <strong>Approvals needed</strong>.</li>
+  <li>Type <strong>Who may approve</strong>, or leave it empty.</li>
+  <li>Check the <strong>Timeout</strong> (minutes).</li>
+  <li>Tick <strong>The person who started the build cannot approve it</strong> if you want a second pair of eyes.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/projects/build-approval-feature.png" alt="The Build approval feature form with its four fields."><figcaption>The Build approval feature of the Destroy build configuration.</figcaption></figure>
+
+<h2>Every field</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Approvals needed</strong></td><td>A queued build waits until this many different people approve it. A whole number from 1 to 10.</td><td>1</td><td>2</td></tr>
+    <tr><td><strong>Who may approve</strong></td><td>User IDs and group names, separated by commas. A name that is no known user is taken as a group, and the form warns you. Empty: anyone who can start the build configuration may approve.</td><td>Empty</td><td><code>alice, release-managers</code></td></tr>
+    <tr><td><strong>Timeout</strong> (minutes)</td><td>The build is cancelled when nobody has approved it after this many minutes. From 1 to 43200 (30 days). It is checked every minute.</td><td>1440 (a day)</td><td>240</td></tr>
+    <tr><td><strong>The person who started the build cannot approve it</strong></td><td>The starter can neither approve nor reject.</td><td>Off</td><td>On</td></tr>
+  </tbody>
+</table>
+<p>The feature's summary reads, for example, <em>2 approvals from alice, release-managers; cancelled after 4 hours</em>.</p>
+
+<h2>The rules</h2>
+<ul>
+  <li>One approval counts for one person. You cannot approve twice.</li>
+  <li><strong>One rejection cancels the queued build.</strong></li>
+  <li>When the time is up, the build is cancelled by the system.</li>
+  <li>When the feature is taken off the build configuration while a build waits, that build is let go.</li>
+  <li>Builds a <a href="../build-steps/parallel-blocks.html">Parallel block</a> starts as side builds never wait.</li>
+  <li>An approval copied from another build, for example on a re-run, does not count: a re-run asks again.</li>
+</ul>
+
+<h2>How to approve or reject</h2>
+<ol class="steps">
+  <li>Open the <a href="../running-builds/queue.html">Build Queue</a>. The card <strong>Waiting for approval</strong> is above the queued builds. It is hidden when nothing waits.</li>
+  <li>Click <strong>Review</strong> to open the approval page, or click <strong>Approve</strong> or <strong>Reject</strong> in the row. <strong>Reject</strong> asks you to confirm: <em>Reject ...? It is taken out of the queue.</em></li>
+  <li>On the approval page, type an optional <strong>Comment</strong> and click <strong>Approve</strong> or <strong>Reject</strong>.</li>
+</ol>
+<p>The queue row of the build also says <em>Waiting for approval (1 of 2)</em> with a link <strong>Approve or reject</strong>, on the Build Queue and in History.</p>
+
+<p>With Notifications and a Teams bot, the card in Teams shows the count too: after each approval it changes to <em>1 of 2</em>, <em>2 of 2</em>, and then to the result.</p>
+<h3>The Queue card</h3>
+<p>The card <strong>Waiting for approval</strong> lists plans of infrastructure steps and build approvals together. The buttons show only to people who may decide.</p>
+<table>
+  <thead><tr><th>Column</th><th>What it shows</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Type</strong></td><td>A chip: <strong>Build approval</strong>, <strong>Plan</strong> or <strong>Destroy</strong> (red).</td></tr>
+    <tr><td><strong>Build configuration</strong></td><td>The name, as a link, and a second line with the project and workspace, or the build number.</td></tr>
+    <tr><td><strong>Summary</strong></td><td>The change counts of a plan, or the description.</td></tr>
+    <tr><td><strong>Asked by</strong></td><td>Who started it.</td></tr>
+    <tr><td><strong>Waiting</strong></td><td>How long it has waited. The longest wait is first.</td></tr>
+    <tr><td><strong>Times out in</strong></td><td>The time left, or a dash when it never times out.</td></tr>
+    <tr><td><strong>Approvals</strong></td><td>Given of needed, such as <code>0 of 1</code>.</td></tr>
+    <tr><td>Actions</td><td><strong>Review</strong>, <strong>Approve</strong>, <strong>Reject</strong>.</td></tr>
+  </tbody>
+</table>
+<p>The card refreshes with the queue. You see only what you may read.</p>
+<figure class="shot"><img src="../../assets/shots/projects/build-approval-queue.png" alt="The Build Queue with the Waiting for approval card, one Build approval row and one Plan row."><figcaption>The Waiting for approval card of the Build Queue.</figcaption></figure>
+
+<h3>The approval page</h3>
+<p>The page <strong>Build approval</strong> shows the state, the build configuration, and a list of facts: <strong>Approvals needed</strong>, <strong>Who may approve</strong>, <strong>Started by</strong>, <strong>Requested</strong> and <strong>Cancelled if not approved by</strong> with the time left. Under <strong>Decisions</strong> each decision shows the person, the time and the comment. When you may not decide, a line tells you why.</p>
+<figure class="shot"><img src="../../assets/shots/projects/build-approval-page.png" alt="The approval page of a queued build."><figcaption>The approval page of a queued build, before any decision.</figcaption></figure>
+
+<h2>Example</h2>
+<p>The build configuration <em>Release to Steam</em> pushes a build to players. Its <strong>Build approval</strong> feature has <strong>Approvals needed</strong> 2, <strong>Who may approve</strong> <code>release-managers</code>, <strong>Timeout</strong> (minutes) 480 and the starter rule on. A developer runs it. The queue row says <em>Waiting for approval (0 of 2)</em>. Two release managers approve in the Queue card. The build starts. If nobody approves within 8 hours, it is cancelled with <em>Cancelled: nobody approved in time</em>.</p>
+
+<h2>What you see</h2>
+<ul>
+  <li>In the queue: <em>Waiting for approval (1 of 2)</em>.</li>
+  <li>After the decision: <em>Approved by alice</em> or <em>Rejected by bob</em>. After the time limit: <em>Cancelled: nobody approved in time</em>.</li>
+  <li>Mail, when the mail settings are done: the listed approvers get <em>A build of ... waits for your approval</em>. The person who started the build gets a mail when it is approved, rejected or timed out. Groups in the approvers list get no mail.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>You started this build, so you cannot approve or reject it.</em></td><td>Ask someone else, or switch off the starter rule.</td></tr>
+    <tr><td><em>Only the listed approvers can approve this build.</em></td><td>Your ID or group is not in <strong>Who may approve</strong>.</td></tr>
+    <tr><td><em>You are not allowed to approve builds of this job.</em></td><td>With <strong>Who may approve</strong> empty, you need the right to start the build configuration.</td></tr>
+    <tr><td><em>You already approved this build.</em></td><td>Ask another person.</td></tr>
+    <tr><td><em>Sign in to approve this build.</em></td><td>Sign in first.</td></tr>
+    <tr><td><em>No user is called ...: taken as group names.</em></td><td>This is a warning. Check the spelling if you meant a user.</td></tr>
+    <tr><td><em>Approvals must be a whole number from 1 to 10.</em> / <em>The timeout must be a whole number of minutes ...</em></td><td>Fix the number.</td></tr>
+    <tr><td>The Queue card is not there.</td><td>Nothing waits, or you may not read the build configurations that wait.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="infra-approvals.html"><h3>Plan approvals</h3><p>The approval of an infrastructure plan.</p></a>
+  <a class="card" href="bc-build-features.html"><h3>Build Features</h3><p>Where you add it.</p></a>
+  <a class="card" href="../running-builds/queue.html"><h3>The build queue</h3><p>Where builds wait.</p></a>
+</div>
+</main>
+</body>
+</html>

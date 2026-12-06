@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scripted pipelines in the visual editor · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="visual-editor/scripted-pipelines">
+<main class="doc">
+<h1>Scripted pipelines in the visual editor</h1>
+<p class="lead">Open a scripted pipeline in the visual editor and see its real structure as blocks, change it with forms, and save only the lines you changed.</p>
+
+<h2>When to use it</h2>
+<p>A <em>scripted pipeline</em> is a pipeline script written as Groovy code that starts with <code>node { ... }</code> instead of <code>pipeline { ... }</code>. Long scripts like this are hard to read. Use the visual editor to see which stages, steps and wrappers a script has, to change a value without hunting for the line, and to wrap a step in <code>timeout</code> or <code>retry</code> without typing braces. Declarative pipelines, the ones that start with <code>pipeline { }</code>, work as before. See <a href="canvas.html">Canvas and palette</a>.</p>
+<p>The text of the script is always the truth. Buildspawn reads the text into blocks and, when you save, changes only the lines you changed. Comments, blank lines and your own layout stay as they are.</p>
+
+<h2>How to open it</h2>
+<ol class="steps">
+  <li>Open the pipeline, for example <em>Skyforge / Build pipeline</em>, and click <strong>Settings</strong>.</li>
+  <li>Click <strong>Visual editor</strong>. A scripted pipeline shows a <strong>Scripted</strong> tag in the toolbar.</li>
+  <li>The canvas shows the script as blocks. Click a block to read or change it in the side panel.</li>
+  <li>Click <strong>Save</strong> when you are done. Use the small arrow beside it and choose <strong>Review changes</strong> first if you want to see each change.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/visual-editor/scripted-canvas.png" alt="The visual editor with a scripted pipeline: a node frame holding stage frames, steps wired in run order, dashed frames for timeout and withEnv, a Branch on condition block, and a Groovy code block with a pink wire to the steps that use its value"><figcaption>A scripted pipeline as blocks.</figcaption></figure>
+
+<h2>The blocks</h2>
+<table>
+  <thead><tr><th>You see</th><th>It stands for</th></tr></thead>
+  <tbody>
+    <tr><td>A solid frame</td><td><code>node</code> (where the script runs, for example <code>node('windows')</code>) and each <code>stage</code>. Its steps are inside it.</td></tr>
+    <tr><td>A dashed frame</td><td>A wrapper: <code>timeout</code>, <code>withEnv</code>, <code>retry</code>, <code>dir</code>, <code>lock</code>, <code>withCredentials</code>, <code>timestamps</code>, and <code>try</code> / <code>catch</code> / <code>finally</code>. It surrounds the steps it wraps.</td></tr>
+    <tr><td><strong>Branch on condition</strong></td><td>An <code>if</code> / <code>else</code>, for example <code>if (params.UPLOAD)</code>, with a true and a false exit.</td></tr>
+    <tr><td>A step block</td><td>A step call such as <code>bat</code>, <code>sh</code>, <code>unstash</code> or <code>archiveArtifacts</code>. Steps are wired in run order.</td></tr>
+    <tr><td><strong>Groovy code</strong></td><td>Everything the editor has no block for, such as <code>def version = readFile('VERSION').trim()</code>. It stays Groovy exactly as written.</td></tr>
+    <tr><td>A pink data wire</td><td>Goes from a <code>def</code> value to each place that uses it.</td></tr>
+  </tbody>
+</table>
+<p>Every block shows the line of the script it came from, so you can find it in the text.</p>
+
+<h2>The side panel</h2>
+<h3>A Groovy code block</h3>
+<p>The panel shows the block's lines in a small code editor. Edit them there. Saving changes only these lines.</p>
+<table>
+  <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Defines</strong></td><td>The values the block creates, each in a box with its name. Rename a value here and it is renamed in every place that uses it.</td></tr>
+    <tr><td><strong>Used by</strong></td><td>The places that use the value, each with its line. Click one to jump to it. The pink wires on the canvas show the same.</td></tr>
+  </tbody>
+</table>
+<h3>A step</h3>
+<table>
+  <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>The step's fields</td><td>One field for each argument of the call, such as the script of a <code>bat</code> step or the time of a <code>timeout</code>. Changing a field rewrites that one argument in the quote style it already has. Shell steps (<code>bat</code>, <code>sh</code>, <code>powershell</code>, <code>pwsh</code>) also offer <strong>Label in the build log</strong>, written as <code>label:</code> on the step.</td></tr>
+    <tr><td><strong>Runs inside</strong></td><td>The wrappers around the step, from the outside in, each with its line. <strong>Add a wrapper</strong> wraps the step in a wrapper you choose. <strong>Take out of</strong> (named after the wrapper, for example <em>Take out of timeout</em>) takes the step out of the wrapper it is directly inside.</td></tr>
+    <tr><td><strong>Code for this block</strong></td><td>The matching lines of the script, with the step's own line marked.</td></tr>
+  </tbody>
+</table>
+<p>People who may only view the settings see the panel read-only, without the buttons.</p>
+
+<h2>Review changes before you save</h2>
+<ol class="steps">
+  <li>Click the small arrow beside <strong>Save</strong>.</li>
+  <li>Choose <strong>Review changes</strong>. A dialog lists each change as a short diff: the lines taken out and the lines put in. For example <code>retry(2)</code> becoming <code>retry(3)</code>, and a new <code>stash</code> step.</li>
+  <li>Click <strong>Close</strong> to go back, or save from the toolbar. The dialog closes only with <strong>Close</strong>, <strong>Cancel</strong> or <kbd>Esc</kbd>, never by a click outside it.</li>
+</ol>
+<p>With no changes, the dialog says <em>No changes: the pipeline script is as it was saved</em>. The number of unsaved changes in the toolbar counts changed groups of lines.</p>
+
+<h2>The code view</h2>
+<p>The toolbar has a <strong>Visual | Code</strong> switch. <strong>Code</strong> shows the whole script in a small code editor. The selected block stays selected when you switch, and undo and save work from both views.</p>
+<figure class="shot"><img src="../../assets/shots/visual-editor/scripted-code-view.png" alt="The Code view: an outline on the left with one entry per block, and the script on the right with colours, fold arrows, the current line marked and a status line at the bottom"><figcaption>The code view.</figcaption></figure>
+<table>
+  <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Outline</strong></td><td>One entry per block, with its line. Click an entry to jump to it.</td></tr>
+    <tr><td>The editor</td><td>Colours for Groovy, <strong>fold arrows</strong> beside the line numbers to fold a block, the current line marked, and the lines of the selected block marked.</td></tr>
+    <tr><td>Status line</td><td>The line and column, <em>Groovy</em>, spaces or tabs, and the block the cursor is in.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>Key</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>Undo.</td></tr>
+    <tr><td><kbd>Tab</kbd></td><td>Indent the line or the selected lines.</td></tr>
+    <tr><td><kbd>Shift</kbd> + <kbd>Tab</kbd></td><td>Take the indent away.</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save.</td></tr>
+  </tbody>
+</table>
+<p>The Problems strip stays under the editor. The <strong>Pipeline</strong> tab of the pipeline keeps its plain text box, unchanged.</p>
+
+<h2>Example</h2>
+<p>Skyforge has a scripted pipeline <em>Nightly Windows</em>:</p>
+<pre><code>node('windows') {
+  stage('Build') {
+    def version = readFile('VERSION').trim()
+    timeout(time: 30, unit: 'MINUTES') {
+      withEnv(["GAME_VERSION=${version}"]) {
+        bat 'build.bat'
+      }
+    }
+  }
+  stage('Upload') {
+    if (params.UPLOAD) {
+      retry(2) { bat 'upload.bat' }
+    }
+  }
+}</code></pre>
+<ol class="steps">
+  <li>Open <strong>Settings &rsaquo; Visual editor</strong>. You see the <code>node</code> frame with a <strong>Build</strong> and an <strong>Upload</strong> frame, a dashed <code>timeout</code> frame around a dashed <code>withEnv</code> frame around the <code>bat</code> step, and a <strong>Branch on condition</strong> block for <code>if (params.UPLOAD)</code>.</li>
+  <li>Click the <code>def version</code> block. The panel lists <strong>Defines</strong> <code>version</code> and <strong>Used by</strong> the <code>withEnv</code> frame.</li>
+  <li>Rename the value to <code>gameVersion</code>. Both lines change.</li>
+  <li>Click the <code>upload.bat</code> step. Under <strong>Runs inside</strong> you see <code>node</code> and <code>retry</code>. Click <em>Take out of retry</em> if the retry is no longer wanted.</li>
+  <li>Open <strong>Save &#9662; &rsaquo; Review changes</strong>. Only the changed lines are in the diff. Click <strong>Save</strong>.</li>
+</ol>
+
+<h2>What you see when it runs</h2>
+<p>The run view lights up the blocks of a declarative pipeline as the build runs. Scripted blocks do not light up; read the build's console for progress. See <a href="run-view.html">Run view</a>.</p>
+
+<h2>Limits</h2>
+<ul>
+  <li>Blocks cannot be dragged. The order and nesting come from the script. Change them in the code view.</li>
+  <li>Scripted blocks do not light up during a run.</li>
+  <li>The code view has no completion and no formatting.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>A part of my script is one big Groovy code block.</td><td>The editor has no block for it. Nothing is lost: it is kept as written and saved as written. Edit it in the panel or the code view.</td></tr>
+    <tr><td>Unbalanced braces show as Groovy code.</td><td>The editor never refuses a script. Fix the braces in the code view. The Problems strip under the editor counts the parts it could not read.</td></tr>
+    <tr><td>I cannot edit anything.</td><td>You may only view the settings. You need the <em>Configure</em> permission.</td></tr>
+    <tr><td>Save is refused because someone else saved.</td><td>Reload to get their changes, then make yours again.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="canvas.html">Canvas and palette</a></li>
+  <li><a href="run-view.html">Run view</a></li>
+  <li><a href="../projects/type-pipeline.html">Pipeline</a></li>
+  <li><a href="../how-to/projects-pipeline-script.html">Build with a pipeline script</a></li>
+</ul>
+</main>
+</body>
+</html>

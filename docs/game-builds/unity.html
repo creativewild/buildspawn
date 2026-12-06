@@ -11,7 +11,7 @@
 <body data-page="game-builds/unity">
 <main class="doc">
 <h1>Unity step</h1>
-<p class="lead">Build, test or run a method of a Unity project with the Unity Editor in batch mode, and read the Unity log in clear blocks.</p>
+<p class="lead">Build, test or run a method of a Unity project with the Unity Editor in batch mode, and read the Unity log in clear blocks and in a report.</p>
 
 <h2>When to use it</h2>
 <p>Use the Unity step when your game is a Unity project and you want Buildspawn to make a player (a Windows, Linux, Mac, Android or console build), run the project's tests, or run one of your own build methods. The step finds the Unity Editor on the agent for you. <em>Batch mode</em> means the Editor runs without windows, so it works on a build machine.</p>
@@ -23,7 +23,7 @@
   <li>Give the step a name, for example <code>Build Windows player</code>.</li>
   <li>Under <strong>Unity project</strong>, type the <strong>Project path</strong> if the project is not at the top of the workspace.</li>
   <li>Say what to run: an <strong>Execute method</strong> (your own build method), a <strong>Standalone player</strong> with a <strong>Player output path</strong>, a <strong>Build profile</strong>, or <strong>Run tests from the project</strong>.</li>
-  <li>Under <strong>Unity installation</strong>, leave <strong>Detection mode</strong> on <strong>Auto</strong> and type the <strong>Unity version</strong>, or choose <strong>Manual</strong> and name the folder.</li>
+  <li>Under <strong>Unity installation</strong>, leave <strong>Detection mode</strong> on <strong>Auto</strong> and type the <strong>Unity version</strong>, or choose <strong>Manual</strong> and type the <strong>Unity Editor path</strong>. See <a href="#manual">Manual mode</a>.</li>
   <li>Click <strong>Save</strong>.</li>
 </ol>
 <figure class="shot"><img src="../../assets/shots/game-builds/unity-step.png" alt="The Unity step form with the sections Unity project, Unity tests, Unity installation and Unity log and arguments"><figcaption>The Unity step.</figcaption></figure>
@@ -60,10 +60,10 @@
 <table>
   <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
   <tbody>
-    <tr><td><strong>Detection mode</strong></td><td><strong>Auto</strong> picks an Editor the agent found (see the agent's Unity tab below). <strong>Manual</strong> uses the folder or the tool you name.</td><td>Auto, or Manual when a folder is set</td><td>Auto</td></tr>
-    <tr><td><strong>Unity version</strong></td><td>Auto mode. The version the step needs. A short version takes the highest installed one that starts with it, so <code>2022.3</code> matches <code>2022.3.10f1</code>. Empty takes the version in <code>ProjectSettings/ProjectVersion.txt</code> if it is installed, and otherwise the latest one on the agent. The step only runs on agents that have a matching Editor.</td><td>Empty</td><td><code>6000.0</code></td></tr>
+    <tr><td><strong>Detection mode</strong></td><td><strong>Auto</strong> picks an Editor the agent found (see the agent's Unity tab below). <strong>Manual</strong> uses the path or the tool you name.</td><td>Auto, or Manual when a folder is set</td><td>Auto</td></tr>
+    <tr><td><strong>Unity version</strong></td><td>Auto mode. The version the step needs. A short version takes the highest installed one that starts with it, so <code>2022.3</code> matches <code>2022.3.10f1</code>. Empty takes the version in <code>ProjectSettings/ProjectVersion.txt</code> if it is installed, and otherwise the latest one on the agent. The step only runs on agents that have a matching Editor. A full version such as <code>6000.3.5f2</code> matches an agent that reports <code>6000.3.5</code>. In Manual mode it is not needed: see <a href="#manual">Manual mode</a>.</td><td>Empty</td><td><code>6000.0</code></td></tr>
     <tr><td><strong>Unity Editor tool</strong></td><td>Manual mode. A Unity Editor from <strong>Settings › Tools</strong> (see below). It takes the place of the folder. Shown only when at least one Editor tool exists.</td><td>None</td><td><code>Unity 2022.3.10</code></td></tr>
-    <tr><td><strong>Unity folder</strong></td><td>Manual mode. The folder that holds the Editor.</td><td>Empty</td><td><code>C:\Program Files\Unity\Hub\Editor\2022.3.10f1</code></td></tr>
+    <tr><td><strong>Unity Editor path</strong></td><td>Manual mode. Where the Unity Editor is on the agent: the installation folder, its Editor folder, or <code>Unity.exe</code> itself. On macOS the folder that holds <code>Unity.app</code>, or <code>Unity.app</code> itself. Quotes around a copied path are dropped.</td><td>Empty</td><td><code>D:\6000.3.5f2</code></td></tr>
   </tbody>
 </table>
 
@@ -71,7 +71,7 @@
 <table>
   <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
   <tbody>
-    <tr><td><strong>Command line arguments</strong></td><td>One argument per line, added after the ones above. A <code>-logFile</code> or <code>-cleanedLogFile</code> here replaces the log setting of the step. Other processes on the agent can see arguments, so pass a secret through the environment.</td><td>Empty</td><td><code>-define:CI_BUILD</code></td></tr>
+    <tr><td><strong>Command line arguments</strong></td><td>Written as on a command line and added after the ones above: spaces separate arguments, double quotes keep words together, such as <code>-buildName "%BuildName% Final"</code>, and they may span several lines. A <code>-logFile</code> or <code>-cleanedLogFile</code> here replaces the log setting of the step. Other processes on the agent can see arguments, so pass a secret through the environment.</td><td>Empty</td><td><code>-define:CI_BUILD</code></td></tr>
     <tr><td><strong>Line statuses file</strong></td><td>An XML file in the working directory that sets the status of log lines and replaces the default rules. The root is <code>lines</code>. Each <code>line</code> has a <code>level</code> (<code>warning</code>, <code>error</code> or <code>normal</code>) and a <code>message</code>, a regular expression searched in the log line.</td><td>Empty</td><td><code>ci/unity-lines.xml</code></td></tr>
     <tr><td><strong>Custom log path</strong></td><td>A file for the Unity log. It is emptied first and read while Unity runs. Empty logs to the console where Unity can, and to a temporary file otherwise.</td><td>Empty</td><td><code>Logs/unity-build.log</code></td></tr>
     <tr><td><strong>Logging verbosity</strong></td><td><strong>Normal</strong> passes <code>-logFile</code>. <strong>Minimal</strong> passes <code>-cleanedLogFile</code>, which leaves out stack traces of messages.</td><td>Default (normal)</td><td>Minimal</td></tr>
@@ -83,8 +83,33 @@
   &lt;line level="error" message="Build failed: .*"/&gt;
 &lt;/lines&gt;</code></pre>
 
+<h2 id="manual">Manual mode</h2>
+<p>Use Manual mode when Unity is not in a place the agent finds, for example on a second drive, or when you want one exact Editor.</p>
+<ol class="steps">
+  <li>In the Unity step, under <strong>Unity installation</strong>, set <strong>Detection mode</strong> to <strong>Manual</strong>.</li>
+  <li>In <strong>Unity Editor path</strong> type the path on the agent. Any of these work:
+    <ul>
+      <li>the installation folder: <code>D:\6000.3.5f2</code>;</li>
+      <li>its Editor folder: <code>D:\6000.3.5f2\Editor</code>;</li>
+      <li>the program: <code>D:\6000.3.5f2\Editor\Unity.exe</code>.</li>
+    </ul>
+    Quotes are dropped, so you can paste a path copied with quotes.</li>
+  <li>Leave <strong>Unity version</strong> empty. The version is read from the program. If you do fill it in and it differs from the Editor found, the build log prints a <em>WARNING</em> and uses the Editor you named.</li>
+  <li>Click <strong>Save</strong>.</li>
+</ol>
+<div class="callout warning"><p>In Manual mode the build is not sent to an agent that has Unity. It goes to any agent that may run the build configuration, and the path must exist on that agent. Restrict the build configuration to the right agent or pool, under <strong>Settings &rsaquo; Agent requirements</strong>, or the build may fail on a machine without that folder. See <a href="../projects/bc-agent-requirements.html">Agent requirements</a>.</p></div>
+<h3>Manual mode errors</h3>
+<table>
+  <thead><tr><th>You see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>No Unity Editor was found at D:\6000.3.5f2. Enter the Unity installation folder, its Editor folder or the Editor program itself. Paths tried:</em> and a list</td><td>The message names the path you gave and every path it looked at. Check that the folder exists on the agent that ran the build, and that the path is spelled right.</td></tr>
+    <tr><td><em>The folder D:\6000.3.5f2 exists, but Buildspawn runs as LOCAL SERVICE and cannot read it.</em> with an <code>icacls</code> command</td><td>The folder exists, but the account the server or agent runs as may not read it. Run the command shown in an administrator command prompt, for example <code>icacls "D:\6000.3.5f2" /grant *S-1-5-19:(OI)(CI)RX /T</code> (<code>*S-1-5-19</code> is LocalService). On Linux and macOS the message asks you to give the named user read access.</td></tr>
+    <tr><td><em>The Unity Editor at ... was found, but its version could not be read. Enter its version in the Unity version box.</em></td><td>Type the version, for example <code>6000.3.5f2</code>.</td></tr>
+  </tbody>
+</table>
+
 <h2>The Unity Editor tool</h2>
-<p>If agents do not have Unity in a standard place, add the Editor as a tool. Open <strong>Settings › Tools</strong>, find <strong>Unity Editor</strong>, click <strong>Add</strong> and give it a name. Set its home to the Unity folder (it holds <code>Editor/Unity.exe</code>, <code>Editor/Unity</code> or <code>Unity.app</code>). It can also be installed from a zip on each agent. In the step, set <strong>Detection mode</strong> to <strong>Manual</strong> and choose the tool in <strong>Unity Editor tool</strong>.</p>
+<p>If agents do not have Unity in a standard place, add the Editor as a tool. Open <strong>Settings › Tools</strong>, find <strong>Unity Editor</strong>, click <strong>Add</strong> and give it a name. Set its home to the Unity path, as in <a href="#manual">Manual mode</a>. It can also be installed from a zip on each agent. In the step, set <strong>Detection mode</strong> to <strong>Manual</strong> and choose the tool in <strong>Unity Editor tool</strong>.</p>
 <figure class="shot"><img src="../../assets/shots/game-builds/unity-tools.png" alt="The Tools page with the Unity Editor row and its Set up button"><figcaption>The Unity Editor row of the Tools page.</figcaption></figure>
 
 <h2>The agent's Unity tab</h2>
@@ -100,7 +125,7 @@
 <p>When <strong>Unity version</strong> is set in Auto mode, the build waits for an agent whose Unity tab lists a matching Editor. The queue shows the reason.</p>
 <figure class="shot"><img src="../../assets/shots/game-builds/unity-agent-tab.png" alt="The Unity tab of an agent with one Editor found and the list of places the agent looks"><figcaption>The Unity tab of an agent.</figcaption></figure>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Skyforge is a Unity game. Its build script <code>Assets/Editor/BuildScript.cs</code> has a method <code>BuildWindows</code> that calls <code>BuildPipeline.BuildPlayer</code>. The studio's Windows agents have Unity 6000.0 from Unity Hub.</p>
 <table>
   <thead><tr><th>Field</th><th>Value</th></tr></thead>
@@ -123,6 +148,7 @@
   <li>Compiler warnings (<code>warning CS...</code>) are marked as warnings. Compiler errors (<code>error CS...</code>), <em>Scripts have compiler errors</em>, <em>Fatal Error!</em>, an exception in the execute method, and <em>Error building player</em> are marked as errors.</li>
   <li>If Unity ends with exit code 0 but the log had error lines, the step fails with <em>Unity reported N build problems. The lines are marked in the log above.</em></li>
   <li>With tests on, the results appear as test results of the build.</li>
+  <li>When the step ends, the Overview gets a <strong>Unity</strong> card with the verdict, the build size and the grouped errors, and the build gets a <strong>Unity report</strong> tab. See <a href="unity-report.html">The Unity report</a>.</li>
   <li>With a build profile, you first see <em>Pre-warming the project for build profile ...</em>. That first run may end with an error. This is expected and ignored.</li>
   <li>If the project uses asset pipeline version 2, the log says the Unity Accelerator arguments are used. See <a href="unity-license.html">Unity build settings</a> for the cache server.</li>
 </ul>
@@ -133,7 +159,8 @@
   <tbody>
     <tr><td>The build waits in the queue.</td><td>No online agent has a matching Editor. Open the agent's <strong>Unity</strong> tab and click <strong>Check again</strong>, or change <strong>Unity version</strong>.</td></tr>
     <tr><td><em>The Unity Editor could not be started on this agent.</em></td><td>Install Unity on the agent, or use <strong>Manual</strong> detection mode and name the folder.</td></tr>
-    <tr><td><em>Manual detection mode needs the folder of the Unity Editor.</em></td><td>Fill in <strong>Unity folder</strong>, or choose a <strong>Unity Editor tool</strong>.</td></tr>
+    <tr><td><em>Manual detection mode needs the folder of the Unity Editor.</em></td><td>Fill in <strong>Unity Editor path</strong>, or choose a <strong>Unity Editor tool</strong>.</td></tr>
+    <tr><td><em>No Unity Editor was found at ...</em></td><td>See <a href="#manual">Manual mode errors</a>.</td></tr>
     <tr><td><em>... is not a Unity version.</em></td><td>Use a version such as <code>2022.3</code> or <code>2021.3.16</code>.</td></tr>
     <tr><td><em>The Build Profile path should point to a .asset file.</em></td><td>Give the whole path of the asset, ending in <code>.asset</code>. Build profiles need Unity 6.</td></tr>
     <tr><td>Unity says it has no license.</td><td>Add the <a href="unity-license.html">Unity build settings</a> build feature with your serial or license file.</td></tr>
@@ -144,6 +171,7 @@
 
 <h2>Related pages</h2>
 <div class="cards">
+  <a class="card" href="unity-report.html"><h3>The Unity report</h3><p>Verdict, size, grouped errors and slowest work.</p></a>
   <a class="card" href="unity-license.html"><h3>Unity build settings</h3><p>Activate and return a Unity license and set the cache server.</p></a>
   <a class="card" href="../how-to/build-unity-from-git.html"><h3>Build a Unity project from Git</h3><p>A full set-up from the repository to the player.</p></a>
   <a class="card" href="../how-to/game-unity-perforce-steam.html"><h3>Unity from Perforce to Steam</h3><p>Build, then upload to a Steam branch.</p></a>

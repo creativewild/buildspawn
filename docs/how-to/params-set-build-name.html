@@ -21,7 +21,7 @@
   <li>Add a line that prints a <code>buildNumber</code> message (below).</li>
   <li>Save and run.</li>
 </ol>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <pre><code>Write-Host "##buildspawn[buildNumber '1.4.%build.counter%-CL%build.vcs.number%']"</code></pre><p>A name can use <code>%build.counter%</code>, a parameter, <code>%build.vcs.number%</code>, <code>{build.number}</code> for the name so far, and <code>%%</code> for a percent sign. It can be 200 characters at most.</p>
 <h2>What you see when it runs</h2>
 <p>The build page and the History tab show <em>1.4.212-CL48213</em>. The number and address of the build stay the same.</p>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approve builds from Teams · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/approve-builds-from-teams">
+<main class="doc">
+<h1>Approve builds from Teams</h1>
+<p class="lead">Show a card with Approve and Reject buttons in Microsoft Teams when a build waits for approval, and decide without opening Buildspawn.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>A <a href="../administration/teams-bot.html">Teams bot</a> that passes <strong>Check setup</strong>.</li>
+  <li>A server that Teams can reach over HTTPS, for example <code>https://build.studio.example</code>. Without it, the card has a <strong>Review</strong> link instead of the buttons.</li>
+  <li>A build configuration that needs approval before a step (see <a href="../projects/build-approval.html">Build approval</a>).</li>
+</ul>
+
+<h2>Steps</h2>
+<ol class="steps">
+  <li>Open <strong>Settings › Notifications</strong>, then <strong>Edit</strong> on your Teams bot.</li>
+  <li>Type the address in <strong>Public address</strong>. Click <strong>Save</strong>.</li>
+  <li>In the Azure portal open the bot. In <strong>Settings › Configuration</strong> set <strong>Messaging endpoint</strong> to your address plus <code>/teams-bot/api/messages</code>.</li>
+  <li>Click <strong>Check setup</strong>. The <strong>Public address</strong> line must say <em>answers</em>.</li>
+  <li>Make a rule (server, project or personal) with the event <em>Approval waiting</em>. Under <strong>Sends to</strong> pick a channel or a person of the bot.</li>
+  <li>Queue a build that needs approval.</li>
+  <li>In Teams click <strong>Approve</strong> on the card.</li>
+</ol>
+<!-- SHOT: Teams, the approval card with the Approve and Reject buttons (real tenant) -->
+<!-- SHOT: Teams, the same card after the click, showing Approved by ... -->
+
+<h2>Fields you used</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Public address</strong></td><td>The HTTPS address of the server that Teams can reach.</td><td>Empty</td><td><code>https://build.studio.example</code></td></tr>
+    <tr><td><strong>Messaging endpoint</strong> (Azure)</td><td>Where Teams sends the click.</td><td>Empty</td><td><code>https://build.studio.example/teams-bot/api/messages</code></td></tr>
+    <tr><td><strong>Only approvals I can approve</strong> (personal rule)</td><td>Sends only approvals your permissions let you decide.</td><td>On</td><td>On</td></tr>
+  </tbody>
+</table>
+
+<h2>Example</h2>
+<p>The build <strong>Game / Release Gate</strong> needs 1 approval before it uploads to Steam. Sam's personal rule <em>Approvals I can approve</em> sends the card to Sam. Sam clicks <strong>Approve</strong>. The card changes to <em>Approved by sam</em>, and the build goes on.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>Buildspawn matches the Teams user to one Buildspawn user, by Entra object ID, then by email. The normal approval permissions apply.</li>
+  <li>A slow approval shows <em>Working on it</em> and the card is updated afterwards.</li>
+  <li>When a build or plan needs more than one approval, each approval changes the same card: <strong>Approvals</strong> goes from <em>0 of 2</em> to <em>1 of 2</em>, <strong>Approved by</strong> lists who approved so far, and the buttons stay for the next person. This holds wherever the approval was made: in Teams, on the approval page or on the Build Queue. If you already approved, the card tells you so.</li>
+  <li>A plan of an infrastructure run that waits for approval has the same buttons. The click runs as you, with the Infrastructure <strong>Approve</strong> permission, the list of approvers, the starter rule and the number of approvals the plan's rule asks for. It is recorded like a decision on the plan page, with the comment <em>Approved in Teams</em> or <em>Rejected in Teams</em>. Teams cannot ask for a reason, so use the plan page when you want to write your own.</li>
+  <li>A second click after the decision says <em>Already decided</em> and changes nothing. If you approved already and more approvals are needed, it says <em>Already approved</em>.</li>
+</ul>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The card has only a <strong>Review</strong> link</td><td>No public address is set, or the card was sent through a Workflows link.</td></tr>
+    <tr><td><em>Nothing was changed</em></td><td>Buildspawn could not match you to exactly one user. Check your email address.</td></tr>
+    <tr><td><em>No permission</em></td><td>You may not approve this build or plan. The card says why, for example that you started the run.</td></tr>
+    <tr><td>The Public address check fails</td><td>See <a href="../administration/notifications-troubleshooting.html">Notifications troubleshooting</a>.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="../administration/teams-bot.html">Teams bot</a></li>
+  <li><a href="../projects/build-approval.html">Build approval</a></li>
+  <li><a href="../projects/infra-approvals.html">Plan approvals</a></li>
+</ul>
+</main>
+</body>
+</html>

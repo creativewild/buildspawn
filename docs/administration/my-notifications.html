@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My notifications · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="administration/my-notifications">
+<main class="doc">
+<h1>My notifications</h1>
+<p class="lead">On your profile you choose what Buildspawn tells you personally in Microsoft Teams: when your build breaks, when an approval waits for you, and when. Messages come as a chat with the Buildspawn bot.</p>
+
+<h2>When to use it</h2>
+<p>Use it so you hear about your own builds without watching a channel. An administrator must have set up a <a href="teams-bot.html">Teams bot</a> first. Without a bot, personal rules send nothing, and the page says so.</p>
+
+<h2>How to open it</h2>
+<ol class="steps">
+  <li>Click your initial (the round button) at the right of the top bar and choose your profile.</li>
+  <li>In the left menu click <strong>Notifications</strong>. It comes after <strong>Preferences</strong>.</li>
+</ol>
+<p>This page belongs to one person. Users can only send messages to themselves.</p>
+<figure class="shot"><img src="../../assets/shots/administration/my-notifications.png" alt="The Notifications page of a user with the Teams account, My rules and Quiet hours."><figcaption>The Notifications page of a profile.</figcaption></figure>
+
+<h2>Teams account</h2>
+<p>The first card says how Buildspawn finds you in Teams. It shows <em>Linked as</em> with your email address when you are found. It says <em>Not found in Teams</em> with the reason when you are not.</p>
+<p>Buildspawn looks you up by your Entra object ID when you sign in with Entra ID, otherwise by your email address and user name. A person with no match, or with two matches, is not found.</p>
+<p>Click <strong>Send me a test</strong>. A message arrives in your chat with Buildspawn. The page says <em>Sent at 05:48. Check Teams.</em></p>
+<figure class="shot"><img src="../../assets/shots/administration/my-notifications-test.png" alt="The Teams account card with Linked as alice@example.com and a sent test message."><figcaption>The Teams account card after <strong>Send me a test</strong>.</figcaption></figure>
+
+<h2>My rules</h2>
+<p>Two rules exist when a Teams bot is set up. You can turn each off with its switch, and click <strong>Edit</strong> to change it.</p>
+<table>
+  <thead><tr><th>Rule</th><th>What it sends</th><th>Default</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Builds I started or changed</strong></td><td><em>Build failed</em> and <em>Build fixed</em> of builds you started, or that contain your changes.</td><td>On</td></tr>
+    <tr><td><strong>Approvals I can approve</strong></td><td><em>Approval waiting</em> for approvals your permissions let you decide.</td><td>On</td></tr>
+  </tbody>
+</table>
+<p>Click <strong>Add rule</strong> for more. The editor is the same as for server rules (see <a href="notifications.html#the-rules-tab">Notifications: the Rules tab</a>). Two differences:</p>
+<ul>
+  <li><strong>Sends to</strong> is a choice of Teams bot. A personal rule writes to you only.</li>
+  <li>The Filter has two extra switches: <strong>Only builds I started or changed</strong> and <strong>Only approvals I can approve</strong>.</li>
+</ul>
+<p>The approval check runs when the approval is asked for, with your permissions.</p>
+
+<h2>Quiet hours</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Quiet from</strong></td><td>Messages wait from this time.</td><td>Empty</td><td><code>20:00</code></td></tr>
+    <tr><td><strong>Until</strong></td><td>They arrive as one summary at this time.</td><td>Empty</td><td><code>08:00</code></td></tr>
+    <tr><td><strong>Time zone</strong></td><td>Shown, not edited here. It is the time zone of your profile.</td><td>Your profile's</td><td>Europe/London</td></tr>
+  </tbody>
+</table>
+<p>Click <strong>Save</strong> when you change a switch or the quiet hours.</p>
+
+<h2>If Teams cannot be reached</h2>
+<p>When you are not found in Teams, Buildspawn sends the message to your email address instead, if you have one on your profile. The log of the administrator says <em>sent by email</em> and why.</p>
+
+<h2>Example</h2>
+<p>Dana submits a change at 17:50. The build fails at 18:05. Dana gets a card from Buildspawn in Teams: <em>Game › Windows Build #142 failed</em>, with the failed step, the first error line and the buttons <strong>Open build</strong>, <strong>Console</strong> and <strong>Changes</strong>. See <a href="../how-to/notify-me-when-my-build-breaks.html">Message me when my build breaks</a>.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>No Teams bot is set up yet, so personal rules send nothing.</em></td><td>Ask an administrator to add a Teams bot.</td></tr>
+    <tr><td><em>Not found in Teams</em></td><td>Check that your Buildspawn email address is the one you use in Teams.</td></tr>
+    <tr><td>The test never arrives</td><td>Open the chat <em>Buildspawn</em> in Teams. Ask an administrator to check the log.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="notifications.html">Notifications</a></li>
+  <li><a href="teams-bot.html">Teams bot</a></li>
+  <li><a href="user-settings.html">User settings</a></li>
+  <li><a href="../how-to/notify-me-when-my-build-breaks.html">Message me when my build breaks</a></li>
+</ul>
+</main>
+</body>
+</html>

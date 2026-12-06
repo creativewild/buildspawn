@@ -131,6 +131,19 @@
   </tbody>
 </table>
 
+<h3>Log report (all commands)</h3>
+<p>The step reads its own log into the Unreal report: a card on the build Overview and an <strong>Unreal report</strong> tab. See <a href="unreal-report.html">The Unreal report</a>. These fields change what the report does.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Fail on ensure</strong></td><td>Off: an ensure (a check that failed without stopping the engine) is a warning of the report and the build goes on. On: an ensure fails the step like an error. <em>Changed in 1.11:</em> before, an ensure always failed the step. Turn this on to keep that.</td><td>Off</td><td>Off</td></tr>
+    <tr><td><strong>Record an Insights trace</strong></td><td>BuildCookRun, automation tests and commandlets. Records an Unreal Insights trace of the run and archives the <code>.utrace</code> file with the build, under <code>unreal-insights</code>. The step passes <code>-trace</code> and <code>-tracefile</code>; for BuildCookRun it also passes them to the cook. Open the file in Unreal Insights.</td><td>Off</td><td>On</td></tr>
+    <tr><td><strong>Trace channels</strong></td><td>The trace channels, joined with commas. Empty records <code>cpu,frame,bookmark,log,cook,loadtime,savetime</code>.</td><td>Empty</td><td><code>cpu,frame,cook</code></td></tr>
+    <tr><td><strong>Package growth warning</strong></td><td>BuildCookRun. A percent. The report warns when the package of a platform grew by more than this since the previous successful build. Empty means 5. <code>0</code> turns the warning off.</td><td>5</td><td><code>10</code></td></tr>
+    <tr><td><strong>Package growth limit</strong></td><td>BuildCookRun. A percent. The step fails when the package of a platform grew by more than this since the previous successful build. Empty never fails on growth.</td><td>Empty</td><td><code>25</code></td></tr>
+  </tbody>
+</table>
+
 <h2>How the engine is found</h2>
 <p>When an agent connects, it looks for engines in the Epic launcher list, the engine list files, and (on Windows) the registry, where source builds are recorded. Open <strong>Agents</strong>, open an agent and click <strong>Unreal Engines</strong>. The <strong>Detected engines</strong> table shows the <strong>Kind</strong> (Launcher or Source build), <strong>Identifier</strong>, <strong>Version</strong>, <strong>Path</strong> and <strong>Found in</strong> of each engine. Click <strong>Detect again</strong> after you install an engine.</p>
 <p>A step with an <strong>Identifier</strong> only runs on an agent that has an engine whose identifier starts with it. Otherwise the build waits in the queue, and the wait reason names each agent and why it cannot take the build.</p>
@@ -138,7 +151,7 @@
 <figure class="shot"><img src="../../assets/shots/game-builds/unreal-agent-tab.png" alt="The Unreal Engines tab of an agent with the Detected engines card (no engine found on this agent) and the BuildGraph card"><figcaption>The Unreal Engines tab of an agent. This agent has no engine yet, so the list is empty.</figcaption></figure>
 <p>The step starts <code>RunUAT</code> for BuildCookRun, BuildGraph and custom automation commands, and the editor for automation tests and commandlets.</p>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Skyforge is built with Unreal Engine 5.4 on Windows agents. The nightly build runs <strong>BuildCookRun</strong>, then an <strong>Automation tests</strong> step.</p>
 <table>
   <thead><tr><th>Step 1 field</th><th>Value</th></tr></thead>
@@ -157,8 +170,9 @@
 <h2>What you see when it runs</h2>
 <ul>
   <li>The log says <em>Engine 5.4 located at ... was chosen for the build.</em> If several engines match, it also says the latest one was used.</li>
-  <li>Engine log lines are shown as plain messages. Lines with level Error or Critical are marked as errors, and Warning lines as warnings. Output on the error stream is shown as a warning.</li>
+  <li>Engine log lines are shown as plain messages. Lines with level Error or Critical are marked as errors, and Warning lines as warnings. C++ compile errors (<code>file(line): error C2065: ...</code>) and crashes (<em>Fatal error</em>, <em>Assertion failed</em>, <em>Unhandled Exception</em>) are errors too, also without JSON lines. An ensure is a warning unless <strong>Fail on ensure</strong> is on. Output on the error stream is shown as a warning.</li>
   <li>If the engine ends with exit code 0 but the log had error lines, the step fails: <em>The Unreal Engine log has N error lines, so the step failed even though the process ended normally.</em></li>
+  <li>When the step ends, the Overview gets an <strong>Unreal Engine</strong> card with the verdict, the stages and the grouped errors, and the build gets an <strong>Unreal report</strong> tab. The log ends with <code>##buildspawn[buildStatisticValue ...]</code> lines for the charts. See <a href="unreal-report.html">The Unreal report</a>.</li>
   <li>For automation tests and BuildGraph on one machine, the build gets test results when the step ends.</li>
   <li>For a distributed graph, the build page shows the build chain with one build per agent group, and the log lists each group and its result.</li>
 </ul>
@@ -182,6 +196,7 @@
 
 <h2>Related pages</h2>
 <div class="cards">
+  <a class="card" href="unreal-report.html"><h3>The Unreal report</h3><p>Verdict, stages, grouped errors, cook and package size.</p></a>
   <a class="card" href="ugs-badge.html"><h3>UGS metadata server badge</h3><p>Show the build result in UnrealGameSync.</p></a>
   <a class="card" href="../how-to/build-unreal-from-perforce.html"><h3>Build an Unreal Engine game from Perforce</h3><p>A full set-up.</p></a>
   <a class="card" href="../version-control/perforce.html"><h3>Perforce</h3><p>Roots, streams and shelves.</p></a>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenTofu / Terraform step · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="build-steps/terraform-opentofu">
+<main class="doc">
+<h1>OpenTofu / Terraform step</h1>
+<p class="lead">Plan, review, approve and apply infrastructure changes, check for drift, read outputs into parameters and unlock a stuck state, with OpenTofu or Terraform.</p>
+
+<h2>When to use it</h2>
+<p>Use this step when your servers, networks or buckets are described in OpenTofu or Terraform files. The step runs the tool for you, keeps the cloud passwords off the command line, shows each plan as a readable review, and can wait for a person to approve the plan before anything changes.</p>
+<p>The step is in the <strong>Infrastructure</strong> group of the <strong>Add build step</strong> picker. Its name is <strong>OpenTofu / Terraform</strong>.</p>
+<div class="callout note"><p><strong>OpenTofu is the default tool.</strong> Terraform and Packer are published under the Business Source License 1.1 (BUSL-1.1). Buildspawn does not ship them. An administrator downloads them on the Tools page and accepts the licence there. OpenTofu is published under the Mozilla Public License 2.0. This guide gives no legal advice: read the licences and ask your own adviser if you are unsure. See <a href="../administration/tools.html#infra-tools">Tools</a>.</p></div>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Add a tool version on <strong>Settings › Tools</strong>. See <a href="../administration/tools.html#opentofu">OpenTofu</a>.</li>
+  <li>Open the build configuration and go to <strong>Settings › Build steps</strong>.</li>
+  <li>Click <strong>Add build step</strong>, type <code>OpenTofu</code> in <strong>Filter step types</strong> and click the <strong>OpenTofu / Terraform</strong> tile.</li>
+  <li>Pick an <strong>Action</strong> card. Start with <strong>Plan</strong>: it changes nothing.</li>
+  <li>Under <strong>Workspace</strong>, pick a <a href="../projects/infra-workspaces.html">workspace</a> of the project, or leave <strong>None: the settings of this step</strong> and fill in the fields below it.</li>
+  <li>Click <strong>Save</strong>, then <strong>Run</strong>.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/build-steps/terraform-step-form.png" alt="The OpenTofu / Terraform step form with the action cards and the workspace list."><figcaption>The OpenTofu / Terraform step: the action cards and the Workspace list.</figcaption></figure>
+<div class="callout note"><p>The settings every step has (step name, working directory, environment variables, when the step runs and so on) are explained on <a href="common-step-fields.html">Settings every step has</a>.</p></div>
+
+<h2>Every field</h2>
+<h3>Action</h3>
+<p>Nine cards. Pick one.</p>
+<table>
+  <thead><tr><th>Action</th><th>What it does</th><th>Needs approval</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Plan</strong></td><td>Shows the changes and changes nothing. The default.</td><td>No</td></tr>
+    <tr><td><strong>Plan and apply</strong></td><td>Makes a plan, waits for approval when there are changes, then applies the same plan.</td><td>By the approval rule</td></tr>
+    <tr><td><strong>Apply a saved plan</strong></td><td>Applies the plan file of an earlier build.</td><td>By the approval rule</td></tr>
+    <tr><td><strong>Destroy</strong></td><td>Plans the removal of everything the configuration manages, then waits for approval and applies it.</td><td>Always, at least one approval</td></tr>
+    <tr><td><strong>Drift check</strong></td><td>Plans a refresh only, to find changes made outside the tool. The build is <strong>Unstable</strong> when it finds some.</td><td>No</td></tr>
+    <tr><td><strong>Validate and format</strong></td><td>Runs <code>validate</code> and <code>fmt -check</code>. Fails when files are not formatted.</td><td>No</td></tr>
+    <tr><td><strong>Outputs to parameters</strong></td><td>Reads the outputs and sets them as parameters <code>tf.output.&lt;name&gt;</code>. See <a href="../reference/infra-parameters.html">Infrastructure parameters</a>.</td><td>No</td></tr>
+    <tr><td><strong>Unlock state</strong></td><td>Releases a state lock that a stopped run left behind. Shown only to people with the <strong>Manage state</strong> permission.</td><td>No</td></tr>
+    <tr><td><strong>Update provider versions</strong></td><td>Runs <code>init -upgrade</code> and keeps a new <code>.terraform.lock.hcl</code> with the build, for you to commit. It touches no state and needs no approval.</td><td>No</td></tr>
+  </tbody>
+</table>
+
+<h3>Workspace and tool</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Workspace</strong></td><td>A workspace of the project's Infrastructure tab. It brings its tool, state, cloud connection, variables and approval rule, so the fields below are hidden. Choose <strong>None: the settings of this step</strong> to set them here.</td><td>None</td><td><code>network-eu</code></td></tr>
+    <tr><td><strong>Tool</strong></td><td><strong>OpenTofu</strong> or <strong>Terraform</strong>.</td><td>OpenTofu</td><td>OpenTofu</td></tr>
+    <tr><td><strong>Version</strong></td><td>A version added on the Tools page.</td><td>Default version of the Tools page</td><td>1.10.5</td></tr>
+    <tr><td><strong>Directory</strong></td><td>The folder of the configuration, relative to the build's working folder.</td><td>Empty: the working folder</td><td><code>infra/network</code></td></tr>
+    <tr><td><strong>OpenTofu / Terraform workspace</strong></td><td>The tool's own workspace. It is selected, or made when it is missing.</td><td>Empty: the default workspace</td><td><code>eu</code></td></tr>
+  </tbody>
+</table>
+
+<h3>State</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Backend settings</strong></td><td>Settings for the backend, one <code>key = value</code> per line. They are written to a file that the build deletes and are never put on a command line.</td><td>Empty</td><td><code>bucket = studio-state</code></td></tr>
+    <tr><td><strong>Backend credential</strong></td><td>A secret the backend needs, passed as an environment variable.</td><td>None</td><td>A secret text credential</td></tr>
+  </tbody>
+</table>
+<p>With the <strong>local</strong> backend the log warns you: the state would sit in the build's workspace and be lost with it. Use a remote backend, or the <a href="../projects/infra-workspaces.html#buildspawn-state">Buildspawn state</a> of a workspace.</p>
+
+<h3>Cloud and variables</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Cloud connection</strong></td><td>A cloud connection whose credentials reach the tool as environment variables and files, never on a command line.</td><td>No connection</td><td><code>aws-prod</code></td></tr>
+    <tr><td><strong>Variables</strong></td><td>One <code>name = value</code> per line. They reach the tool as <code>TF_VAR_</code> variables.</td><td>Empty</td><td><code>region = eu-west-1</code></td></tr>
+    <tr><td><strong>Variables from credentials</strong></td><td>One <code>name = credential ID</code> per line. The secret is read when the build runs and masked in the log.</td><td>Empty</td><td><code>db_password = prod-db-pass</code></td></tr>
+    <tr><td><strong>Variable files</strong></td><td>One variable file per line, relative to the directory.</td><td>Empty</td><td><code>prod.tfvars</code></td></tr>
+    <tr><td><strong>State encryption passphrase</strong></td><td>OpenTofu only. A secret text credential of at least 16 characters. OpenTofu encrypts the state and the plan with it. Hidden for Terraform.</td><td>None</td><td>A secret text credential</td></tr>
+  </tbody>
+</table>
+
+<h3>Approval</h3>
+<p>Shown for <strong>Plan and apply</strong>, <strong>Apply a saved plan</strong> and <strong>Destroy</strong>.</p>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Plans need approval before they are applied</strong></td><td>Turns the approval on. Destroy always asks, whatever you set.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Who may approve</strong></td><td>User IDs and group names, separated by commas.</td><td>Empty: anyone with the <strong>Approve</strong> permission</td><td><code>alice, release-managers</code></td></tr>
+    <tr><td><strong>Approvals needed</strong></td><td>How many people must approve. From 1 to 20.</td><td>1</td><td>2</td></tr>
+    <tr><td><strong>Time to decide, hours</strong></td><td>A plan that nobody decides on in this time is rejected. From 1 to 720.</td><td>24</td><td>8</td></tr>
+    <tr><td><strong>The person who started the build may approve it</strong></td><td>Lets the starter approve their own plan.</td><td>Off</td><td>Off</td></tr>
+    <tr><td><strong>Apply without approval when nothing is destroyed or replaced</strong></td><td>A plan that only adds or changes is applied at once.</td><td>Off</td><td>Off</td></tr>
+  </tbody>
+</table>
+
+<h3>Saved plan and unlock</h3>
+<table>
+  <thead><tr><th>Field</th><th>Shown for</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Plan from build configuration</strong></td><td>Apply a saved plan</td><td>The build configuration whose build made the plan.</td><td>Empty: this one</td><td><code>network-eu · Plan and apply</code></td></tr>
+    <tr><td><strong>Build</strong></td><td>Apply a saved plan</td><td>The build number, or a parameter such as <code>$PLAN_BUILD</code>.</td><td>Empty: the last build with a stored plan</td><td><code>41</code></td></tr>
+    <tr><td><strong>Lock ID</strong></td><td>Unlock state</td><td>The ID of the held lock, from the log of the run that met it. Needs <strong>Manage state</strong>.</td><td>Empty</td><td><code>3b1f0c2e-...</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Advanced</h3>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Binary path on the agent</strong></td><td>Uses this program instead of an installed version.</td><td>Empty</td><td><code>/usr/local/bin/tofu</code></td></tr>
+    <tr><td><strong>Lock timeout</strong></td><td>How long to wait for a held state lock.</td><td>5m</td><td>30s</td></tr>
+    <tr><td><strong>Use the dependency lock file as it is</strong></td><td>Keeps the provider checksums in <code>.terraform.lock.hcl</code> enforced. Without that file the step drops this for the run and says so.</td><td>On</td><td>On</td></tr>
+    <tr><td><strong>Days to keep a plan</strong></td><td>How long a stored plan stays before it is deleted. From 1 to 30.</td><td>7</td><td>3</td></tr>
+    <tr><td><strong>Extra arguments</strong></td><td>More arguments for plan. Never put secrets here.</td><td>Empty</td><td><code>-parallelism=4</code></td></tr>
+  </tbody>
+</table>
+
+<h2>How the step runs</h2>
+<ul>
+  <li>Every command runs in the configuration's folder. The tool's data folder and the plan file live in <code>.buildspawn-tf</code> inside it and are deleted when the step ends.</li>
+  <li>Variables come as <code>TF_VAR_&lt;name&gt;</code>, never as <code>-var</code> on the command line. The settings of a cloud connection come as the cloud's own environment variables and as files that are deleted afterwards.</li>
+  <li>Provider plugins are kept on the agent between runs, so they are not downloaded every time.</li>
+  <li>Sensitive values are masked in the log and in the plan review.</li>
+  <li>The plan file is stored on the server, encrypted, for the number of days you set, and deleted at once after it is applied.</li>
+  <li>Between the plan and the apply the build holds its agent, but not the state lock. When someone else applies first, the tool refuses the old plan and the step says <em>The state changed since this plan. Plan again.</em></li>
+</ul>
+
+<h2>Example</h2>
+<p>A studio keeps its network in <code>infra/network</code>. It plans on every change and applies after one approval.</p>
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Action</td><td>Plan and apply</td></tr>
+    <tr><td>Workspace</td><td>None: the settings of this step</td></tr>
+    <tr><td>Tool / Version</td><td>OpenTofu / default</td></tr>
+    <tr><td>Directory</td><td><code>infra/network</code></td></tr>
+    <tr><td>Backend settings</td><td><code>bucket = studio-state</code> and <code>key = network.tfstate</code></td></tr>
+    <tr><td>Cloud connection</td><td><code>aws-prod</code></td></tr>
+    <tr><td>Who may approve / Approvals needed</td><td><code>infra-leads</code> / 1</td></tr>
+  </tbody>
+</table>
+<p>For most teams a <a href="../projects/infra-workspaces.html">workspace</a> is easier: it makes three ready build configurations with this step in them.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>The log lists the tool and version used and the settings it took from the connection, for example <em>Provider credentials from the connection aws-prod (AWS), as environment variables and files.</em></li>
+  <li>Each resource is a block you can fold. The plan ends with a line such as <em>Plan: 3 to add, 1 to change, 0 to destroy, 0 to replace.</em></li>
+  <li>The build gets a <strong>Plan</strong> tab with the review. While it waits the build says <strong>Waiting for approval</strong>. See <a href="../projects/infra-approvals.html">Plan approvals</a>.</li>
+  <li>After the apply the log shows <em>Outputs:</em> and the resources in the state. Non-sensitive outputs become parameters.</li>
+  <li>A drift check ends <em>No drift.</em> (successful) or <em>Drift found: 3 resources changed outside.</em> (unstable).</li>
+  <li>The run is added to the project's <a href="../projects/infra-runs.html">Runs</a> page.</li>
+</ul>
+<figure class="shot"><img src="../../assets/shots/build-steps/terraform-plan-tab.png" alt="The Plan tab of a build waiting for approval."><figcaption>The Plan tab of a build that waits: the counts, the resource list and the Review card with Approve and Reject.</figcaption></figure>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><em>There is no OpenTofu version on the Tools page. Install one under Administration, Tools.</em></td><td>Ask an administrator to add a version. See <a href="../administration/tools.html#opentofu">Tools</a>.</td></tr>
+    <tr><td><em>There is no infrastructure workspace ... in the projects of this build configuration.</em></td><td>The workspace belongs to another project. Workspaces are per project. Pick one of this project or a project above it.</td></tr>
+    <tr><td><em>The state is locked (lock ..., held by ...).</em></td><td>Wait for that run. If it is gone, run the step with <strong>Unlock state</strong> and the lock ID. The backends <strong>pg</strong> and <strong>local</strong> cannot be unlocked this way.</td></tr>
+    <tr><td><em>Unlock state needs the Manage state permission of the user who starts the build.</em></td><td>Ask an administrator to grant <strong>Infrastructure › Manage state</strong>. See <a href="../administration/users-and-permissions.html#infra-permissions">Users and permissions</a>.</td></tr>
+    <tr><td><em>The state changed since this plan. Plan again.</em></td><td>Another apply ran after your plan. Run <strong>Plan and apply</strong> again.</td></tr>
+    <tr><td><em>Nobody approved the plan within 24 hours, so it was rejected.</em></td><td>Run again, and ask an approver. Raise <strong>Time to decide, hours</strong> if a day is too short.</td></tr>
+    <tr><td><em>The plan of ... expired or was applied.</em></td><td>A stored plan is kept for <strong>Days to keep a plan</strong>. Make a new plan.</td></tr>
+    <tr><td><em>There is no .terraform.lock.hcl: provider versions are chosen now and not checked.</em></td><td>Run <strong>Update provider versions</strong> once, take the lock file from the build's artifacts and commit it.</td></tr>
+    <tr><td><em>The encryption passphrase must be at least 16 characters long.</em></td><td>Use a longer secret text credential. Keep it safe: losing it means losing the state.</td></tr>
+    <tr><td><em>Warning: TF_LOG is set. Trace logs may hold credentials.</em></td><td>Unset <code>TF_LOG</code> once you found the problem. The step never sets it.</td></tr>
+    <tr><td><em>The address of the server is not set, so the Buildspawn state cannot be reached from the agent.</em></td><td>Set the server address under <strong>Settings › System</strong>.</td></tr>
+  </tbody>
+</table>
+
+<h2>In a Pipeline</h2>
+<p>In a Pipeline the step is called <code>terraform</code>, for both tools. Generate the line on <strong>Pipeline Syntax</strong>, for example:</p>
+<pre><code>terraform action: 'plan', tool: 'opentofu', directory: 'infra/network'</code></pre>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="../projects/infra-workspaces.html"><h3>Workspaces</h3><p>One configuration with its state, and three ready build configurations.</p></a>
+  <a class="card" href="../projects/infra-approvals.html"><h3>Plan approvals</h3><p>Review, approve and reject plans.</p></a>
+  <a class="card" href="../reference/infra-parameters.html"><h3>Infrastructure parameters</h3><p>tf.output.* and packer.image.*.</p></a>
+  <a class="card" href="../how-to/infra-network-with-opentofu.html"><h3>Build a network with OpenTofu</h3><p>A worked recipe.</p></a>
+</div>
+</main>
+</body>
+</html>

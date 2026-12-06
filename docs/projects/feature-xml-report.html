@@ -43,7 +43,7 @@
     <tr><td>Skip report files older than build start</td><td>Ignore report files that existed before the build started.</td><td>Off</td><td>On</td></tr>
   </tbody>
 </table>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The <strong>Unit Tests</strong> build configuration of the Engine project runs <code>RunTests.exe --report-xml Reports/tests.xml</code>. The studio sets <strong>Test report XMLs</strong> to <code>Reports/*.xml</code> and turns on <strong>Skip report files older than build start</strong>, so an old report on a reused workspace never counts.</p><h2>What you see when it runs</h2>
 <p>The build gets a <strong>Tests</strong> tab with the counts and the failed tests. A build with a failed test is <strong>Unstable</strong> (yellow), unless you skip that. Failure conditions can turn it into <strong>Failed</strong>.</p><h2>Problems and fixes</h2>
 <table>

@@ -28,6 +28,16 @@
   </tbody>
 </table>
 <p>If the build already has a parameter with that name, the new value replaces it for the steps after this one. The build log says so, for example <em>setParameter version replaces the build parameter version for the steps after this one.</em></p>
+<p>Each value a step sets gets a line in the build log that says where to find it, for example <em>setParameter FriendlyName = terrible_computer: the later steps of this build read %FriendlyName%, and later builds of the chain read %dep.Ultima_Utils_GenerateFriendlyName.FriendlyName%.</em></p>
+
+<h3>After the build</h3>
+<p>The build's <strong>Parameters</strong> page and the <strong>Parameters</strong> line of its summary show the parameters as they were at the <strong>end</strong> of the build:</p>
+<ul>
+  <li>A parameter a step changed shows its last value, with <em>Changed by step N</em> (the step's name) and its value at start under <strong>Where it came from</strong>. A secret parameter stays hidden.</li>
+  <li>A name the build configuration has no parameter for gets its own row: <em>Added by step N</em>, marked <em>Not a parameter of this build configuration</em>.</li>
+</ul>
+<p><strong>Define what a step sets.</strong> A name a step sets, and that a later step or build reads as <code>%NAME%</code> or <code>%dep.&lt;ID&gt;.NAME%</code>, must also be a parameter of the build configuration; give it an empty value. Otherwise the reader waits in the queue with <em>parameter %NAME% is not defined</em>. A value a step sets may itself hold references; they are filled in when it is set, so <code>%%build.number%%-ref</code> becomes <code>57-ref</code> in build 57.</p>
+<p>A build later in the chain reads a plain value as <code>%dep.&lt;ID&gt;.NAME%</code>, where <code>&lt;ID&gt;</code> is the build configuration ID of the build that set it. That build must be a snapshot dependency of the reader. See <a href="build-chains.html">Build chains</a>. <code>reverse.dep.</code> works the other way round: a later build sends a value into one of its dependencies before that dependency runs.</p>
 
 <h3>Rules</h3>
 <ul>
@@ -36,6 +46,8 @@
   <li>Only the output of a <strong>running step's own script</strong> counts. A message that comes from elsewhere in the log, or after the step has ended, is refused with a line in the log.</li>
   <li>If the same name is set twice, the later value wins.</li>
   <li>The value reaches the steps <strong>after</strong> the one that printed it, not the rest of the same step.</li>
+  <li>A message that comes from a parameter value someone typed in, and that person may not configure the build configuration, is ignored, with a line in the log that names the parameter. This stops a value typed into the Run dialog from setting parameters.</li>
+  <li>A value a step set is written into the text of a later script only if it is plain: letters, digits and <code>. _ / \ @ : + = , -</code>, not starting with <code>-</code>. Otherwise a runner step stops with a message that says how to fix it, and a classic step leaves <code>%name%</code> as written. Read such values from the environment instead (<code>env.</code> names).</li>
 </ul>
 
 <h3>Special characters</h3>

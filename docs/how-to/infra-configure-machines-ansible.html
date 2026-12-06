@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configure machines with Ansible · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/infra-configure-machines-ansible">
+<main class="doc">
+<h1>Configure machines with Ansible</h1>
+<p class="lead">Run a playbook on your cloud build machines once a week, try it first in check mode, and read what changed on each host.</p>
+
+<h2>What you will have</h2>
+<ul>
+  <li>An inventory <em>Windows builders</em> that lists the live machines of a pool.</li>
+  <li>A build configuration <em>Install console SDK</em> that runs a playbook on them.</li>
+  <li>A weekly schedule, and a recap per host on every run.</li>
+</ul>
+<p>You need Docker with Linux containers on one agent, because the Ansible step always runs in a Linux container. See <a href="../build-steps/ansible.html">Ansible playbook step</a>. If you use cloud agents, the machines of the pool must be reachable from that agent: port 22 for SSH, or 5986 for WinRM over HTTPS.</p>
+
+<h2>Steps</h2>
+<ol class="steps">
+  <li><strong>Check the agent.</strong> One agent has Docker with Linux containers. The first run builds the Ansible image there, which takes some minutes.</li>
+  <li><strong>Put the playbook in your repository</strong>, for example <code>ansible/console-sdk.yml</code>, with the tasks that install the SDK.</li>
+  <li><strong>Make a variable set</strong> <code>console-sdk</code> on <strong>Settings › Variable sets</strong>, with a <strong>Tool variable</strong> <code>sdk_version</code> and a <strong>Credential</strong> variable <code>sdk_license</code>. See <a href="../projects/infra-variable-sets.html">Variable sets</a>.</li>
+  <li><strong>Make the inventory.</strong> Open <strong>Infrastructure › Inventories</strong> and click <strong>New inventory</strong>. Name it <code>Windows builders</code>, pick the kind <strong>Buildspawn machines</strong>, set <strong>Pool</strong> to your pool, and set <strong>Windows hosts</strong> to <strong>WinRM over HTTPS (port 5986)</strong>. Save, then click <strong>Preview hosts</strong>.</li>
+  <li><strong>Make the build configuration</strong> in the same project, with your repository as its source. Add an <strong>Ansible playbook</strong> step.</li>
+  <li><strong>Fill in the step</strong> as the table below says. Tick <strong>Check mode (change nothing)</strong> for the first run.</li>
+  <li><strong>Run it.</strong> Read the <strong>Ansible</strong> tab: the recap shows what would change.</li>
+  <li><strong>Switch check mode off</strong> and run again.</li>
+  <li><strong>Add a trigger.</strong> On <strong>Triggers</strong>, add a schedule, for example Sunday at 04:00.</li>
+</ol>
+<figure class="shot"><img src="../../assets/shots/projects/infra-inventory-editor.png" alt="The inventory editor with the Preview hosts card."><figcaption>The inventory editor for a Buildspawn machines inventory.</figcaption></figure>
+
+<h3>The step</h3>
+<table>
+  <thead><tr><th>Field</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Playbook</td><td><code>ansible/console-sdk.yml</code></td></tr>
+    <tr><td>Inventory</td><td><code>Windows builders</code></td></tr>
+    <tr><td>Limit</td><td><code>os_windows</code></td></tr>
+    <tr><td>Variable sets</td><td><code>console-sdk</code></td></tr>
+    <tr><td>Windows user</td><td>A user name and password credential for the machines</td></tr>
+    <tr><td>Check mode (change nothing)</td><td>On for the first run</td></tr>
+    <tr><td>Show differences</td><td>On</td></tr>
+  </tbody>
+</table>
+
+<h3>A small playbook</h3>
+<pre><code>- hosts: all
+  gather_facts: false
+  tasks:
+    - name: Install the console SDK
+      ansible.windows.win_package:
+        path: "\\\\files\\sdk\\console-sdk-{{ sdk_version }}.msi"
+        state: present</code></pre>
+
+<h2>What you see</h2>
+<ul>
+  <li>The log shows one block per play, one line per task and host.</li>
+  <li>In check mode: <em>Check only: the hosts were not changed. 6 changes would be made.</em> The run is marked <strong>Check only</strong> on the <a href="../projects/infra-runs.html">Runs</a> page.</li>
+  <li>The <strong>Ansible</strong> tab shows the recap: for each host, ok, changed, failed, unreachable and skipped.</li>
+  <li>When a host fails, the tab says <em>Fix the failed task and run again with the limit build-win-03.</em> Use that as the <strong>Limit</strong>, or as a parameter.</li>
+</ul>
+<!-- SHOT: the Ansible tab with the recap of six hosts, one failed -->
+
+<h2>Set up a profile with a setup playbook</h2>
+<p>A cloud profile can also run a playbook on each new machine before the agent joins. Bake slow installs into an image with <a href="infra-bake-windows-image-packer.html">Packer</a>, and keep the setup playbook for small changes at each boot: every boot that runs Ansible costs minutes. The setup is described on the Cloud profile pages.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The build waits for an agent.</td><td>No agent reports <em>Docker with Linux containers</em>. Install Docker on an agent, or set it to Linux containers.</td></tr>
+    <tr><td>Preview hosts shows no hosts.</td><td>No machine of the pool is running now. Start a build that needs the pool, then preview again.</td></tr>
+    <tr><td>The step cannot find the inventory.</td><td>Inventories are per project. Make the build configuration part of the project that has the inventory.</td></tr>
+    <tr><td>Hosts are unreachable.</td><td>The agent that runs the step must reach port 22 or 5986 of the machines. Open the security rule for that agent's address only.</td></tr>
+    <tr><td>Linux hosts fail with the Windows user.</td><td>The <strong>Windows user</strong> applies to every host of the run. Use a <strong>Limit</strong> such as <code>os_windows</code>.</td></tr>
+    <tr><td>The SSH key is refused.</td><td>Use a key without a passphrase.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<div class="cards">
+  <a class="card" href="../build-steps/ansible.html"><h3>Ansible playbook step</h3><p>Every field.</p></a>
+  <a class="card" href="../projects/infra-inventories.html"><h3>Inventories</h3><p>Four kinds of inventory.</p></a>
+  <a class="card" href="infra-whole-chain.html"><h3>The whole chain</h3><p>Where Ansible fits.</p></a>
+</div>
+</main>
+</body>
+</html>

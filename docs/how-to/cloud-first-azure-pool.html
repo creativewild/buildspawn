@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first Azure pool · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/cloud-first-azure-pool">
+<main class="doc">
+<h1>Your first Azure pool</h1>
+<p class="lead">Connect an Azure subscription, make a cloud and a profile, link a pool, and watch a build start an Azure virtual machine.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>An Azure subscription, and a region such as <code>westeurope</code>.</li>
+  <li>A virtual network and subnet where machines can reach this Buildspawn server.</li>
+  <li>An image: a managed image, a gallery image, or <code>publisher:offer:sku:version</code>.</li>
+  <li>A pool in Buildspawn to serve (see <a href="../agents/pools.html">Pools</a>).</li>
+</ul>
+<h2>Steps</h2>
+<ol class="steps">
+  <li>In Microsoft Entra ID, register an application (a service principal). Note the <strong>Application (client) ID</strong> and the <strong>Tenant ID</strong>. Make a client secret or a certificate. If this server runs in Azure, you can use its managed identity instead.</li>
+  <li>Give the service principal <strong>Virtual Machine Contributor</strong> on a resource group, and the right to join the subnet of the virtual network (see <a href="../reference/cloud-iam-policies.html">Cloud permissions (IAM)</a>).</li>
+  <li>In Buildspawn open <strong>Settings › Root project › Credentials</strong> and add an <strong>Azure service principal</strong>: client ID plus secret or certificate.</li>
+  <li>Open <strong>Connections</strong> and add an <strong>Azure subscription</strong>: <strong>Cloud</strong> Azure (public), <strong>Tenant ID</strong>, <strong>Subscription ID</strong>, <strong>Region</strong> <code>westeurope</code>, and the credentials.</li>
+  <li>Click <strong>Test connection</strong>. Wait for <em>Signed in to NAME: N resource groups ...</em>.</li>
+  <li>Open <strong>Agents › Clouds › New cloud</strong>. Pick <strong>Azure</strong>, the connection, a name such as <code>azure-test</code>, the region and a machine cap of <code>3</code>.</li>
+  <li>First profile <code>linux-small</code>: Linux, size <code>Standard_D2s_v5</code>, On-demand, your image. In <strong>Network</strong>, type the subnet. In <strong>Resource group</strong> (an Azure field in the Network section) type the group the machines go into.</li>
+  <li>Pick your pool, set <strong>Maximum</strong> <code>2</code> and <strong>Idle timeout</strong> <code>5</code>. Tick <strong>Start one machine now to test the profile</strong>.</li>
+  <li>Click <strong>Create cloud</strong> and watch the Machines tab.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-connection-azure.png" alt="The Azure connection form."><figcaption>The Azure connection: cloud, tenant, subscription, region and credentials.</figcaption></figure><figure class="shot"><img src="../../assets/shots/agents/cloud-profile-network-azure.png" alt="The Network section of an Azure profile."><figcaption>The Network section of an Azure profile.</figcaption></figure>
+<h2>Fields you used</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Tenant ID</strong></td><td>The Microsoft Entra ID directory.</td><td>Empty</td><td><code>00000000-0000-0000-0000-000000000000</code></td></tr>
+    <tr><td><strong>Subscription ID</strong></td><td>The subscription.</td><td>Empty</td><td><code>11111111-2222-3333-4444-555555555555</code></td></tr>
+    <tr><td><strong>Resource group</strong></td><td>Where machines are made. Buildspawn makes it if the sign-in is allowed to.</td><td>Empty</td><td><code>rg-buildspawn</code></td></tr>
+    <tr><td><strong>Sizes</strong></td><td>Azure VM sizes, in order.</td><td>Empty</td><td><code>Standard_D2s_v5</code></td></tr>
+    <tr><td><strong>Subnets</strong></td><td>The subnet.</td><td>Cloud default</td><td><code>/subscriptions/.../subnets/build</code></td></tr>
+  </tbody>
+</table>
+<h2>Example</h2>
+<p>A build waits. Buildspawn makes a network card and the virtual machine in <code>rg-buildspawn</code>. When the machine is deleted, its network card and OS disk are deleted with it. Cache disks stay. With Spot capacity, evicted machines are deleted, so no disks are left.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>On the pool card the status goes <em>Ready</em>, then <em>Scaling up (1 starting)</em> when a build waits.</li>
+  <li>On the Machines tab the machine goes <em>Creating</em>, <em>Starting</em>, <em>Connecting</em>, <em>Idle</em>, then <em>Running build</em>.</li>
+  <li>After the idle timeout the machine goes <em>Stopping</em> and <em>Stopped</em>. It then appears under <strong>Show history</strong>.</li>
+  <li>The Overview tab shows the estimated spend for the period.</li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>The resource group X does not exist and cannot be made with this sign-in.</em></strong></td><td>Make the group yourself, or give the role the right to make groups.</td></tr>
+    <tr><td><strong><em>Choose a subnet (or a virtual network) for the profile.</em></strong></td><td>Fill in <strong>Network</strong> or <strong>Subnets</strong>.</td></tr>
+    <tr><td><strong><em>Enter the tenant ID</em></strong></td><td>A service principal needs the <strong>Tenant ID</strong>.</td></tr>
+    <tr><td><strong><em>Cloud quota reached</em></strong></td><td>Raise the regional vCPU quota in Azure.</td></tr>
+  </tbody>
+</table><p>More on <a href="../agents/cloud-troubleshooting.html">Cloud troubleshooting</a>.</p>
+</main>
+</body>
+</html>

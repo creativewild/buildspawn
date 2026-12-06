@@ -18,6 +18,7 @@
     { group: 'Get started', desc: 'Install the server, sign in and find your way around.', pages: [
       { title: 'What is Buildspawn', href: 'get-started/what-is-buildspawn' },
       { title: 'Install the server', href: 'get-started/install' },
+      { title: 'Install with Docker', href: 'get-started/install-docker' },
       { title: 'First start and sign-in', href: 'get-started/first-start' },
       { title: 'The Windows app', href: 'get-started/windows-app' },
       { title: 'The terminal program', href: 'get-started/terminal-program' },
@@ -82,6 +83,20 @@
       { title: 'Always clean up, and collect logs after a failure', href: 'how-to/steps-cleanup-after-failure' },
       { title: 'Trust your company’s root CA', href: 'how-to/admin-trust-root-ca' },
       { title: 'Use another build\'s artifacts', href: 'how-to/params-use-other-build-artifacts' },
+      { title: 'Your first AWS pool', href: 'how-to/cloud-first-aws-pool' },
+      { title: 'Your first Azure pool', href: 'how-to/cloud-first-azure-pool' },
+      { title: 'Your first Google Cloud pool', href: 'how-to/cloud-first-gcp-pool' },
+      { title: 'Your first OpenStack pool', href: 'how-to/cloud-first-openstack-pool' },
+      { title: 'Warm machines before the nightly build', href: 'how-to/cloud-warm-before-nightly' },
+      { title: 'Keep the Unreal derived data cache on a cache disk', href: 'how-to/cloud-unreal-ddc-cache-disk' },
+      { title: 'Build a network with OpenTofu', href: 'how-to/infra-network-with-opentofu' },
+      { title: 'Bake a Windows image with Packer', href: 'how-to/infra-bake-windows-image-packer' },
+      { title: 'Configure machines with Ansible', href: 'how-to/infra-configure-machines-ansible' },
+      { title: 'The whole chain: network, image, pool, nightly build', href: 'how-to/infra-whole-chain' },
+      { title: 'Tell a channel when an agent goes offline', href: 'how-to/notify-agent-offline-teams' },
+      { title: 'Message me when my build breaks', href: 'how-to/notify-me-when-my-build-breaks' },
+      { title: 'Approve builds from Teams', href: 'how-to/approve-builds-from-teams' },
+      { title: 'Post a release note to Teams', href: 'how-to/post-release-note-to-teams' },
     ] },
     { group: 'Projects and build configurations', desc: 'Organise your work in projects and set up what to build.', pages: [
       { title: 'Projects', href: 'projects/projects' },
@@ -98,6 +113,13 @@
       { title: 'Copying settings', href: 'projects/project-copy-settings' },
       { title: 'Job settings', href: 'projects/job-settings' },
       { title: 'Project settings', href: 'projects/folder-settings' },
+      { title: 'The Infrastructure tab', href: 'projects/infrastructure-tab' },
+      { title: 'The Notifications tab', href: 'projects/notifications-tab' },
+      { title: 'Infrastructure workspaces', href: 'projects/infra-workspaces' },
+      { title: 'Inventories', href: 'projects/infra-inventories' },
+      { title: 'Variable sets', href: 'projects/infra-variable-sets' },
+      { title: 'Infrastructure runs', href: 'projects/infra-runs' },
+      { title: 'Plan approvals', href: 'projects/infra-approvals' },
     ] },
     { group: 'Item types', desc: 'Every kind of item you can create from New Item, and the ones that are hidden.', pages: [
       { title: 'Item types: overview', href: 'projects/item-types' },
@@ -166,6 +188,10 @@
       { title: 'Docker', href: 'build-steps/docker' },
       { title: 'Docker Compose', href: 'build-steps/docker-compose' },
       { title: 'Container Deployer', href: 'build-steps/container-deployer' },
+      { title: 'OpenTofu / Terraform', href: 'build-steps/terraform-opentofu' },
+      { title: 'Ansible playbook', href: 'build-steps/ansible' },
+      { title: 'Packer', href: 'build-steps/packer' },
+      { title: 'MS Teams notification', href: 'build-steps/teams-notification' },
       { title: 'Run with timeout', href: 'build-steps/run-with-timeout' },
       { title: 'SSH Exec', href: 'build-steps/ssh-exec' },
       { title: 'SSH Upload', href: 'build-steps/ssh-upload' },
@@ -175,8 +201,13 @@
     { group: 'Game builds and stores', desc: 'Unity, Unreal Engine, Steam and the Epic Games Store.', pages: [
       { title: 'Overview', href: 'game-builds/overview' },
       { title: 'Unity step', href: 'game-builds/unity' },
+      { title: 'The Unity report', href: 'game-builds/unity-report' },
       { title: 'Unity build settings', href: 'game-builds/unity-license' },
       { title: 'Unreal Engine step', href: 'game-builds/unreal' },
+      { title: 'The Unreal report', href: 'game-builds/unreal-report' },
+      { title: 'Godot step', href: 'game-builds/godot' },
+      { title: 'The Godot report', href: 'game-builds/godot-report' },
+      { title: 'Godot versions and agents', href: 'game-builds/godot-tools' },
       { title: 'UGS metadata server badge', href: 'game-builds/ugs-badge' },
       { title: 'Steam upload: overview', href: 'game-builds/steam-overview' },
       { title: 'Steam build account', href: 'game-builds/steam-account' },
@@ -204,7 +235,8 @@
       { title: 'Parallel tests', href: 'projects/feature-parallel-tests' },
       { title: 'XML report processing', href: 'projects/feature-xml-report' },
       { title: 'Commit status publisher', href: 'projects/feature-commit-status' },
-      { title: 'Notifications', href: 'projects/feature-notifications' },
+      { title: 'Email notifications', href: 'projects/feature-notifications' },
+      { title: 'Build approval', href: 'projects/build-approval' },
       { title: 'VCS labeling', href: 'projects/feature-vcs-labeling' },
       { title: 'Unity build settings', href: 'projects/feature-unity' },
       { title: 'Send files or run commands over SSH before the build', href: 'projects/feature-ssh-before' },
@@ -235,6 +267,7 @@
     ] },
     { group: 'The visual editor', desc: 'Draw a build as blocks and wires, then watch it run.', pages: [
       { title: 'Canvas and palette', href: 'visual-editor/canvas' },
+      { title: 'Scripted pipelines', href: 'visual-editor/scripted-pipelines' },
       { title: 'The build configuration block', href: 'visual-editor/configuration-block' },
       { title: 'Run view', href: 'visual-editor/run-view' },
     ] },
@@ -246,8 +279,8 @@
       { title: 'Parameter with a value type', href: 'parameters/param-typed' },
       { title: 'String parameter', href: 'parameters/param-string' },
       { title: 'Multi-line string parameter', href: 'parameters/param-multiline' },
-      { title: 'Boolean parameter', href: 'parameters/param-boolean' },
-      { title: 'Choice parameter', href: 'parameters/param-choice' },
+      { title: 'Checkbox parameter', href: 'parameters/param-boolean' },
+      { title: 'Select parameter', href: 'parameters/param-choice' },
       { title: 'Password parameter', href: 'parameters/param-password' },
       { title: 'File parameter', href: 'parameters/param-file' },
       { title: 'Run parameter', href: 'parameters/param-run' },
@@ -323,6 +356,15 @@
       { title: 'Builds at a time', href: 'agents/agent-executors' },
       { title: 'Connect an agent', href: 'agents/agent-connection' },
       { title: 'Clouds', href: 'agents/clouds' },
+      { title: 'Cloud connections', href: 'agents/cloud-connections' },
+      { title: 'Cloud profiles', href: 'agents/cloud-profiles' },
+      { title: 'Cloud autoscaling', href: 'agents/cloud-autoscaling' },
+      { title: 'Cloud machines', href: 'agents/cloud-machines' },
+      { title: 'Cloud budget and prices', href: 'agents/cloud-budget' },
+      { title: 'Spot machines', href: 'agents/cloud-spot' },
+      { title: 'Cache disks', href: 'agents/cloud-cache-disks' },
+      { title: 'Windows machines in the cloud', href: 'agents/cloud-windows' },
+      { title: 'Cloud troubleshooting', href: 'agents/cloud-troubleshooting' },
     ] },
     { group: 'Administration', desc: 'The Settings page: users, tools, connections and upkeep.', pages: [
       { title: 'Users and permissions', href: 'administration/users-and-permissions' },
@@ -340,6 +382,11 @@
       { title: 'Users and groups', href: 'administration/users' },
       { title: 'Trusted certificates', href: 'administration/trusted-certificates' },
       { title: 'User settings', href: 'administration/user-settings' },
+      { title: 'Notifications', href: 'administration/notifications' },
+      { title: 'Teams Workflows link', href: 'administration/teams-workflows-link' },
+      { title: 'Teams bot', href: 'administration/teams-bot' },
+      { title: 'My notifications', href: 'administration/my-notifications' },
+      { title: 'Notifications troubleshooting', href: 'administration/notifications-troubleshooting' },
       { title: 'Security settings', href: 'administration/security-settings' },
       { title: 'Settings overview', href: 'administration/settings-overview' },
       { title: 'System settings', href: 'administration/system-settings' },
@@ -356,6 +403,10 @@
       { title: 'Service messages', href: 'reference/service-messages' },
       { title: 'Release notes', href: 'reference/release-notes' },
       { title: 'Build values', href: 'reference/build-values' },
+      { title: 'Cloud agent parameters', href: 'reference/cloud-agent-parameters' },
+      { title: 'Cloud permissions (IAM)', href: 'reference/cloud-iam-policies' },
+      { title: 'Infrastructure parameters', href: 'reference/infra-parameters' },
+      { title: 'Notification events', href: 'reference/notification-events' },
     ] },
   ];
   // NAV-END
@@ -363,6 +414,7 @@
   const html = document.documentElement;
   const body = document.body;
   const ROOT = html.getAttribute('data-root') || '';
+  const SITE_VERSION = '1.13.3';
   const PAGE = body.getAttribute('data-page') || '';
   const docUrl = (href) => ROOT + 'docs/' + href + '.html';
   const FLAT = [];
@@ -429,6 +481,20 @@
     store.set('bs-theme', t);
     applyTheme(t);
   });
+
+  /* ---- Footer bar: always at the bottom of the window ---- */
+  body.appendChild(el('footer', { class: 'sitefoot' }, [
+    el('span', null, [
+      document.createTextNode('Buildspawn by Luis Gomes · '),
+      el('a', { href: 'https://github.com/creativewild', text: 'github.com/creativewild' }),
+      document.createTextNode(' · Version ' + SITE_VERSION),
+    ]),
+    el('nav', { 'aria-label': 'Footer' }, [
+      el('a', { href: docUrl('index'), text: 'Guide' }),
+      el('a', { href: docUrl('reference/release-notes'), text: 'Release notes' }),
+      el('a', { href: ROOT + 'index.html#download', text: 'Download' }),
+    ]),
+  ]));
 
   /* ---- Layout: sidebar | content | on this page ---- */
   const main = document.querySelector('main.doc');
@@ -524,7 +590,6 @@
       pager.appendChild(next ? card(next, 'next') : el('span'));
       content.appendChild(pager);
     }
-    content.appendChild(el('footer', { class: 'docfoot', html: 'Buildspawn 1.9.3 · User guide' }));
 
     // Guide home: cards built from NAV
     document.querySelectorAll('[data-nav-cards]').forEach((holder) => {

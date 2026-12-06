@@ -51,7 +51,7 @@
 <h2>Administrator connections</h2>
 <p>Some work needs more rights than a build user has: removing a workspace another user owns, or a custom command. An <strong>Administrator connection</strong> is a connection with admin or super access, defined with the root. On the roots page, <strong>Administrator Access</strong> opens the list. An administrator must also turn on <strong>Allow Administrator connection</strong> in the Perforce operations settings, and the person who sets up a step needs the Perforce permission <strong>Use administrator connection</strong>. See <a href="perforce-operations.html">Perforce operations</a>.</p>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Skyforge has one build user <code>buildbot</code>. An administrator adds a <strong>Perforce Ticket Credential</strong> with ID <code>helix-buildbot</code>, P4Port <code>perforce.studio.example:1666</code>, SSL on, Trust set, the ticket from <code>p4 login -ap</code>, and a Tick interval of <code>30000</code>. All roots of the <strong>Game</strong> project use it.</p>
 
 <h2>What you see when it runs</h2>

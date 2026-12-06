@@ -43,7 +43,7 @@
 <p>The value is added to that build as a plain build parameter. The Run dialog shows a warning, so a typo is seen before you run. A name that matches no dependency of the chain is ignored, with a warning in the Run dialog and one line in the build log.</p>
 
 <h3>References in a value</h3>
-<p>A value may hold <code>%name%</code> references, such as <code>%game.version%-%build.number%</code>. The build that sends the value fills them in from its own parameters, once, before it passes the value on. A value that came from another build is not filled in again. A reference that names nothing stays as written, with a warning. A reference to a secret makes the value a secret. The Run dialog shows the result next to the value, for example <code>&rarr; 1.4-57</code>.</p>
+<p>A value may hold <code>%name%</code> references, such as <code>%game.version%-%build.number%</code>. The value is sent as written, and the build that <strong>receives</strong> it fills them in with its own values: its own parameters (and those of the projects above it) and its own <code>%build.number%</code>. For example, <code>reverse.dep.Game_Cook.label</code> set to <code>Release-%platform%</code> gives Game_Cook <code>Release-</code> followed by Game_Cook's own <code>platform</code>. A name the receiving build does not define makes it wait in the queue, as any undefined reference does. <code>%%</code> sends one <code>%</code>.</p>
 
 <h3>Reuse, re-run and secrets</h3>
 <ul>
@@ -81,6 +81,14 @@
 <h2>From the API</h2>
 <pre><code>curl -X POST "http://buildspawn/job/Game/job/Release/buildWithParameters?reverse.dep.Game_Win64Shipping.platform=PS5"</code></pre>
 <p>This works for a build configuration with dependencies even when it has no parameters of its own. If two dependents ask for different values, the answer is <code>409</code> with the text of the problem.</p>
+
+<h2 id="permissions">Who may do what</h2>
+<ul>
+  <li>The chain is planned and its values are read as the person who started it, or, for a build started by a timer, a commit or another build, as the user the starting build names. A dependency the chain would start needs <strong>Build</strong> on it; without it, that dependency is not started, its place in the chain says who may not build it, and the top build follows its failure rules. Reusing a finished build of a dependency needs no Build permission.</li>
+  <li>An artifact dependency needs <strong>Read</strong> on the source build configuration and <strong>Artifacts</strong> on its build; otherwise the build fails with a message that says which.</li>
+  <li><code>%dep.&hellip;%</code> and <code>DEP_&hellip;</code> only give values of builds the person may read.</li>
+  <li>A <code>reverse.dep.</code> value cannot set the protected environment variables of the target (the names in <a href="set-from-build.html">Names a step may not set</a>) unless the target defines a parameter of that name. A value that would add a parameter the target does not define needs <strong>Configure</strong> on the target.</li>
+</ul>
 
 <h2>Things to know</h2>
 <ul>

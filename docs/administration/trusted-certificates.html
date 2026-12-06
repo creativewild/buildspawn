@@ -127,7 +127,7 @@ Add 1 certificate? [y/N] y
 Added 1 certificate. Changes take effect when the server starts again.</pre>
 <p>See also <a href="server-terminal.html">Server terminal</a>.</p>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Nightlight Games runs Perforce over SSL with a certificate signed by <em>Nightlight Root CA</em>. Builds fail with <em>PKIX path building failed</em>. The administrator downloads <code>nightlight-root-ca.crt</code> from the IT portal, adds it on this page and checks the fingerprint against the portal. The yellow bar says <em>Restart needed</em>. After a night-time restart the server connects. Four agents are listed as <strong>Waiting for restart</strong>, and a few minutes later each says <strong>Up to date</strong>. One old agent says <strong>Older agent</strong> and is upgraded.</p>
 
 <h2>What you see when it runs</h2>

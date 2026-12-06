@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud connections · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="agents/cloud-connections">
+<main class="doc">
+<h1>Cloud connections</h1>
+<p class="lead">A cloud connection holds the sign-in to one cloud account. There are four types: AWS, Azure, Google Cloud and OpenStack.</p>
+
+<h2>When to use it</h2>
+<p>Every cloud needs a connection. Make the connection once, with the fewest rights it needs, and let one or more clouds use it.</p>
+
+<h2>How to set it up</h2>
+<ol class="steps">
+  <li>Click <strong>Settings › Root project</strong> and open its <strong>Connections</strong> and <strong>Credentials</strong> pages (see <a href="../administration/global-connections.html">Global connections and Vault</a>).</li>
+  <li>Add a credential of the right type. Skip this step if the server signs in with its own identity (AWS role, Azure managed identity, Google Cloud attached account).</li>
+  <li>Add a connection of the cloud's type and fill in the fields below.</li>
+  <li>Click <strong>Test connection</strong>. A good result says <em>Signed in to NAME. The connection works.</em></li>
+  <li>Use the connection in <a href="clouds.html">a cloud</a>.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-connection-new.png" alt="The Connections page of the root project with the four cloud connections."><figcaption>Connections of the root project: one for each cloud, and Add connection to make a new one.</figcaption></figure><div class="callout note"><p>A cloud can only use connections on the root project. Terraform, Packer and Ansible steps can use any connection that their project can see.</p></div>
+<h2>AWS account</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Partition</strong></td><td>AWS (commercial regions), AWS China or AWS GovCloud (US).</td><td>AWS (commercial regions)</td><td>AWS (commercial regions)</td></tr>
+    <tr><td><strong>Region</strong></td><td>The region new machines start in unless a profile says otherwise.</td><td>Empty (required)</td><td><code>eu-west-1</code></td></tr>
+    <tr><td><strong>Credentials</strong></td><td>The server's own role (its instance profile, or the AWS default credential chain), or an AWS access key.</td><td>Use the server's own role</td><td>An <em>AWS access key</em> credential</td></tr>
+    <tr><td><strong>Role to assume</strong></td><td>Optional: a role in the account to assume with these credentials.</td><td>Empty</td><td><code>arn:aws:iam::123456789012:role/buildspawn-agents</code></td></tr>
+    <tr><td><strong>External ID</strong></td><td>Sent when assuming the role. Put the same value in the role's trust policy.</td><td>A generated value</td><td>Keep the generated value</td></tr>
+  </tbody>
+</table><p><strong>AWS access key</strong> credential: the <em>access key ID</em> (20 characters; <code>AKIA</code> for a long-term key, <code>ASIA</code> for a temporary one), the secret access key, and a session token. Use the session token only for temporary keys.</p>
+
+<h2>Azure subscription</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Cloud</strong></td><td>Azure (public), Azure China or Azure US Government.</td><td>Azure (public)</td><td>Azure (public)</td></tr>
+    <tr><td><strong>Tenant ID</strong></td><td>The directory (tenant) ID of Microsoft Entra ID. Needed with a service principal.</td><td>Empty</td><td><code>00000000-0000-0000-0000-000000000000</code></td></tr>
+    <tr><td><strong>Subscription ID</strong></td><td>The subscription the machines belong to.</td><td>Empty (required)</td><td><code>11111111-2222-3333-4444-555555555555</code></td></tr>
+    <tr><td><strong>Region</strong></td><td>The location new machines start in unless a profile says otherwise.</td><td>Empty (required)</td><td><code>westeurope</code></td></tr>
+    <tr><td><strong>Credentials</strong></td><td>The server's managed identity (when the server runs in Azure), or a service principal.</td><td>Use the server's managed identity</td><td>An <em>Azure service principal</em> credential</td></tr>
+  </tbody>
+</table><p><strong>Azure service principal</strong> credential: the <em>application (client) ID</em>, then either a client secret or a certificate. For a certificate, paste a PEM file that holds the private key and the certificate, or a PKCS#12 (.pfx) file as base64 with its password.</p>
+
+<h2>Google Cloud project</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Project ID</strong></td><td>6 to 30 lowercase letters, digits and hyphens, starting with a letter.</td><td>Empty (required)</td><td><code>my-studio-ci</code></td></tr>
+    <tr><td><strong>Region</strong></td><td>The region new machines start in unless a profile says otherwise.</td><td>Empty (required)</td><td><code>europe-west1</code></td></tr>
+    <tr><td><strong>Credentials</strong></td><td>The service account attached to the server (when the server runs in Google Cloud), or a service account key.</td><td>Use the server's attached service account</td><td>A <em>Google service account key</em> credential</td></tr>
+  </tbody>
+</table><p><strong>Google service account key</strong> credential: paste the whole JSON key file (IAM › Service accounts › Keys › Add key › JSON). It must have <code>"type": "service_account"</code>.</p>
+
+<h2>OpenStack cloud</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Identity URL</strong></td><td>The Keystone v3 address of the cloud, as in <code>OS_AUTH_URL</code>. Starts with https:// or http://.</td><td>Empty (required)</td><td><code>https://keystone.example.com:5000/v3</code></td></tr>
+    <tr><td><strong>Region</strong></td><td>As in <code>OS_REGION_NAME</code>. Empty uses the only region of the cloud.</td><td>Empty</td><td><code>RegionOne</code></td></tr>
+    <tr><td><strong>Endpoint interface</strong></td><td>Public or Internal.</td><td>Public</td><td>Internal</td></tr>
+    <tr><td><strong>Credentials</strong></td><td>An OpenStack application credential, or a user name and password.</td><td>None (required)</td><td>An <em>OpenStack application credential</em></td></tr>
+    <tr><td><strong>Project</strong></td><td>Only for a user name and password: the project to work in. An application credential has its own.</td><td>Empty</td><td><code>ci</code></td></tr>
+    <tr><td><strong>Project domain</strong></td><td>Only with a user name and password.</td><td>Empty</td><td><code>Default</code></td></tr>
+    <tr><td><strong>User domain</strong></td><td>Only with a user name and password.</td><td>Empty</td><td><code>Default</code></td></tr>
+    <tr><td><strong>CA certificate</strong></td><td>Only when the cloud's API uses a private certificate authority: its certificate in PEM.</td><td>Empty</td><td>A PEM certificate</td></tr>
+  </tbody>
+</table><p><strong>OpenStack application credential</strong>: the credential ID and its secret. Create it with <code>openstack application credential create</code>. It belongs to one project. Access rules can limit it to the calls Buildspawn makes.</p>
+
+<h2>Minimal permissions per cloud</h2>
+<table>
+  <thead><tr><th>Cloud</th><th>What the sign-in needs</th></tr></thead>
+  <tbody>
+    <tr><td><strong>AWS</strong></td><td>A policy that starts and stops only machines that carry this server's tag, plus read calls. Prefer the server's own role or an assumed role over a long-term access key. Full policy: <a href="../reference/cloud-iam-policies.html">Cloud permissions (IAM)</a>.</td></tr>
+    <tr><td><strong>Azure</strong></td><td>Virtual Machine Contributor on the resource group, plus the right to join the subnet of the virtual network. Public addresses need Network Contributor or a custom role.</td></tr>
+    <tr><td><strong>Google Cloud</strong></td><td><code>roles/compute.instanceAdmin.v1</code> on the project, and <code>roles/iam.serviceAccountUser</code> on the service account the machines use.</td></tr>
+    <tr><td><strong>OpenStack</strong></td><td>A role in the project that may create and delete servers, volumes and (if you use them) floating IPs, and read flavors, images and networks.</td></tr>
+  </tbody>
+</table>
+<h2>Example</h2>
+<ol class="steps">
+  <li>Create an <em>AWS access key</em> credential called <code>studio-aws-key</code> on the root project.</li>
+  <li>Add an <em>AWS account</em> connection: partition commercial, region <code>eu-west-1</code>, credentials <code>studio-aws-key</code>, role to assume <code>arn:aws:iam::123456789012:role/buildspawn-agents</code>.</li>
+  <li>Copy the <strong>External ID</strong> into the role's trust policy.</li>
+  <li>Click <strong>Test connection</strong>.</li>
+</ol>
+<h2>What you see when it runs</h2>
+<p><strong>Test connection</strong> signs in with a read-only call and reports what is missing. AWS says <em>Signed in as ARN (account ID).</em> or <em>The credentials can sign in but cannot start machines: ...</em>. Azure says <em>Signed in to NAME: N resource groups, N machines in NAME.</em> Google Cloud says <em>The account has every right Cloud Agents needs.</em> or lists the missing rights.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Choose the credentials. / Enter the region.</strong></td><td>A required field is empty.</td></tr>
+    <tr><td><strong>A role ARN looks like arn:aws:iam::123456789012:role/name.</strong></td><td>Fix the <strong>Role to assume</strong> field.</td></tr>
+    <tr><td><strong>The region X is not available to this account.</strong></td><td>Turn the region on in the AWS account settings, or choose another region.</td></tr>
+    <tr><td><strong>Enter the tenant ID; a service principal signs in to its tenant.</strong></td><td>Fill in <strong>Tenant ID</strong> when you use a service principal.</td></tr>
+    <tr><td><strong>This is not a service account key.</strong></td><td>Paste the whole JSON key of a service account.</td></tr>
+    <tr><td><strong>The certificate of X is not trusted.</strong></td><td>Paste the cloud's CA certificate into <strong>CA certificate</strong> (OpenStack).</td></tr>
+    <tr><td><strong>The identity service at X sent no token. Is this a Keystone v3 address?</strong></td><td>End the <strong>Identity URL</strong> in <code>/v3</code>.</td></tr>
+    <tr><td><strong>The server's attached service account cannot be used: the Compute Engine metadata server does not answer</strong></td><td>The server does not run in Google Cloud. Use a service account key.</td></tr>
+  </tbody>
+</table><p>More messages are on <a href="cloud-troubleshooting.html">Cloud troubleshooting</a>.</p>
+</main>
+</body>
+</html>

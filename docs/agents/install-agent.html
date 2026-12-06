@@ -19,6 +19,8 @@
   <a class="card" href="#a-ready-made-zip-for-one-agent"><h3>Create it first</h3><p>Click <strong>New Node</strong>, then download a zip made for that agent. It connects with its own secret, with no approval step.</p></a>
 </div>
 
+<p>To run Linux agents as containers, see <a href="../get-started/install-docker.html#linux-agents-in-containers">Install with Docker</a>.</p>
+
 <h2 id="download-the-agent">Download the agent</h2>
 <ol class="steps">
   <li>Open <strong>Agents</strong> in the top bar.</li>
@@ -41,7 +43,7 @@
   </tbody>
 </table>
 <p>Each zip holds a <code>buildspawn-agent</code> folder with the agent, Java, start scripts, service scripts and the settings file <code>conf/buildspawn-agent.properties</code>. The scripts use the Java inside the folder first.</p>
-<p>The <code>bin</code> folder holds the agent's own tools: the <a href="agent-terminal.html">terminal program</a> <code>buildspawn-agent-tui</code> on every system and, on Windows, the <a href="windows-tray-app.html">tray app</a> <code>Buildspawn Agent.exe</code>. Windows also gets <code>binuildspawn-agent-service.xml</code>, the service definition. The scripts are described in <a href="windows-service.html">Agent service scripts</a>.</p>
+<p>The <code>bin</code> folder holds the agent's own tools: the <a href="agent-terminal.html">terminal program</a> <code>buildspawn-agent-tui</code> on every system and, on Windows, the <a href="windows-tray-app.html">tray app</a> <code>Buildspawn Agent.exe</code>. Windows also gets <code>bin\buildspawn-agent-service.xml</code>, the service definition. The scripts are described in <a href="windows-service.html">Agent service scripts</a>.</p>
 
 <h2>Install and start it</h2>
 <p>The <strong>How to install</strong> part of the panel shows these steps for each system, with your server's address filled in. Pick the tab for your system.</p>

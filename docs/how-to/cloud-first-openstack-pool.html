@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first OpenStack pool · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/cloud-first-openstack-pool">
+<main class="doc">
+<h1>Your first OpenStack pool</h1>
+<p class="lead">Connect an OpenStack cloud, make a cloud and a profile, link a pool, and watch a build start a Nova server.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>An OpenStack project, and the Keystone v3 address of the cloud (the <code>OS_AUTH_URL</code> in your RC file).</li>
+  <li>A flavor, an image and a network in that project. The Compute API must be microversion 2.37 or newer.</li>
+  <li>A pool in Buildspawn to serve (see <a href="../agents/pools.html">Pools</a>).</li>
+</ul>
+<h2>Steps</h2>
+<ol class="steps">
+  <li>In OpenStack make an application credential in the project: <code>openstack application credential create buildspawn</code>. Note the ID and the secret.</li>
+  <li>In Buildspawn open <strong>Settings › Root project › Credentials</strong> and add an <strong>OpenStack application credential</strong>: ID and secret.</li>
+  <li>Open <strong>Connections</strong> and add an <strong>OpenStack cloud</strong>: <strong>Identity URL</strong> <code>https://keystone.example.com:5000/v3</code>, <strong>Region</strong>, <strong>Endpoint interface</strong> Public, and the credentials. If the cloud has a private certificate authority, paste it in <strong>CA certificate</strong>.</li>
+  <li>Click <strong>Test connection</strong>. Fix any message before you go on.</li>
+  <li>Open <strong>Agents › Clouds › New cloud</strong>. Pick <strong>OpenStack</strong>, the connection, a name such as <code>os-test</code>, the region and a machine cap of <code>3</code>.</li>
+  <li>First profile <code>linux-small</code>: Linux, size = a flavor name such as <code>m1.medium</code>, your image, and in <strong>Network</strong> the network name. If the cloud has several external networks and you want public addresses, fill in <strong>Floating IP pool</strong>.</li>
+  <li>Pick your pool, set <strong>Maximum</strong> <code>2</code> and <strong>Idle timeout</strong> <code>5</code>. Tick <strong>Start one machine now to test the profile</strong>.</li>
+  <li>OpenStack has no price list. On the <strong>Price book</strong> tab type a rate for your flavor if you want cost figures.</li>
+  <li>Click <strong>Create cloud</strong> and watch the Machines tab.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-connection-openstack.png" alt="The OpenStack connection form."><figcaption>The OpenStack connection: identity URL, region, interface and credentials.</figcaption></figure><figure class="shot"><img src="../../assets/shots/agents/cloud-profile-network-openstack.png" alt="The Network section of an OpenStack profile."><figcaption>The Network section of an OpenStack profile.</figcaption></figure>
+<h2>Fields you used</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Identity URL</strong></td><td>The Keystone v3 address.</td><td>Empty</td><td><code>https://keystone.example.com:5000/v3</code></td></tr>
+    <tr><td><strong>Endpoint interface</strong></td><td>Public or Internal.</td><td>Public</td><td>Internal</td></tr>
+    <tr><td><strong>Sizes</strong></td><td>Flavor names, in order.</td><td>Empty</td><td><code>m1.medium</code></td></tr>
+    <tr><td><strong>Network</strong></td><td>The network name or ID.</td><td>Cloud default</td><td><code>build-net</code></td></tr>
+    <tr><td><strong>Floating IP pool</strong></td><td>The external network for public addresses.</td><td>Empty</td><td><code>public</code></td></tr>
+    <tr><td><strong>Server group, Key pair, Config drive, Boot volume type</strong></td><td>Optional OpenStack settings.</td><td>Empty</td><td><code>anti-affinity-ci</code></td></tr>
+  </tbody>
+</table>
+<h2>Example</h2>
+<p>A build waits. Buildspawn makes a server from your image and flavor with tags and metadata that mark it as its own. It waits until the server is <em>ACTIVE</em>. On stop it deletes the server and any floating address it made.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>On the pool card the status goes <em>Ready</em>, then <em>Scaling up (1 starting)</em> when a build waits.</li>
+  <li>On the Machines tab the machine goes <em>Creating</em>, <em>Starting</em>, <em>Connecting</em>, <em>Idle</em>, then <em>Running build</em>.</li>
+  <li>After the idle timeout the machine goes <em>Stopping</em> and <em>Stopped</em>. It then appears under <strong>Show history</strong>.</li>
+  <li>The Overview tab shows the estimated spend for the period.</li>
+</ul><div class="callout note"><p>OpenStack has no Spot option, so the profile always runs on-demand.</p></div>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>The identity service at X sent no token. Is this a Keystone v3 address?</em></strong></td><td>End the URL in <code>/v3</code>.</td></tr>
+    <tr><td><strong><em>The certificate of X is not trusted.</em></strong></td><td>Paste the cloud's CA certificate on the connection.</td></tr>
+    <tr><td><strong><em>The cloud has several regions</em> / <em>several networks</em></strong></td><td>Set the region or the network.</td></tr>
+    <tr><td><strong><em>Size X not found in Y.</em></strong></td><td>Use a flavor name that exists.</td></tr>
+    <tr><td><strong><em>Did not connect</em></strong></td><td>The machine may lack the metadata service. Tick <strong>Config drive</strong>. Check that it can reach the server address.</td></tr>
+  </tbody>
+</table><p>More on <a href="../agents/cloud-troubleshooting.html">Cloud troubleshooting</a>.</p>
+</main>
+</body>
+</html>

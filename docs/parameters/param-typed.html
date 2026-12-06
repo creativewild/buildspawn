@@ -32,7 +32,7 @@
 </tbody>
 </table>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>The Windows Build asks for the build type. Add a parameter named <code>CONFIG</code>, kind <strong>Configuration parameter</strong>, value type <strong>Select</strong>, items <code>Development</code>, <code>Shipping</code>, <code>Debug build =&gt; Debug</code>. A step then runs:</p><pre><code>powershell -File Build\ci.ps1 -Stage compile -Config %CONFIG%</code></pre>
 <h2>What you see when it runs</h2>
 <p>The Parameters tab lists the row with its kind and <em>Asked when the build runs</em>. In the <a href="../running-builds/run-dialog.html">Run dialog</a> people see a list. A value that breaks the rules is refused, so the build does not start.</p>
@@ -48,7 +48,7 @@
   <li><a href="parameters.html">Parameters</a></li>
   <li><a href="param-references.html">Parameter references</a></li>
   <li><a href="../running-builds/run-dialog.html">The Run dialog</a></li>
-  <li><a href="param-string.html">String</a>, <a href="param-boolean.html">Boolean</a>, <a href="param-choice.html">Choice</a>, <a href="param-password.html">Password</a></li>
+  <li><a href="param-string.html">String</a>, <a href="param-boolean.html">Checkbox</a>, <a href="param-choice.html">Select</a>, <a href="param-password.html">Password</a></li>
 </ul>
 </main>
 </body>

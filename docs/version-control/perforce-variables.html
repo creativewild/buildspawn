@@ -54,7 +54,7 @@
 <pre><code>Write-Host "##buildspawn[buildNumber '1.4.%build.counter%-CL$env:P4_CHANGELIST']"</code></pre>
 <p>The last name printed wins. See <a href="../reference/service-messages.html#buildNumber">Service messages</a>.</p>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>A Skyforge packaging script writes the changelist into the version file and names the build:</p>
 <pre><code>Set-Content Config\Version.txt "CL $env:P4_CHANGELIST"
 Write-Host "##buildspawn[buildNumber '2.3.%build.counter%-CL$env:P4_CHANGELIST']"</code></pre>

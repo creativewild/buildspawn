@@ -22,7 +22,7 @@
   <li>In a later step, type <code>%version%</code> where the value belongs.</li>
   <li>Save and run.</li>
 </ol>
-<h2>A worked example</h2>
+<h2>Example</h2>
 <pre><code>$v = (Get-Content Build\version.txt).Trim()
 Write-Host "##buildspawn[setParameter name='version' value='$v']"</code></pre><p>A later step: <code>powershell -File Build\ci.ps1 -Stage package -Version %version%</code>.</p>
 <h2>What you see when it runs</h2>

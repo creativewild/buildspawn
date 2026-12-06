@@ -12,6 +12,7 @@
 <main class="doc">
 <h1>SAML sign-in</h1>
 <p class="lead">Let people sign in through your company’s single sign-on (SSO) with the security realm <strong>miniOrange SAML 2.0</strong>.</p>
+<div class="callout warning"><p><strong>Not included since 1.9.5.</strong> The miniOrange SAML plugin has a known security problem: anyone who can open Buildspawn can make it download and install another version of the plugin and restart. Buildspawn no longer ships it. A server that already has it keeps it, and the <strong>Settings</strong> page shows a notice. If it is not your sign-in method, click <strong>Disable it</strong> there; it is switched off after the next restart. If it is your sign-in method, move to another one first (see <a href="security-realms.html">Security realms</a>), then disable it.</p></div>
 
 <p>SAML 2.0 is a standard way for a company sign-in system (the <em>identity provider</em>, or IdP, for example Okta, Keycloak or Active Directory Federation Services) to tell another application (the <em>service provider</em>, or SP, which is Buildspawn here) who a person is. Buildspawn never sees the password.</p>
 
@@ -100,7 +101,7 @@
   <tr><td>The upload box</td><td>Takes a saved SAML configuration file (JSON) and fills the form. Use it to copy the settings from another server.</td></tr>
 </table>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Nightlight Games uses Keycloak. The administrator creates a SAML client in Keycloak with the ACS URL <code>https://build.nightlight.example/securityRealm/moSamlAuth</code>. In Buildspawn she pastes the Keycloak metadata address, clicks <strong>Validate metadata Url</strong>, sets <strong>Username Attribute</strong> to <code>preferred_username</code>, <strong>Email Attribute</strong> to <code>email</code>, <strong>Username Case Conversion</strong> to <strong>Lowercase</strong>, and ticks <strong>Create new user after SSO?</strong>. <strong>Test Configuration</strong> shows <code>dana.k</code> and her e-mail. She makes sure <code>dana.k</code> has <strong>Administer</strong> and saves.</p>
 
 <h2>What you see when it runs</h2>

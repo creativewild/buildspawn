@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your first AWS pool · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="how-to/cloud-first-aws-pool">
+<main class="doc">
+<h1>Your first AWS pool</h1>
+<p class="lead">Connect an AWS account, make a cloud and a profile, link a pool, and watch a build start an EC2 machine.</p>
+
+<h2>Before you start</h2>
+<ul>
+  <li>An AWS account and a region, for example <code>eu-west-1</code>.</li>
+  <li>A VPC with a subnet where machines can reach this Buildspawn server, and a security group that lets them make outbound web requests.</li>
+  <li>An image (AMI) for your machines. Amazon Linux or Ubuntu works for a first test.</li>
+  <li>A pool in Buildspawn to serve (see <a href="../agents/pools.html">Pools</a>).</li>
+</ul>
+<h2>Steps</h2>
+<ol class="steps">
+  <li>In AWS, make a policy and a role or user for Buildspawn. Use the policy from <a href="../reference/cloud-iam-policies.html">Cloud permissions (IAM)</a>. If this server runs on EC2, give the server's instance a role with that policy and skip the access key.</li>
+  <li>If you use an access key: in Buildspawn open <strong>Settings › Root project › Credentials</strong> and add an <strong>AWS access key</strong> (key ID and secret).</li>
+  <li>Open <strong>Settings › Root project › Connections</strong> and add an <strong>AWS account</strong>: <strong>Partition</strong> AWS (commercial regions), <strong>Region</strong> <code>eu-west-1</code>, <strong>Credentials</strong> your key or <em>Use the server's own role</em>.</li>
+  <li>Click <strong>Test connection</strong>. Wait for <em>Signed in as ... (account ...)</em>. If it says <em>cannot start machines</em>, fix the policy.</li>
+  <li>Open <strong>Agents › Clouds</strong> and click <strong>New cloud</strong>. Pick <strong>AWS</strong> and the connection.</li>
+  <li>Name the cloud <code>aws-test</code>, pick the region, set <strong>Machine cap for this cloud</strong> to <code>3</code>.</li>
+  <li>First profile <code>linux-small</code>: system Linux, size <code>c6i.large</code>, capacity On-demand, image <em>Fixed image ID</em> with your AMI. Under Network type the subnet and the security group.</li>
+  <li>Pick your pool. Set <strong>Minimum warm</strong> <code>0</code>, <strong>Maximum</strong> <code>2</code>, <strong>Idle timeout</strong> <code>5</code>. Tick <strong>Start one machine now to test the profile</strong>.</li>
+  <li>Click <strong>Create cloud</strong>. Watch the machine on the Machines tab.</li>
+  <li>Queue a build that needs the pool. A machine starts when the build has waited long enough.</li>
+</ol><figure class="shot"><img src="../../assets/shots/agents/cloud-connection-aws.png" alt="The AWS connection form with a Test connection result."><figcaption>The AWS connection form. With the demo credentials of this guide the test fails; with a real key it says Signed in as ....</figcaption></figure><!-- SHOT: Machines tab with the first AWS machine in the Idle state -->
+<h2>Fields you used</h2>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Partition</strong></td><td>Which AWS system.</td><td>AWS (commercial regions)</td><td>AWS (commercial regions)</td></tr>
+    <tr><td><strong>Credentials</strong></td><td>An access key, or the server's own role.</td><td>Use the server's own role</td><td><code>aws-key</code></td></tr>
+    <tr><td><strong>Machine cap for this cloud</strong></td><td>The most machines at once.</td><td>20</td><td><code>3</code></td></tr>
+    <tr><td><strong>Sizes</strong></td><td>EC2 instance types, in order.</td><td>Empty</td><td><code>c6i.large</code></td></tr>
+    <tr><td><strong>Image ID, name or family</strong></td><td>The AMI.</td><td>Empty</td><td><code>ami-0abc123456789def0</code></td></tr>
+    <tr><td><strong>Subnets / Security groups</strong></td><td>Subnet and group IDs, separated by spaces.</td><td>Cloud default</td><td><code>subnet-1a2b</code> / <code>sg-3c4d</code></td></tr>
+  </tbody>
+</table><p>All other fields are explained on <a href="../agents/cloud-connections.html">Cloud connections</a> and <a href="../agents/cloud-profiles.html">Cloud profiles</a>.</p>
+
+<h2>Example</h2>
+<p>A build configuration that needs the pool <code>Linux builders</code> is queued at 10:00. The pool has no warm machine, so it waits 30 seconds. Buildspawn starts a <code>c6i.large</code> in <code>eu-west-1a</code>. It is ready about two minutes later. The build runs. At 10:20 the machine is idle for 5 minutes and is stopped.</p>
+
+<h2>What you see when it runs</h2>
+<ul>
+  <li>On the pool card the status goes <em>Ready</em>, then <em>Scaling up (1 starting)</em> when a build waits.</li>
+  <li>On the Machines tab the machine goes <em>Creating</em>, <em>Starting</em>, <em>Connecting</em>, <em>Idle</em>, then <em>Running build</em>.</li>
+  <li>After the idle timeout the machine goes <em>Stopping</em> and <em>Stopped</em>. It then appears under <strong>Show history</strong>.</li>
+  <li>The Overview tab shows the estimated spend for the period.</li>
+</ul>
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td><strong><em>The credentials can sign in but cannot start machines</em></strong></td><td>The policy lacks an action. Compare with <a href="../reference/cloud-iam-policies.html">Cloud permissions (IAM)</a>.</td></tr>
+    <tr><td><strong><em>Did not connect</em></strong></td><td>The machine cannot reach the server address. Set <strong>Server address machines use</strong> on the cloud, and check the security group.</td></tr>
+    <tr><td><strong><em>Cloud quota reached</em></strong></td><td>Raise the vCPU quota for the instance type in AWS.</td></tr>
+    <tr><td><strong><em>No image matching X</em></strong></td><td>Check the AMI id and region.</td></tr>
+  </tbody>
+</table><p>More on <a href="../agents/cloud-troubleshooting.html">Cloud troubleshooting</a>.</p>
+</main>
+</body>
+</html>

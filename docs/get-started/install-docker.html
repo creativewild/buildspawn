@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install with Docker · Buildspawn Guide</title>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/search-index.js" defer></script>
+<script src="../../assets/site.js" defer></script>
+</head>
+<body data-page="get-started/install-docker">
+<main class="doc">
+<h1>Install with Docker</h1>
+<p class="lead">Run the Buildspawn server in a container, and add Linux build agents as containers too.</p>
+
+<h2>When to use it</h2>
+<p>Use Docker when you already run containers and want the server to start, stop and upgrade like any other container. The image runs the server the same way the Linux package does: the program is in <code>/opt/buildspawn/app</code>, the data (build configurations, build history and settings) is in <code>/var/lib/buildspawn</code>, and it runs as the non-root user <code>buildspawn</code> (uid and gid 1000). Java 21 is included. The image also has Git and SSH for source checkouts.</p>
+<p>The images are <code>buildspawn/server</code> and <code>buildspawn/agent</code>. They are not on a public registry. They come with the release: you load them from the download.</p>
+
+<h2>Get the image</h2>
+<ol class="steps">
+  <li>Download <code>buildspawn-server-&lt;version&gt;.tar</code> from the release page. See <a href="install.html#downloads">Install the server</a>. A <code>.sha256</code> file is next to it.</li>
+  <li>Load it into Docker on the machine that will run the server:
+<pre><code>docker load -i buildspawn-server-&lt;version&gt;.tar</code></pre></li>
+  <li>Check it is there: <code>docker images buildspawn/server</code>. It has the tags <code>&lt;version&gt;</code> and <code>latest</code>.</li>
+</ol>
+
+<h2>Run the server</h2>
+<ol class="steps">
+  <li>Start the container:
+<pre><code>docker run -d --name buildspawn --restart unless-stopped \
+  -p 8080:8080 -p 50000:50000 \
+  -v buildspawn-home:/var/lib/buildspawn \
+  buildspawn/server:latest</code></pre></li>
+  <li>Open <code>http://localhost:8080</code>.</li>
+  <li>Get the first administrator password, which the setup page asks for:
+<pre><code>docker logs buildspawn
+docker exec buildspawn cat /var/lib/buildspawn/secrets/initialAdminPassword</code></pre></li>
+  <li>Type it on the setup page and follow the steps. See <a href="first-start.html">First start and sign-in</a>.</li>
+</ol>
+<table>
+  <thead><tr><th>Option</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>-p 8080:8080</code></td><td>The web port.</td></tr>
+    <tr><td><code>-p 50000:50000</code></td><td>The port agents can connect to. Not needed when all agents use web sockets, as the Linux agent image does.</td></tr>
+    <tr><td><code>-v buildspawn-home:/var/lib/buildspawn</code></td><td>A volume that holds everything. Always use a volume: without it your data goes when the container is removed.</td></tr>
+    <tr><td><code>--memory 8g</code></td><td>Optional. The Java heap is 75% of the container's memory limit.</td></tr>
+  </tbody>
+</table>
+
+<h3>Settings</h3>
+<p>Set these with <code>-e NAME=value</code>.</p>
+<table>
+  <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>BUILDSPAWN_PORT</code></td><td><code>8080</code></td><td>The web port inside the container.</td></tr>
+    <tr><td><code>BUILDSPAWN_AGENT_PORT</code></td><td><code>50000</code></td><td>The inbound agent port. <code>-1</code> turns it off. <code>0</code> keeps what is saved in the data.</td></tr>
+    <tr><td><code>BUILDSPAWN_LISTEN</code></td><td>all</td><td><code>all</code> or <code>localhost</code>.</td></tr>
+    <tr><td><code>BUILDSPAWN_PREFIX</code></td><td>empty</td><td>A web path prefix, for example <code>/buildspawn</code>.</td></tr>
+    <tr><td><code>JAVA_OPTS</code></td><td>empty</td><td>Extra Java options, added after the defaults.</td></tr>
+    <tr><td><code>BUILDSPAWN_OPTS</code></td><td>empty</td><td>Extra server arguments, for example <code>--sessionTimeout=480</code>.</td></tr>
+    <tr><td><code>TZ</code></td><td><code>UTC</code></td><td>The time zone.</td></tr>
+  </tbody>
+</table>
+<p>The server's log is the container log: <code>docker logs buildspawn</code>.</p>
+
+<h2>Docker Compose</h2>
+<p>The same set-up as a <code>docker-compose.yml</code>:</p>
+<pre><code>services:
+  buildspawn:
+    image: buildspawn/server:latest
+    container_name: buildspawn
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      TZ: UTC
+    volumes:
+      - buildspawn-home:/var/lib/buildspawn
+
+volumes:
+  buildspawn-home:</code></pre>
+<p>Start it with <code>docker compose up -d</code>. Stop it with <code>docker compose down</code>. The volume stays.</p>
+
+<h2>Upgrade</h2>
+<ol class="steps">
+  <li>Back up the volume first. See below.</li>
+  <li>Load the new image: <code>docker load -i buildspawn-server-&lt;new version&gt;.tar</code>.</li>
+  <li>Stop and remove the old container. The volume stays:
+<pre><code>docker stop buildspawn
+docker rm buildspawn</code></pre></li>
+  <li>Run the same <code>docker run</code> command again, with the new tag and the same options and volume.</li>
+</ol>
+<p>With Compose, change the image tag in the file and run <code>docker compose up -d</code>. Before you upgrade from an older version, read the <a href="../reference/release-notes.html">release notes</a>.</p>
+
+<h2>Back up</h2>
+<p>Everything is in the volume. Stop the server for a copy that is consistent:</p>
+<pre><code>docker stop buildspawn
+docker run --rm -v buildspawn-home:/data -v "$PWD":/backup ubuntu:24.04 \
+  tar -czf /backup/buildspawn-home.tar.gz -C /data .
+docker start buildspawn</code></pre>
+<p>To restore, extract the archive into an empty volume the same way. The files must belong to uid 1000. See also <a href="../administration/backups.html">Backups and upgrades</a>.</p>
+
+<h2>Behind a reverse proxy</h2>
+<ol class="steps">
+  <li>Put a proxy that does TLS in front of port 8080.</li>
+  <li>Pass the headers <code>Host</code>, <code>X-Forwarded-Proto</code> and <code>X-Forwarded-For</code>.</li>
+  <li>Turn off request buffering and allow long timeouts, because agents and the live console keep connections open.</li>
+  <li>To serve it under a path, set <code>BUILDSPAWN_PREFIX</code>, for example <code>/buildspawn</code>.</li>
+  <li>Set the Buildspawn URL in the system settings to the public address. See <a href="../administration/system-settings.html">System settings</a>.</li>
+</ol>
+
+<h2 id="linux-agents-in-containers">Linux agents in containers</h2>
+<p>The agent image <code>buildspawn/agent</code> runs a Linux build agent. It downloads <code>agent.jar</code> from the server when it starts, so it always matches the server, and it connects over a web socket, so only the web port is needed.</p>
+<ol class="steps">
+  <li>On the server, create the agent first: <strong>Agents &rsaquo; New Node</strong>. Note its <strong>name</strong> and <strong>secret</strong>. See <a href="../agents/install-agent.html">Install an agent</a>.</li>
+  <li>Make the agent image on the machine that runs it, from the <code>Dockerfile.agent</code> kept with the server image files: <code>docker build -f Dockerfile.agent -t buildspawn/agent:latest .</code></li>
+  <li>Save the secret in a file, so it is not in <code>docker inspect</code>:
+<pre><code>echo -n "&lt;the secret&gt;" &gt; agent_secret</code></pre></li>
+  <li>Run the agent:
+<pre><code>docker run -d --name agent-1 --restart unless-stopped \
+  -e BUILDSPAWN_URL=http://my-server:8080 \
+  -e BUILDSPAWN_AGENT_NAME=linux-1 \
+  -e BUILDSPAWN_SECRET_FILE=/run/secrets/agent_secret \
+  -v "$PWD/agent_secret":/run/secrets/agent_secret:ro \
+  -v agent-work:/agent \
+  buildspawn/agent:latest</code></pre></li>
+  <li>Open <strong>Agents</strong>. The agent <code>linux-1</code> shows online.</li>
+</ol>
+<table>
+  <thead><tr><th>Variable</th><th>What it does</th><th>Default</th></tr></thead>
+  <tbody>
+    <tr><td><code>BUILDSPAWN_URL</code></td><td>The address of the server, as the agent reaches it.</td><td>Required</td></tr>
+    <tr><td><code>BUILDSPAWN_AGENT_NAME</code></td><td>The name of the agent, the same as on the server.</td><td>Required</td></tr>
+    <tr><td><code>BUILDSPAWN_SECRET</code></td><td>The secret. It shows in <code>docker inspect</code>, so prefer the file.</td><td>None</td></tr>
+    <tr><td><code>BUILDSPAWN_SECRET_FILE</code></td><td>A file that holds the secret.</td><td>None</td></tr>
+    <tr><td><code>BUILDSPAWN_WORKDIR</code></td><td>The work folder.</td><td><code>/agent/work</code></td></tr>
+  </tbody>
+</table>
+<p>The secret is never part of the image. The agent image has Git and Java only. To build with compilers or other tools, make your own image that starts <code>FROM buildspawn/agent</code> and installs them.</p>
+<p>In the Compose file, add the agent as a second service that uses <code>BUILDSPAWN_URL: http://buildspawn:8080</code>, a Compose secret for the agent secret file, and a volume for <code>/agent</code>.</p>
+
+<h2>Problems and fixes</h2>
+<table>
+  <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>The setup page asks for a password I do not have.</td><td>Read it from the container log or from <code>/var/lib/buildspawn/secrets/initialAdminPassword</code>, as above.</td></tr>
+    <tr><td>My data is gone after I removed the container.</td><td>The container ran without a volume. Always use <code>-v buildspawn-home:/var/lib/buildspawn</code>.</td></tr>
+    <tr><td>Permission denied on the data folder.</td><td>If you use a folder of your own instead of a volume, make it belong to uid 1000.</td></tr>
+    <tr><td>The agent does not appear.</td><td>Check <code>BUILDSPAWN_URL</code> from inside the container, the agent name and the secret. Read <code>docker logs agent-1</code>.</td></tr>
+    <tr><td>The page shows wrong addresses behind a proxy.</td><td>Pass the <code>X-Forwarded-*</code> headers and set the Buildspawn URL in the system settings.</td></tr>
+  </tbody>
+</table>
+
+<h2>Related pages</h2>
+<ul>
+  <li><a href="install.html">Install the server</a></li>
+  <li><a href="../administration/linux-macos-install.html">Install on Linux and macOS</a></li>
+  <li><a href="../agents/install-agent.html">Install an agent</a></li>
+  <li><a href="first-start.html">First start and sign-in</a></li>
+</ul>
+</main>
+</body>
+</html>

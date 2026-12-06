@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Choice parameter · Buildspawn Guide</title>
+<title>Select parameter · Buildspawn Guide</title>
 <link rel="stylesheet" href="../../assets/site.css">
 <script src="../../assets/search-index.js" defer></script>
 <script src="../../assets/site.js" defer></script>
 </head>
 <body data-page="parameters/param-choice">
 <main class="doc">
-<h1>Choice parameter</h1>
+<h1>Select parameter</h1>
 <p class="lead">A list from which people pick one item.</p>
 
 <h2>When to use it</h2>
@@ -27,19 +27,19 @@
 <table>
 <thead><tr><th>Field</th><th>What it does</th><th>Default</th><th>Example</th></tr></thead>
 <tbody>
-<tr><td>Name</td><td>The parameter name.</td><td>Empty</td><td><code>PLATFORM</code></td></tr><tr><td>Choices / Items</td><td>One value per line. The first is the default. A line can be <code>label =&gt; value</code>. A Select that uses labels, a different default or Allow multiple is saved as a Typed parameter; a plain list is a Choice parameter.</td><td>Empty</td><td>Win64, PS5, Switch</td></tr><tr><td>Allow multiple</td><td>Several items can be ticked.</td><td>Off</td><td>On</td></tr><tr><td>Value separator</td><td>Between ticked values.</td><td>A comma</td><td><code>,</code></td></tr><tr><td>Description</td><td>Shown under the field.</td><td>Empty</td><td>Target platform</td></tr>
+<tr><td>Name</td><td>The parameter name.</td><td>Empty</td><td><code>PLATFORM</code></td></tr><tr><td>Items</td><td>One item per line, written <code>value</code> or <code>label =&gt; value</code>. The run dialog shows the label; steps get the value. A Select that uses labels, a different default or Allow multiple is saved as a Typed parameter; a plain list is saved as the older Choice parameter.</td><td>Empty</td><td><code>LB Staging =&gt; lb_staging</code></td></tr><tr><td>Default / Preselected</td><td>The item picked when the build starts. Pick it in <strong>Preselected</strong>, or type its value or its label: both name the same item, and the value is what is saved. Left empty, the first item is the default.</td><td>The first item</td><td><code>lb_staging</code> or <code>LB Staging</code></td></tr><tr><td>Allow multiple</td><td>Several items can be ticked.</td><td>Off</td><td>On</td></tr><tr><td>Value separator</td><td>Between ticked values.</td><td>A comma</td><td><code>,</code></td></tr><tr><td>Description</td><td>Shown under the field.</td><td>Empty</td><td>Target platform</td></tr>
 </tbody>
 </table>
 
-<h2>A worked example</h2>
+<h2>Example</h2>
 <p>Parameter <code>PLATFORM</code> with items <code>Win64</code>, <code>PS5</code>, <code>Switch</code>. With <strong>Allow multiple</strong> on, a step receives <code>Win64,PS5</code> when two are ticked.</p>
 <h2>What you see when it runs</h2>
-<p>The Run dialog shows a drop-down list. The Parameters tab says <em>Asked when the build runs</em> with the type <em>choice</em>.</p>
+<p>The Run dialog shows a drop-down list. The Parameters tab says <em>Asked when the build runs</em> with the type <em>Select</em>.</p>
 <h2>Problems and fixes</h2>
 <table>
 <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
 <tbody>
-<tr><td>Requires Choices</td><td>Type at least one item.</td></tr><tr><td>The default is not the first item</td><td>Set <strong>Value</strong> to the item you want first.</td></tr>
+<tr><td>Enter at least one item, one per line.</td><td>Type at least one item.</td></tr><tr><td>The value is not an item of this list.</td><td>The default must be one of the items. Pick it in <strong>Preselected</strong>, or type the item&rsquo;s value or its label exactly; leave it empty to use the first item.</td></tr>
 </tbody>
 </table>
 <h2>Related pages</h2>
